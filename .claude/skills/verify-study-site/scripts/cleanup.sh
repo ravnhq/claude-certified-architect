@@ -11,10 +11,8 @@ RUN_ID="${1:?usage: cleanup.sh <run-id>}"
 RUN="$BASE/runs/$RUN_ID"
 case "$RUN_ID" in */*|.*|'') echo "refusing odd run id '$RUN_ID'"; exit 1;; esac
 
-for s in "verify-study-site-$RUN_ID" "verify-study-site-$RUN_ID-fixture"; do
-  agent-browser session list 2>/dev/null | awk "{print \$1}" | grep -qx "$s" \
-    && agent-browser --session "$s" close >/dev/null 2>&1 && echo "closed browser session $s"
-done
+# The Browse tab is not reachable from a shell: close the tab group
+# verify-study-site-<run-id> with Browse's tabs tool (action close, group).
 
 if [ -f "$RUN/server.pid" ]; then
   PID=$(cat "$RUN/server.pid")

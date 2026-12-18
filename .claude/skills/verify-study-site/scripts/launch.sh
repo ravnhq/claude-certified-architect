@@ -8,6 +8,9 @@
 # Owns: $BASE/runs/<id>/ (snapshot, build, server log, run.env) and one
 # `node scripts/serve-docs.mjs` process. Evidence goes to $BASE/evidence/<id>/.
 set -euo pipefail
+# Browse only reads and writes files in directories no one else can write to,
+# and it uploads fixtures from and saves proof into the evidence directory.
+umask 077
 
 REPO=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
 BASE="${TMPDIR:-/tmp}"; BASE="${BASE%/}/verify-study-site"
@@ -18,6 +21,7 @@ RUN="$BASE/runs/$RUN_ID"
 EVIDENCE="$BASE/evidence/$RUN_ID"
 DEPS="$BASE/deps"
 mkdir -p "$RUN/repo" "$EVIDENCE" "$DEPS"
+chmod go-w "$BASE" "$BASE/runs" "$BASE/evidence"
 log() { echo "[launch $RUN_ID] $*" >&2; }
 
 # 1. Snapshot: tracked + untracked-not-ignored files as they are on disk, so
@@ -45,6 +49,7 @@ log "building"
   cd "$RUN/repo"
   python3 utils/build_exam_html.py
   python3 utils/build_professional_exam.py
+  python3 utils/build_associate_exam.py
   node scripts/build-pages.mjs
   node scripts/minify-docs.mjs
 ) > "$RUN/build.log" 2>&1 || { log "build failed — see $RUN/build.log"; tail -20 "$RUN/build.log" >&2; exit 1; }
@@ -58,6 +63,9 @@ nohup node scripts/serve-docs.mjs "$PORT" > "$RUN/server.log" 2>&1 < /dev/null &
 PID=$!
 echo "$PID" > "$RUN/server.pid"
 URL="http://localhost:$PORT/claude-certified-architect/"
+# serve-docs listens on every interface, so a Browse browser on another
+# machine reaches the run through this host's name.
+HOST_URL="http://$(hostname):$PORT/claude-certified-architect/"
 
 cat > "$RUN/run.env" <<EOF
 RUN_ID=$RUN_ID
@@ -67,7 +75,8 @@ EVIDENCE=$EVIDENCE
 PORT=$PORT
 PID=$PID
 URL=$URL
-SESSION=verify-study-site-$RUN_ID
+HOST_URL=$HOST_URL
+TAB=verify-study-site-$RUN_ID
 SOURCE_REPO=$REPO
 SOURCE_REV=$SOURCE_REV
 SOURCE_DIRTY_FILES=$DIRTY

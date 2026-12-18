@@ -16,9 +16,12 @@ ENV_FILE="$BASE/runs/$RUN_ID/run.env"
 fail() { echo "FAIL $*"; exit 1; }
 ok() { echo "ok   $*"; }
 
-# The recipes drive Chrome through agent-browser; a stale or dangling install fails every step.
-AB_VERSION=$(agent-browser --version 2>/dev/null) || fail "agent-browser is not runnable from PATH ($(command -v agent-browser || echo 'not found'))"
-ok "$AB_VERSION"
+# Browse reads fixtures from and writes proof into the evidence directory, and
+# refuses any directory on that path that others can write to.
+for d in "$BASE" "$BASE/evidence" "$EVIDENCE"; do
+  [ -z "$(find "$d" -maxdepth 0 -perm /022)" ] || fail "$d is group/world-writable; run: chmod go-w $d"
+done
+ok "evidence directory is private"
 
 kill -0 "$PID" 2>/dev/null || fail "server pid $PID is not running"
 CMD=$(ps -o command= -p "$PID")
@@ -44,5 +47,6 @@ done
 
 echo "SITE=$SITE"
 echo "URL=$URL"
-echo "SESSION=$SESSION"
+echo "HOST_URL=${HOST_URL:-http://$(hostname):$PORT/claude-certified-architect/}"
+echo "TAB=${TAB:-verify-study-site-$RUN_ID}"
 echo "EVIDENCE=$EVIDENCE"
