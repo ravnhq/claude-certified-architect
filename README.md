@@ -243,7 +243,9 @@ need correction, the page asks only for those corrections. Report details remain
 below the guide. Each topic card expands into an objective-specific explanation, example,
 and practical guidance. All four exams are supported: Architect Foundations (CCAR-F),
 Architect Professional (CCAR-P), Developer Foundations (CCDV-F), and Associate Foundations
-(CCAO-F).
+(CCAO-F). The Associate report prints one percentage per section rather than per objective;
+each section score is applied to every objective in its domain (section titles are mapped in
+`ccaof/data/objectives.json` as `report_section`).
 
 Objective scores and personalized exam progress are saved in this browser on this device,
 so the guide and attempt can be resumed after closing the tab. The PDF and candidate details

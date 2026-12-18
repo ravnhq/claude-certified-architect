@@ -82,7 +82,7 @@ UI = {
         "focus_report": "Score-report focus",
         "report_note": ("Targeted score-report drill: {n} questions with extra "
                         "weight on weaker reviewed objectives, while retaining "
-                        "coverage across all five domains."),
+                        "coverage across every domain."),
         "report_score": "Targeted practice",
         "new_draw_confirm": ("Start a new attempt with a fresh random draw? "
                              "Your current answers will be cleared."),

@@ -17,6 +17,7 @@
   ]);
   const MAX_FILE_BYTES = 20 * 1024 * 1024;
   const LINE_TOLERANCE = 4;
+  const COLUMN_HEADERS = new Set(["TEST OBJECTIVES", "OBJECTIVES"]);
   const EXAM_DEFINITIONS = Object.freeze({
     "CCAR-F": Object.freeze({ code: "CCAR-F", name: "Claude Certified Architect Foundations" }),
     "CCAR-P": Object.freeze({ code: "CCAR-P", name: "Claude Certified Architect Professional" }),
@@ -143,6 +144,19 @@
     return text => byText.get(normalizeObjectiveText(text)) || null;
   }
 
+  // Section titles (exam domains) the report may print in place of objectives.
+  function sectionMatches(data) {
+    const byText = new Map();
+    Object.entries(data.sections || {}).forEach(([domain, names]) => {
+      names.forEach(text => byText.set(normalizeObjectiveText(text), domain));
+    });
+    return text => byText.get(normalizeObjectiveText(text)) || null;
+  }
+
+  function domainObjectiveIds(domain) {
+    return Object.keys(state.data.objectives).filter(id => state.data.objectiveDomains[id] === domain);
+  }
+
   function tokenizeObjective(value) {
     return normalizeObjectiveText(value).split(/[^a-z0-9]+/).filter(token => token.length > 2);
   }
@@ -185,7 +199,8 @@
 
   function mapRowsToObjectives(rows) {
     const match = reportMatches(state.data);
-    return rows.map(row => {
+    const matchSection = sectionMatches(state.data);
+    return rows.flatMap(row => {
       const objectiveId = match(row.text);
       if (objectiveId) {
         return {
@@ -194,6 +209,21 @@
           matchType: normalizeObjectiveText(state.data.objectives[objectiveId]) === normalizeObjectiveText(row.text) ? "exact" : "alias",
           suggestedId: null,
         };
+      }
+      // A section row (the Associate report prints one score per domain) scores
+      // every objective in that domain: the report gives nothing finer.
+      const domain = matchSection(row.text);
+      const sectionIds = domain ? domainObjectiveIds(domain) : [];
+      if (sectionIds.length) {
+        return sectionIds.map(id => ({
+          page: row.page,
+          text: state.data.objectives[id],
+          score: row.score,
+          objectiveId: id,
+          matchType: "section",
+          section: row.text,
+          suggestedId: null,
+        }));
       }
       const suggestion = suggestObjectiveId(row.text);
       return { ...row, objectiveId: null, matchType: "unknown", suggestedId: suggestion ? suggestion.id : null };
@@ -258,7 +288,9 @@
         const spacing = median(percentages.slice(1).map((item, index) => item.centerY - percentages[index].centerY));
         const edge = Math.max(18, Math.min(54, (spacing || 56) * 0.65));
         const percentColumn = Math.min(...percentages.map(item => item.left));
-        const leftColumn = items.filter(item => item.right < percentColumn - 18);
+        // The table's column header ("TEST OBJECTIVES") sits close enough above
+        // a tightly spaced first row to be read as part of its text.
+        const leftColumn = items.filter(item => item.right < percentColumn - 18 && !COLUMN_HEADERS.has(normalizeExamText(item.text)));
 
         percentages.forEach((percent, index) => {
           const top = index === 0
@@ -599,7 +631,7 @@
         ? `<button type="button" class="report-text-button" data-apply-suggestion="${index}">Use suggested: ${escapeHtml(row.suggestedId)} · ${escapeHtml(state.data.objectives[row.suggestedId])}</button>`
         : "";
       const matchNote = row.objectiveId
-        ? `<small>Matched ${row.matchType === "alias" ? "with the documented wording alias" : row.matchType === "suggested" ? "from a keyword suggestion" : row.matchType === "manual" ? "by your selection" : "to the objective metadata"}.</small>`
+        ? `<small>Matched ${row.matchType === "alias" ? "with the documented wording alias" : row.matchType === "section" ? `from the report section “${escapeHtml(row.section)}”, which scores its whole domain` : row.matchType === "suggested" ? "from a keyword suggestion" : row.matchType === "manual" ? "by your selection" : "to the objective metadata"}.</small>`
         : '<small class="report-unknown">No safe metadata match. This row will be skipped unless you choose the objective that describes it.</small>';
       return `<article class="report-row ${priority(row.score)}" data-row="${index}">
         <div class="report-row-copy">

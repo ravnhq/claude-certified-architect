@@ -41,6 +41,7 @@ Preconditions:
 - After the first upload the file input is behind `Upload another report`; choose it before uploading again.
 - Fixture rows only match with ligatures off. A Chrome-printed "fi" becomes its own PDF text item ("Con fi gure"), and the row falls through to review. The helper disables ligatures; a hand-made fixture must too.
 - A row matches by objective text, so fixtures must take their wording from the run's `score-report-data.json`. That is what the helper does.
+- A row also matches a section (domain) title: the blueprint domain name, or the `report_section` a track's `objectives.json` records. Real CCAO-F reports print six section rows (for example `Task Definition and Prompting 56%`), and each expands to every objective in its domain, so a real six-row Associate report plans `27 priority topics` when every section is below 80%. The helper still emits objective rows only.
 - Each track hands off to its own page; a Foundations report always goes to the English exam, never `es.html` or `pt.html`.
 - The `writeText` stub only records the copied text; the code under test still builds the link. Opening a `#r=` link overwrites the saved plan without a confirm.
 - The custom-exam buttons (`Copy link to custom exam`, `Save custom exam (.json)`, `Load custom exam`) were not driven when this map was written.
