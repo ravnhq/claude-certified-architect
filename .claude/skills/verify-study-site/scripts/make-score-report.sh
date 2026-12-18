@@ -6,6 +6,8 @@
 # Objective text comes from this run's built score-report-data.json.
 # Ligatures are off: Chrome prints "fi" as its own text item, which splits
 # "Configure" into "Con fi gure" and the row no longer matches its objective.
+# Printed by headless Chrome on this host ($CHROME, else the first of
+# google-chrome, chromium, chromium-browser, or the macOS Google Chrome app).
 #
 # Usage: make-score-report.sh <run-id> [exam-code] [rows] [--no-code]
 #   exam-code  CCAR-F (default), CCAR-P, CCDV-F or CCAO-F
@@ -13,6 +15,7 @@
 #   --no-code  omit the code and exam name, to drive the "choose the exam" path
 # Prints the PDF path. Fixtures live in the evidence dir so the input survives cleanup.
 set -euo pipefail
+umask 077   # Browse uploads only from directories no one else can write to
 
 BASE="${TMPDIR:-/tmp}"; BASE="${BASE%/}/verify-study-site"
 BASE=$(cd "$BASE" 2>/dev/null && pwd -P || echo "$BASE")
@@ -40,8 +43,16 @@ print(f"""<!doctype html><meta charset="utf-8"><title>Score report fixture</titl
 <p>Synthetic score report for verification. Not a real result.</p>{head}{body}""")
 EOF
 
-fx="$SESSION-fixture"
-agent-browser --session "$fx" --engine chrome open "file://$out/$stem.html" > /dev/null
-agent-browser --session "$fx" --engine chrome pdf "$out/$stem.pdf" > /dev/null
-agent-browser --session "$fx" close > /dev/null 2>&1 || true
+chrome="${CHROME:-}"
+if [ -z "$chrome" ]; then
+  for c in google-chrome chromium chromium-browser "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"; do
+    command -v "$c" > /dev/null 2>&1 && { chrome="$c"; break; }
+  done
+fi
+[ -n "$chrome" ] || { echo "no Chrome to print the fixture; set CHROME to its binary" >&2; exit 127; }
+profile=$(mktemp -d)
+"$chrome" --headless=new --disable-gpu --no-first-run --user-data-dir="$profile" \
+  --no-pdf-header-footer --print-to-pdf="$out/$stem.pdf" "file://$out/$stem.html" > /dev/null 2>&1
+rm -rf "$profile"
+[ -s "$out/$stem.pdf" ] || { echo "Chrome did not write $out/$stem.pdf" >&2; exit 1; }
 echo "$out/$stem.pdf"
