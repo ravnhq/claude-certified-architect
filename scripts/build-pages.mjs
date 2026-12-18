@@ -536,6 +536,16 @@ async function buildBlueprintExamData({ code, name, objectivesFile, guidanceFile
   const objectiveSubdomains = {};
   Object.keys(objectives).forEach(id => { objectiveSubdomains[id] = id; });
 
+  // Some reports print one percentage per section (domain) instead of one per
+  // objective, and title the section differently from the blueprint. Each
+  // domain matches by its blueprint name and by the report_section title the
+  // report prints, so the reader can spread a section score over the domain.
+  const sections = {};
+  Object.keys(themes).forEach(d => {
+    const report = meta.domains[d].report_section;
+    sections[d] = [themes[d], ...(report && report !== themes[d] ? [report] : [])];
+  });
+
   return {
     code,
     name,
@@ -546,6 +556,7 @@ async function buildBlueprintExamData({ code, name, objectivesFile, guidanceFile
     domains,
     objectiveDomains,
     objectiveSubdomains,
+    sections,
     aliases: {},
     readings: {},
     themeReadings,

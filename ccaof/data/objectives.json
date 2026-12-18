@@ -1,6 +1,7 @@
 {
   "_source": "Claude Certified Associate – Foundations Exam Guide, Version 1.0, effective July 2026, exam code CCAO-F, Section 6 'Exam Content Outline (Blueprint)'. Objective text is transcribed from the official detailed objectives. Anthropic marks the guide as subject to change without notice.",
   "_source_file": "sources/associate-foundations-exam-guide.pdf",
+  "_report_sections": "report_section is the section title the Pearson VUE CCAO-F score report prints for that domain, taken from a candidate's December 2026 report. The report gives one percentage per section, not per objective, and printed no section for domain 7.",
   "_exam": {
     "code": "CCAO-F",
     "items": 60,
@@ -13,6 +14,7 @@
   "domains": {
     "1": {
       "name": "Prompting and Task Execution",
+      "report_section": "Task Definition and Prompting",
       "weight": 14,
       "objectives": [
         "Create effective prompts for business and technical tasks",
@@ -23,6 +25,7 @@
     },
     "2": {
       "name": "Output Evaluation and Validation",
+      "report_section": "Output Evaluation and Quality Control",
       "weight": 21,
       "objectives": [
         "Evaluate Claude-generated outputs for accuracy and completeness",
@@ -35,6 +38,7 @@
     },
     "3": {
       "name": "Product and Model Selection",
+      "report_section": "Capability, Model, and Context Selection",
       "weight": 12,
       "objectives": [
         "Select appropriate Claude product features (Projects, research mode, chat, artifacts)",
@@ -45,6 +49,7 @@
     },
     "4": {
       "name": "Workflow Integration and Solution Design",
+      "report_section": "Workflow Design and Integration",
       "weight": 16,
       "objectives": [
         "Apply Claude to analyze requirements and use cases",
@@ -56,6 +61,7 @@
     },
     "5": {
       "name": "Configuration and Knowledge Management",
+      "report_section": "Configuration and Knowledge Management",
       "weight": 12,
       "objectives": [
         "Configure Claude Projects with instructions and knowledge sources",
@@ -66,6 +72,7 @@
     },
     "6": {
       "name": "Governance, Risk, and Responsible Use",
+      "report_section": "Responsible Use, Data Protection, and Governance",
       "weight": 15,
       "objectives": [
         "Identify appropriate and inappropriate use cases",
