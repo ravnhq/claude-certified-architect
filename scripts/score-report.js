@@ -818,7 +818,7 @@
     const date = new Date().toISOString().slice(0, 10);
     const weighted = rows.length > 0 && rows.every(row => domainWeight(row.objectiveId) !== null);
     const orderNote = weighted
-      ? "Grouped by exam domain, heaviest domain first, weakest topic first inside each."
+      ? "Grouped by exam domain: domains with a Focus now topic first, then heaviest first; weakest topic first inside each."
       : "Ordered weakest first.";
     const lines = [`# Personalized study guide — ${exam}`, ``,
                    `Exported ${date}. Scores are percent correct per objective. ${orderNote}`, ``];
@@ -893,10 +893,14 @@
     return meta && typeof meta.weight === "number" ? meta.weight : null;
   }
 
-  // Groups rows by exam domain, heaviest published weight first. Rows whose
-  // domain cannot be resolved stay in one trailing group with no heading.
-  // Groups rows by exam domain, heaviest published weight first. Rows whose
-  // domain cannot be resolved stay in one trailing group with no heading.
+  const PRIORITY_RANK = Object.freeze({ focus: 0, next: 1, maintain: 2, unknown: 3 });
+
+  // Groups rows by exam domain. A domain whose weakest topic is Focus now
+  // (50% or below) comes before one whose weakest is only Practice next, so a
+  // 40% never waits behind a 58%; within a tier the heaviest published weight
+  // leads. Both inputs are on screen: the tier labels each card and the weight
+  // heads each domain. Rows whose domain cannot be resolved stay in one
+  // trailing group with no heading.
   function planGroups(rows, weighted) {
     if (!weighted) return [{ meta: null, rows }];
     const domainOf = row => (state.data.objectiveDomains || {})[row.objectiveId] || null;
@@ -907,8 +911,13 @@
       buckets.get(key).push(row);
     });
     return [...buckets.entries()]
-      .map(([key, list]) => ({ meta: key ? state.data.domains[key] : null, rows: list }))
-      .sort((a, b) => (b.meta ? b.meta.weight : -1) - (a.meta ? a.meta.weight : -1));
+      .map(([key, list]) => ({
+        meta: key ? state.data.domains[key] : null,
+        rows: list,
+        rank: Math.min(...list.map(row => PRIORITY_RANK[priority(row.score)])),
+      }))
+      .sort((a, b) => (!a.meta) - (!b.meta) || a.rank - b.rank ||
+                      (b.meta ? b.meta.weight : -1) - (a.meta ? a.meta.weight : -1));
   }
 
   function renderPlan() {
@@ -955,10 +964,10 @@
     if (weak.length && weighted && ordered.length && ordered[0].meta) {
       const topMeta = ordered[0].meta, topRows = ordered[0].rows;
       sections.push(
-        `<p class="plan-lede">The heaviest part of the exam you have gaps in is ` +
-        `<strong>${escapeHtml(topMeta.name)}</strong> — ${topMeta.weight}% of the exam, with ` +
-        `${topRows.length} topic${topRows.length === 1 ? "" : "s"} below 80%. Domains below run ` +
-        `heaviest first, and your weakest topic leads each one.</p>`);
+        `<p class="plan-lede">Start with <strong>${escapeHtml(topMeta.name)}</strong> — ` +
+        `${topMeta.weight}% of the exam, with ${topRows.length} topic${topRows.length === 1 ? "" : "s"} below 80%. ` +
+        `Domains with a topic marked Focus now come first, heaviest first within each tier, ` +
+        `and your weakest topic leads each one.</p>`);
     }
 
     let index = 0;
