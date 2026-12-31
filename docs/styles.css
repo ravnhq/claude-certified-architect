@@ -284,8 +284,7 @@ html, body { overscroll-behavior-y: none; }
 /* ---------- track chooser ---------- */
 .track-chooser { margin-bottom: 72px; }
 /* align-items: start keeps an opened disclosure from stretching its siblings.
-   The 340px floor fits two cards in the content column, so four tracks sit
-   2 × 2 instead of three plus one stranded on its own row. */
+   The 340px floor pairs the two levels of each technical role. */
 .chooser-cards {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
   align-items: start;
@@ -302,7 +301,7 @@ html, body { overscroll-behavior-y: none; }
   color: var(--fg);
 }
 /* Fixed two-column grid, not flex-wrap: a tri-language track and a
-   single-language track then align row for row across the three cards. */
+   single-language track then align row for row. */
 .chooser-facts {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

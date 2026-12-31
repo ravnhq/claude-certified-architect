@@ -19,7 +19,7 @@ ok() { echo "ok   $*"; }
 # Browse reads fixtures from and writes proof into the evidence directory, and
 # refuses any directory on that path that others can write to.
 for d in "$BASE" "$BASE/evidence" "$EVIDENCE"; do
-  [ -z "$(find "$d" -maxdepth 0 -perm /022)" ] || fail "$d is group/world-writable; run: chmod go-w $d"
+  [ -z "$(find "$d" -maxdepth 0 \( -perm -020 -o -perm -002 \))" ] || fail "$d is group/world-writable; run: chmod go-w $d"
 done
 ok "evidence directory is private"
 

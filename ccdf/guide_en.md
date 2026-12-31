@@ -2,11 +2,11 @@
 
 ## Study guide for exam CCDV-F
 
-> Based on the [official Developer – Foundations Exam Guide, version 1.0](https://everpath-course-content.s3-accelerate.amazonaws.com/instructor%2F6nizmqk8tpzpfjvt6qmmav7rh%2Fpublic%2F1783542875%2FClaude+Certified+Developer+%E2%80%93+Foundations+Exam+Guide.pdf), effective July 2026. Anthropic marks the guide as subject to change, so confirm the current blueprint before scheduling.
+> Based on the [official Developer – Foundations Exam Guide, version 1.1](https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161303/Claude_Certified_Developer_-_Foundations_Exam_Guide_Updated_Dec_7.pdf), effective December 7, 2026. Anthropic marks the guide as subject to change, so confirm the current blueprint before scheduling.
 
-The Developer – Foundations track tests whether you can build, integrate, and ship production-grade applications, agents, and workflows on Anthropic's Claude platform at a foundational level. It sits below the Architect – Professional exam in scope: it rewards hands-on mechanics — the API, the agent loop, tool schemas, streaming, context engineering, model and cost selection, debugging, security, and MCP — more than architecture or stakeholder negotiation.
+This guide follows the December blueprint. Practice building a Claude application, then diagnose it from the actual requests, responses and traces. Give particular attention to integration failures, Claude Code extensions, evaluation design and grounding. These are now explicit skills in the blueprint.
 
-This guide turns the official blueprint into a practical preparation plan. It does not reproduce or predict live exam content. The guide prose is Ravn-authored; the practice exam it points to is built from collected practice questions. Neither is real exam content, and no third party can reproduce the live item bank.
+Ravn’s practice bank combines original scenarios with adapted third-party material, including questions from [rabut001/claude-code-training](https://github.com/rabut001/claude-code-training) under the MIT License. These practice questions are independent of Anthropic’s live exam. Use the official guide to check scope and sample items.
 
 ## Exam at a glance
 
@@ -14,8 +14,8 @@ This guide turns the official blueprint into a practical preparation plan. It do
 |---|---|
 | Credential | **Claude Certified Developer – Foundations** |
 | Exam code | **CCDV-F** |
-| Items | **53** |
-| Item format | Multiple-choice and multiple-response; each item states how many responses to select |
+| Items | **70** including 60 scored and 10 unidentified unscored items |
+| Item format | Scenario-based multiple choice. Follow the number of selections specified in each item |
 | Time limit | **120 minutes** |
 | Delivery | Proctored, online or at a Pearson VUE test center, per program policy |
 | Passing score | **720** on a 100–1,000 scaled score |
@@ -24,9 +24,9 @@ This guide turns the official blueprint into a practical preparation plan. It do
 | Prerequisites | **None.** No course is required; the credential is awarded on exam performance alone |
 | Score report | Pass/fail, scaled score, and percent correct by domain |
 
-The schedule allows about 2 minutes 16 seconds per item. That is a pacing signal, not a target for every question: direct knowledge checks should leave time for multi-step scenarios and the multiple-response items that ask for a specific number of selections.
+Budget about **1 minute 43 seconds per item**. At 35 questions, aim to have at least 60 minutes left. Answer every question because the ten unscored items are mixed into the exam. Allow about 135 minutes for the whole appointment.
 
-Registration starts on the [Anthropic Partner Academy certification page](https://anthropic-partners.skilljar.com/page/partner-certifications). Scheduling and delivery then move to Pearson VUE.
+Sign in to the [Partner Academy](https://anthropic-partners.skilljar.com/claude-certified-developer-foundations-certification) with your recognized partner email, verify your exam and profile, then continue to Pearson through single sign-on. Select the delivery method, language and time and check the price at Pearson checkout. The [certification FAQ](https://anthropic-partners.skilljar.com/page/faq-certifications) lists eligibility, including a minimum age of 18, and regional restrictions.
 
 ### Scoring
 
@@ -38,13 +38,13 @@ The score report shows percent correct per domain. Those **section percentages d
 
 | Policy | Detail |
 |---|---|
-| Identification | A valid, unexpired, government-issued photo ID whose name matches your registration exactly. Correct the name through certifications-support@anthropic.com before scheduling |
+| Identification | A valid, unexpired, government-issued photo ID whose name matches your registration exactly. Check your name in Partner Academy before confirming your profile. Allow at least 24 hours for test center updates |
 | Attempts | Up to **4 per rolling 12-month period**, per exam; the fee applies to each attempt |
 | Retake waits | **14 days** after a first failure, **30 days** after a second, **90 days** after a third |
 | Delivery | Pearson VUE, online proctored or at a test center; **closed book** |
-| Language | **English only.** Browser translation tools are prohibited during proctored testing |
+| Language | The program lists English and Japanese. Confirm available languages at booking. Browser translation is prohibited |
 | Accommodations | Request through Pearson VUE and be approved **before** you schedule |
-| Reschedule | Free up to **24 hours** before the appointment; changes inside 24 hours, or a no-show, forfeit the fee |
+| Reschedule | Cancel or reschedule up to **one hour before OnVUE** or **48 hours before a test center exam**. Later changes and no-shows forfeit the fee |
 | Confidentiality | You must accept a non-disclosure agreement before the exam begins; declining ends the session with no refund |
 | Renewal | Review what changed and complete a complimentary **non-proctored** assessment on time; a lapsed credential means retaking the full exam at full fee |
 
@@ -52,40 +52,38 @@ Online proctoring needs Pearson's domains allowed on your network. If your devic
 
 ## Who the exam is for
 
-Anthropic targets technical professionals who build, integrate, and ship production-grade AI solutions on Claude. The intended audience is AI and ML engineers, technical leads, and senior software engineers at the intersection of business requirements and implementation. The minimally qualified candidate profile recommends:
+The guide describes developers who turn technical requirements into deployed applications. They include software, AI, ML, full-stack, backend and solutions engineers. Typical experience includes
 
 - One to five years of software engineering experience
-- At least six months of hands-on work with Claude or a comparable LLM system
+- At least six months of hands-on work with Claude
 - Proficiency in Python and/or TypeScript
 - Fluency with REST APIs and CLI tools
 - A working understanding of LLM fundamentals, agents, context management, and MCP
 
-These are recommendations, not prerequisites. The credential is not intended for non-technical or casual users, or for roles limited to prompt writing without broader application responsibility. Exam performance alone determines certification.
+These are recommendations. The certification has no required course or prerequisite exam.
 
 ## The eight-domain blueprint
 
-| Domain | Weight | What the exam expects |
-|---|---:|---|
-| 1. Agents and Workflows | **14.7%** | Build Claude agents and workflows with the Agent SDK, custom loops, and frameworks; decide workflow versus agent; use subagents and memory. |
-| 2. Applications and Integration | **33.1%** | Integrate Claude through the API and SDKs with streaming, batch, vision, and caching; apply software-engineering foundations; design applications and manage configuration. |
-| 3. Claude Code | **3.1%** | Operate Claude Code: Rules, Skills, Commands, Agents, memory, slash commands, modes, CLAUDE.md hierarchy, and settings.json. |
-| 4. Eval, Testing, and Debugging | **2.6%** | Identify error types, choose recovery strategies, and isolate failure origin between the integration layer and model output through trace analysis. |
-| 5. Model Selection and Optimization | **16.8%** | Reason about LLM fundamentals, model tiers and tradeoffs, technical substrate, and token/cost management including caching and batch. |
-| 6. Prompt and Context Engineering | **11.0%** | Engineer prompts and context: instruction clarity, few-shot, placement, output constraints, context drift and compaction, and structured output handling. |
-| 7. Security and Safety | **8.1%** | Apply secure-by-design principles, prompt-injection defense, guardrails and hooks, secrets and identity management. |
-| 8. Tools and MCPs | **10.6%** | Implement tools and function calling, build MCP servers, and choose among built-in tools, custom tools, Skills, and MCPs. |
+| Domain | Weight | Scored practice items | Focus |
+|---|---:|---:|---|
+| 1. Agents and Workflows | **17%** | 10 | Choose an architecture and runtime, configure SDK hooks and diagnose a stalled agent. |
+| 2. Applications and Integration | **20%** | 12 | Build Messages API calls, separate data and instructions, version configuration and recover from integration failures. |
+| 3. Claude Code | **8%** | 5 | Operate Claude Code across surfaces and package reusable extensions. |
+| 4. Eval, Testing, and Debugging | **10%** | 6 | Calibrate evaluations and locate the first failure in a trace. |
+| 5. Model Selection and Optimization | **12%** | 7 | Measure generation behavior, evaluate releases and diagnose usage costs. |
+| 6. Prompt and Context Engineering | **15%** | 9 | Manage long sessions, revise prompts, validate structured responses and ground claims. |
+| 7. Security and Safety | **8%** | 5 | Defend against untrusted instructions, enforce permissions and protect credentials. |
+| 8. Tools and MCP | **10%** | 6 | Design tools and results, connect servers and choose a reusable capability. |
 
-Take these eight domains and their weights from the official exam guide only. The exam is deliberately lopsided: **Domain 2 alone is a third of the exam**, and Domains 2 and 5 together are half. Domains 3 and 4 together are under 6%, so invest there lightly. The credential's purpose statement also lists designing and running evals as a capability, but on this blueprint evals sit inside the lightly weighted Domain 4 alongside debugging — do not over-invest in eval design the way the Architect track does.
+The 24 skills below follow Section 5 of the exam guide. Weights describe the approximate share of **scored** questions. The practice split rounds those weights across 60 scored slots and adds 10 unscored questions. The actual form can vary.
 
 ## Domain guidance
 
-### 1. Agents and Workflows — 14.7%
+### 1. Agents and Workflows — 17%
 
-**Official objectives.** The guide groups this domain into three skills:
-
-- **Agent Architecture (4.5%)** — workflow-versus-agent decision criteria, manager/supervisor hierarchies, and the role of subagents in task execution.
-- **Agent Construction with Claude (5.3%)** — the Claude Agent SDK, custom agent loops and harnesses, managed deployment models (self-hosted vs. Anthropic-hosted), and hooks for deterministic actions.
-- **Agent Patterns and Frameworks (4.9%)** — tool-use loops, sub-agents, memory, context-window management, and agentic abstraction frameworks such as Strands, LangGraph, and PydanticAI.
+- **Architecture and Runtime Selection** — Choose the simplest runtime that can meet the audit, isolation and recovery requirements. Fixed paths suit workflows. An agent can discover its next step from feedback.
+- **Agent SDK Construction and Hooks** — The Agent SDK manages the loop. The application specifies tool access, hooks, and limits. A required check needs code at the point where it can prevent the action.
+- **Agent Pattern Diagnosis** — Read a trace for repeated steps, forgotten decisions and large tool results. Each suggests a different fix to the loop or memory design.
 
 Decide workflow versus agent before you write the first line, because the wrong choice is the most expensive early mistake and the easiest to defend in a demo.
 
@@ -98,7 +96,7 @@ Decide workflow versus agent before you write the first line, because the wrong 
 
 The safe default is the cheapest pattern that survives your inputs: a single API call, then a workflow, then an agent. Promote one tier only when the current one cannot absorb the input variety you actually see. Mismatch the other way and you pay for it — a workflow chosen where an agent was needed collapses on the first input that leaves the coded path, and an agent chosen where a workflow suffices buys nondeterminism you never use.
 
-**The agent is the pattern; the wiring path is an implementation choice.** Once you decide the task needs an agent, the pattern is constant: a loop that calls tools, manages context, and runs until a goal is met. Three wiring paths differ in how much runtime you own.
+**Choose who owns the runtime.** Compare three ways to run a tool-using agent.
 
 | Path | Who runs the loop | What you own | Choose when |
 |---|---|---|---|
@@ -106,9 +104,9 @@ The safe default is the cheapest pattern that survives your inputs: a single API
 | Agent SDK | The SDK, inside your process | Tool execution and the surrounding application | You want the loop, context handling, and tool scaffolding in your own Python or TypeScript environment |
 | Claude Managed Agents | Anthropic runs the loop and sandbox | The application layer and a versioned agent definition | Long-running execution in minutes or hours, or you want a managed sandbox and no loop to build |
 
-Set `settingSources` explicitly in the Agent SDK rather than relying on a default: it decides whether filesystem-based configuration such as CLAUDE.md and Skills load into the agent. Managed Agents sessions are stateful and stored server-side, which currently rules them out for Zero Data Retention or HIPAA BAA workloads no matter how well they fit operationally — the governing constraint picks the path before convenience gets a say.
+In the Agent SDK, specify `settingSources` (Python `setting_sources`) when relying on filesystem settings. For Managed Agents, distinguish hosted sessions from self-hosted execution. Check [retention eligibility](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention) for your deployment and agreement before storing transcripts.
 
-**Wire the loop the same four ways on every path.** Register tools, set a scoped system prompt, handle the tool-use loop by returning a `tool_result` block for every `tool_use` block the model issues, and define explicit exit conditions. A loop without exit conditions keeps requesting tool calls past what the task needs. Every `tool_use` block in an assistant turn must be answered by a matching-ID `tool_result` in the immediately following user turn; mismatched or missing IDs fail request validation, and no prompt fixes that.
+**Trace the client tool loop.** In a custom Messages API loop, preserve the assistant content. When the stop reason is `tool_use`, execute authorized client calls and begin the next user message with a matching `tool_result` for each call ID. Bound turns, time and cost. SDKs can automate this loop, and Anthropic executes server tools separately.
 
 **Place the human-in-the-loop gate by worst-case cost.** The question that decides where to insert a checkpoint is: what is the worst outcome if this step runs without a person checking it?
 
@@ -129,63 +127,55 @@ The characteristic failure is a loop that worked in a scratch directory and then
 | Summarized memory | A condensed prior conversation injected at start | Long-running dialogue where full history would outgrow the budget |
 | Stateless | Nothing; each session independent | Self-contained jobs that finish and close out |
 
-Too much in-context state inflates every call because the model re-reads the full history each turn; too little persistent state strips memory across sessions. Measure expected state size — history plus system prompt plus tool schemas — against the window before choosing in-context as the default. Tool outputs in production are often three to five times larger than test fixtures, so a window that held twenty turns in development can fill at turn eight in production.
+Too much in-context state inflates every call because the model re-reads the full history each turn; too little persistent state strips memory across sessions. Measure expected state size — history plus system prompt plus tool schemas — against the window before choosing in-context as the default. Include large real-world tool results in your tests.
 
 Be able to:
 
 - Decide workflow versus agent from the predictability and error cost of the task
 - Choose a wiring path — raw loop, Agent SDK, or Managed Agents — on deployment and compliance constraints
-- Wire the four-step loop with correct tool-use block pairing and explicit exit conditions
+- Wire the client tool loop with correct tool-use block pairing and explicit exit conditions
 - Place human-in-the-loop checkpoints by the worst-case cost of an unchecked step
 - Choose a memory scope that matches whether state must survive the session
 
 **Practice artifact:** take a multi-step task and write three designs for it — a workflow, a single agent, and an orchestrator-worker — then state which you would ship and the constraint that decides it.
 
-### 2. Applications and Integration — 33.1%
+### 2. Applications and Integration — 20%
 
-**Official objectives.** The largest domain splits into six skills:
+- **Messages API Mechanics** — A Messages request carries the history, content blocks and available tools. The returned stop reason determines whether to display an answer, continue tool use or handle an interruption.
+- **Application Boundary and Surface Behavior** — What Claude sees depends on the host application. Make instructions, data boundaries and session ownership explicit at each surface.
+- **Configuration and SDLC Integration** — Version prompts, model IDs, extensions and settings with the application. CI must resolve the configuration that you intended to deploy.
+- **Integration Resilience** — A successful HTTP status can precede an error in a stream. Track block indexes, message completion and stop reason separately. Route uploaded files by content type.
 
-- **Understanding Requirements (3.4%)** — functional and infrastructure requirements from business requirements and solution architecture.
-- **Systems Life Cycle (2.8%)** — lifecycle concepts for developing, implementing, operating, and maintaining the system.
-- **Claude API Mechanics (6.8%)** — messages, tools, streaming, vision, thinking, caching, third-party vendors, Messages API data-access patterns, the Batch API, and realtime-versus-batch tradeoffs.
-- **Software Engineering Foundations (7.4%)** — REST APIs, JSON, asynchronous programming, version control, SDLC integration, code review, and small- and large-scale refactoring.
-- **Claude Application Design (8.6%)** — how Claude interprets instructions across interfaces (Claude Code, Desktop, claude.ai, API, SDKs), content boundaries, schema design, session hygiene, and plugin management.
-- **Configuration Management (4.1%)** — CLAUDE.md files, settings.json, model version pinning, prompt versioning, and plugin dependencies.
+**Record the constraints.** Write down the task, the required approvals and the deployment constraints. For example, a refund tool may require a supervisor’s approval, a regional endpoint and a per-user authorization check.
 
-A third of the exam lives here, so weight your study accordingly. The unifying skill is turning a business requirement into running, configured, production-shaped code against the API.
-
-**Capture requirements before you wire.** A business problem yields two kinds of requirement. Functional requirements name what the system must do, split across the model, existing systems, and people. Infrastructure requirements name where it runs: which cloud, which region, which identity model, which compliance posture. The expensive failure is sketching the architecture mid-discovery; a stakeholder who sees a confident design assumes the questions were already asked, and the questions stop. Write the constraint down — a residency rule, a retention rule, an approval gate — because an undocumented constraint becomes an infeasible system the moment production violates it.
-
-**Choose the request shape by who is waiting.** The API offers three response shapes that solve different problems.
+**Choose the request shape by who is waiting.** Streaming, concurrency and scheduling are separate choices. An asynchronous client can also stream.
 
 | Shape | When it fits |
 |---|---|
 | Synchronous (one complete response) | Short responses and backend jobs where no one is waiting |
 | Streaming (server-sent events, pieces as the model generates) | Long responses or a user watching, so output appears immediately instead of after a blank-screen wait |
 | Asynchronous client (async/await in the SDK) | You need concurrency without blocking your application thread; the request still returns in real time |
-| Message Batches API | Bulk offline workloads where no user is waiting; submits a large set, returns within a 24-hour window at lower per-token cost |
+| Message Batches API | Bulk offline work at lower rates within a 24-hour processing window. Check for expired and failed requests |
 
-Streaming and batch never compete for the same request: a request is either user-facing or it is not. Streaming changes how latency is perceived; batching changes the bill. On the newest models, sampling parameters such as `temperature`, `top_p`, and `top_k` return a 400 error and behavior is steered through prompting — confirm current parameter support in the API reference at build time.
+**Read the whole event sequence.** In a [Messages stream](https://platform.claude.com/docs/en/build-with-claude/streaming), accumulate deltas by block index. A `content_block_stop` ends one block. Read the stop reason in `message_delta` and wait for `message_stop` before treating a normal stream as complete. A token limit can truncate output even when transport succeeds. Only dispatch complete, validated client calls on a `tool_use` stop. Handle SSE errors even after HTTP 200. Reconcile any prior side effects before retrying.
 
-**Handle a stream without corrupting state.** Acting on a half-built block is the bug to avoid. SSE chunks a `tool_use` block across several delta events; the block is whole only after the stream closes. Buffer the deltas by index, rebuild the tool call from the finished block, and only then execute it. Touch a partial `tool_use` and you feed malformed arguments downstream with no error signal. A dropped stream is not data to salvage — treat it as transient, retry the request in full, and discard anything you buffered.
+**Choose a file block by format.** Check the model and platform against [Files API support](https://platform.claude.com/docs/en/build-with-claude/files). A PDF file ID belongs in a `document` source and a PNG in an `image` source. Reusing an upload saves transfer overhead. The content still consumes context when processed. Check error details for unsupported types, size limits or an inaccessible ID.
 
-**Match multimodal input to its cost.** Every image and PDF consumes context budget before the model reads a character of your prompt. A base64 payload inflates request size on every call, so a one-off image is fine but the same image sent repeatedly should be passed as a URL. Calculate image token cost before you commit a multimodal pipeline.
+**Compare deployments.** The Claude API and cloud platforms can differ in authentication, identifiers, feature support and retirement dates. Test the target platform with the same fixture and record the effective model and configuration.
 
-**Apply software-engineering foundations as you would for any production service.** REST and JSON are the substrate; the SDK is a thin convenience layer over the same REST API that handles authentication, request construction, retries, and parsing. Asynchronous programming keeps your application responsive while calls are in flight. Version control, code review, SDLC integration, and staged refactoring are scored as engineering discipline, not as Claude-specific trivia — the exam treats a Claude application as a system that must survive its own lifecycle.
+**Inspect the actual request.** Claude Code, chat surfaces and raw API integrations can supply different instructions, history and tools. Keep fetched text separate from trusted instructions. Verify the session owner before loading previous turns, and send only the history necessary for this request.
 
-**Design the application around how Claude reads instructions.** The same instruction is interpreted differently across interfaces — Claude Code, Desktop, claude.ai, the API, and SDKs — so a prompt that works in one surface is a draft for another, not a finished artifact. Hold content boundaries explicitly: separate trusted instructions from untrusted content the agent fetches. Keep session hygiene by trimming or summarizing history before each call; the window is a ceiling, not a target. Design schemas for the outputs you consume, and manage plugins as versioned dependencies rather than ad hoc copies.
-
-**Configuration is a production artifact, not a convenience.** Five configuration surfaces recur, and each is a governance choice.
+**Review effective configuration** in each environment before deployment.
 
 | Surface | What it controls | Where it lives |
 |---|---|---|
-| CLAUDE.md | Project instructions loaded into every session | Repo root |
+| CLAUDE.md | Shared Claude Code project instructions | Repo root or .claude/ |
 | settings.json | Permission mode, allow and deny rules, hooks | User, project, local, and enterprise levels |
 | Model version pin | Which model snapshot the code calls | In code, by full model ID |
 | Prompt versioning | Which prompt the code sends | Alongside the code |
 | Plugin dependencies | Which packaged capabilities are installed | Versioned and tracked |
 
-**Pin the model version, not the alias.** A model alias such as Opus or Sonnet is convenient but resolves to a moving target; an upstream update then becomes a silent production change with nothing to roll back to. Pin the full model ID to a fixed snapshot, keep the prior version available, and gate promotion through your eval. The same discipline applies to prompts and plugins: version them alongside the code so a regression is a rollback rather than a hotfix.
+**Pin a model ID.** [Model IDs and versions](https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions) explains why a dateless 4.6-or-later model ID is already pinned. Earlier releases can also have convenience aliases that follow a dated snapshot. Check the platform’s [retirement schedule](https://platform.claude.com/docs/en/about-claude/model-deprecations) and test replacements before an old ID stops working.
 
 Be able to:
 
@@ -198,21 +188,16 @@ Be able to:
 
 **Practice artifact:** write the configuration files for one Claude application — a pinned model ID, a scoped settings.json with a deny rule, a CLAUDE.md held to the rules that change behavior, and a plugin declared as a versioned dependency — and state where each file lives and who can override it.
 
-### 3. Claude Code — 3.1%
+### 3. Claude Code — 8%
 
-**Official objectives.** One skill:
+- **Claude Code Operation** — Match the session and permission mode to the task. Distinguish settings enforced by the runtime from instructions loaded into context.
+- **Claude Code Customization and Extension** — Rules supply scoped guidance. A Skill supplies a repeatable procedure. Hooks run on matched events. A subagent gets a separate context. Plugins package extensions for reuse.
 
-- **Claude Code Operation (3.1%)** — core components (Rules, Skills, Commands, Agents, Agent Memory), features (session management, built-in and custom slash commands, headless mode, streaming mode, auto-mode), the CLAUDE.md hierarchy, repository initialization, and settings.json configuration.
+**Compare operating modes.** In the CLI, resume a known session by ID. For CI use `claude -p` with `--output-format json` for one result or `--output-format stream-json --verbose` for events. A remote session may have different files, credentials and network access from an IDE session on your machine. Test those dependencies explicitly.
 
-At roughly one and a half scored items, this domain is worth an evening, not a week. Know the names and what each does; do not chase depth.
+**Separate guidance from enforcement.** Check [permissions](https://code.claude.com/docs/en/permissions) and [settings](https://code.claude.com/docs/en/settings) for the effective policy. Managed values take priority, then command-line arguments, local, project and user settings. Permission rules evaluate deny before ask before allow. Plan mode supports read-only investigation. Use a restrictive allowlist and deny unmatched calls for unattended work.
 
-Claude Code runs the same agent loop in your terminal and adds a permission layer that gates every action. It works through a task in three phases — explore, plan, code — and plan mode holds it in the read-only explore phase, blocking edits and shell commands until you release a plan.
-
-**Permission modes trade speed against oversight.** Default prompts before nearly every edit or command and is the baseline for any new or unfamiliar codebase. acceptEdits auto-approves reads, file edits, and common filesystem commands inside the working directory but still gates other shell commands and writes outside it. plan mode reads and proposes only. A bypass mode silences every confirmation prompt and also skips the protected-path guard the other modes keep, so it belongs only inside an isolated container. An allow-list mode pre-approves a named tool set and auto-denies everything else, built for locked-down CI.
-
-**Configuration layers by scope, and deny wins.** User settings apply to every project on the machine; project settings apply to everyone who clones the repo; local settings are personal overrides that are git-ignored; enterprise managed settings cannot be overridden by users or projects. A deny rule always wins over an allow rule regardless of mode, and an enterprise-level deny is the most durable governance control because no individual developer can remove it.
-
-**Keep CLAUDE.md short.** It loads into every session unconditionally, so every line you add reduces the weight of every other line. A file that grows to hundreds of lines dilutes the one rule that catches a real mistake. Hold it to the constraints that change behavior, and move path-specific guidance into rules files scoped by a `paths` glob in their frontmatter. Skills are the third mechanism: a SKILL.md file loads only when a request matches its description, so task-specific expertise inflates only the sessions that need it.
+**Distribute the right extension.** Keep shared instructions concise in CLAUDE.md. Put file-specific conventions under `.claude/rules/` with a `paths` filter. A Skill in `.claude/skills/<name>/SKILL.md` can expose a slash command. Package related Skills, hooks and subagents as a plugin to distribute across projects.
 
 Be able to:
 
@@ -223,21 +208,23 @@ Be able to:
 
 **Practice artifact:** assemble a settings.json for a trusted local refactor that auto-approves edits, never runs destructive shell commands, and denies reads to `.env.production`, then state where the human gate sits for a change to a deployment config.
 
-### 4. Eval, Testing, and Debugging — 2.6%
+### 4. Eval, Testing, and Debugging — 10%
 
-**Official objectives.** One skill:
+- **Evaluation Design** — Build a representative golden set with human-reviewed labels. Use deterministic graders for exact requirements and a calibrated judge for qualitative ones.
+- **Failure-Mode Diagnosis** — Find the first divergence in a trace by checking inputs, retrieval, model output, tool execution and rendering in order.
 
-- **Debugging and Error Handling (2.6%)** — error type identification, recovery strategy selection, trace analysis to identify failure modes, and problem origin isolation between the integration layer and the model output.
+**Calibrate a judge before trusting it.** For a support assistant, grade required IDs in code and use an explicit rubric for whether the answer resolves the request. Have humans label routine, ambiguous and missing-evidence cases. Tune the rubric on development examples and measure agreement on a separate held-out set. A judge that approves all 100 answers gets 95% agreement if 95 were good, yet catches zero of five failures. Report failure detection alongside overall agreement.
 
-Despite the domain name, the single scored skill is debugging and error handling, not eval design. Treat evals as supporting material, not as the center of this domain.
+**Diagnose the first wrong step.** For a missing action, compare the visible tools, model request, execution log and final answer. A tool omitted from the request needs a configuration fix. An available tool the model consistently skips calls for better instructions or a clearer description. Re-run the failure and an adjacent passing case after each change.
 
-**Every failure starts with one question: is it retriable or terminal?** If waiting and retrying the identical request could plausibly work, the failure is retriable; if not, it is terminal. On the Anthropic API, the status code tells you the bucket.
+**Classify failures using the [API error reference](https://platform.claude.com/docs/en/api/errors).** If waiting and retrying the identical request could plausibly work, the failure is retriable; if not, it is terminal. Read the status, error details and retry headers together.
 
 | Status | Class | Handling |
 |---|---|---|
-| 429 (rate limit) | Retriable | Exponential backoff with jitter, honor `retry-after`, cap attempts |
+| 429 (temporary request or token limit) | Retriable | Honor `retry-after`. Use bounded backoff with jitter |
+| 429 (tier spend cap) | Wait for access | In Messages, check `error.details.error_code` for `enforced_spend_limit_reached`. Alert the owner and pause retries |
 | 529 (overloaded) | Retriable | Backoff; reflects Anthropic-side load, not a rate-limit signal |
-| 5xx server errors, 504 timeout | Retriable | Anthropic-side faults that typically clear on retry |
+| 5xx server errors, 504 timeout | Often retriable | Respect `x-should-retry: false`, cap attempts and reconcile any side effects first |
 | 400 (bad request) | Terminal | No retry; the identical request will fail again — fix or reject the input |
 | 401 (auth failure), 403 (forbidden) | Terminal | No retry; a permissions or auth problem that time cannot fix |
 | Tool result error | Depends on the cause | Return it to Claude with `is_error: true` so the model can react |
@@ -253,6 +240,7 @@ Retrying a terminal error wastes the retry budget and hides the real problem beh
 
 Be able to:
 
+- Measure a judge’s agreement with human labels on held-out cases and inspect false approvals
 - Sort an error as retriable or terminal from its status code and behavior
 - Place retry at one layer and avoid double-retrying the same call
 - Return tool errors explicitly so the model can react
@@ -260,35 +248,19 @@ Be able to:
 
 **Practice artifact:** take a failing end-to-end run, read the trace, name the failing step, and classify the error as retriable or terminal with the handling that follows.
 
-### 5. Model Selection and Optimization — 16.8%
+### 5. Model Selection and Optimization — 12%
 
-**Official objectives.** Four skills:
-
-- **LLM Fundamentals (5.2%)** — tokens, context windows, sampling, non-determinism, next-token generation; model options (fast mode, extended thinking, adaptive thinking, effort levels); and prompting techniques (zero-shot, single-shot, multi-shot).
-- **Technical Fundamentals (6.1%)** — foundational engineering practices, including integrating with SDKs that wrap REST APIs and websockets.
-- **Model Selection and Tradeoffs (2.7%)** — Opus vs. Sonnet vs. Haiku use cases, adaptive thinking support, tradeoffs across quality, latency, and cost, and breaking behavior changes across model releases.
-- **Cost and Token Management (2.8%)** — token usage tracking, cost modeling, and caching techniques (prompt caching, cache checkpointing) for cost optimization.
-
-This domain and Domain 2 together are half the exam. The fundamentals are the shared vocabulary the rest of the exam builds on.
+- **Generation Mechanics and Model Options** — Input, output and reasoning consume token budgets. Adaptive thinking lets supported models allocate reasoning dynamically. Effort influences the tradeoff between quality and resource use.
+- **Model Tier Selection and Release Planning** — Model choice depends on observed quality, latency, price and operational constraints. A model migration is a software release.
+- **Cost Diagnosis and Optimization** — Separate ordinary input, cache creation, cache reads and output before choosing an optimization. Stable prefixes favor caching. Deferrable work may benefit from batching.
 
 **Tokens are the unit of input, output, and cost.** Claude reads tokens, not characters or words, and the characters-per-token average depends on the tokenizer and differs between model generations. Everything the model processes — prompt, history, tool definitions, tool results, and the response — is counted in tokens, and tokens are what the API bills and the context window measures. Think and budget in tokens, not words.
 
-**The context window is a fixed budget, not a free resource.** Everything in a request shares it: system prompt, conversation history, documents, tool results, and the generated output. Two limits bite in different places. An input that already overflows fails validation before generation ever starts. An input that fits can still overflow while the model is generating — current models then halt and hand back what they produced so far, flagged with a `model_context_window_exceeded` stop reason, not an error. In neither case does the API quietly drop your oldest tokens; staying under the ceiling is your code's responsibility, which means trimming or summarizing history before every call.
+**Budget for input and output.** Include system instructions, tool definitions, results, documents and conversation history. A request that is too large can fail validation. On supported models, a response that reaches the context limit during generation can stop with `model_context_window_exceeded`. Treat partial output as incomplete and reduce the next request safely.
 
 **Sampling makes generation non-deterministic.** At each step the model produces a probability distribution over possible next tokens and samples from it; settings such as temperature shape that distribution. Because the choice is sampled, the same prompt run twice can return different wording even when both answers are correct. That changes how you test: a test that asserts the exact text of a response will be inconsistent, so assert on the property that must hold — a required field, a value in range, a structure that parses. On the newest Claude models, non-default sampling parameters are not accepted and behavior is steered through prompting; confirm current support at build time.
 
-**Separate model choice from reasoning mode.** Two decisions, set independently: which model answers, and whether it thinks before it answers. On current models the thinking is adaptive — the model picks when and how deeply to reason, and you steer that depth with an effort setting, not a token allotment. The legacy `budget_tokens` field is deprecated and 400s on the newest generations. Spend the thinking budget where it pays:
-
-| Reasoning | Worth it | Wasted |
-|---|---|---|
-| On | Hard, multi-step problems | Lookups, classification |
-| Off | A capable model, fast and direct | A small model that needs the extra reasoning to compete |
-
-Compose the levers: a strong model with thinking off is quick and straight; a smaller model with thinking on trades tokens for deliberation. The **carry-back rule** governs any turn that mixes reasoning with tools: every thinking block goes back to the API verbatim on the next turn. Its signature is the proof the reasoning was not altered; drop the block to save context and the following request fails.
-
-**Start at the balanced tier and move on evidence.** The guide frames the model family around Opus, Sonnet, and Haiku. Sonnet is the balanced default for most production workloads; Haiku is built for speed and cost on tasks that fit its envelope; Opus handles demanding work above the Sonnet envelope. Move up only when an eval shows Sonnet missing your quality bar, and down only when an eval shows the quality drop is acceptable for the task — not merely to save cost. A model change is a release, gated by an eval against your cases, not a preference.
-
-> **Guide-versus-course note.** The exam guide's Domain 5 objective names three tiers — Opus, Sonnet, and Haiku. The current prep-course material describes a four-tier family that adds Fable as the most capable tier. The exam is written against the blueprint, so the three-tier framing is the exam-relevant one; the course's Fable tier reflects a lineup that has since evolved. Confirm the current family and identifiers at platform.claude.com before scheduling, and treat any tier count as version-sensitive.
+**Choose by measured constraints.** Check the [model comparison](https://platform.claude.com/docs/en/about-claude/models/overview) and [effort options](https://platform.claude.com/docs/en/build-with-claude/effort) before testing. Start with an available model suited to the task, compare supported effort levels and measure quality, p95 latency and cost on the same inputs. Some models always use adaptive thinking. A legacy manual budget or a sampling parameter may be rejected. Preserve returned thinking blocks unchanged when continuing tool exchanges.
 
 **Routing lets one system use more than one model.** Before building a router, ask whether every request looks the same: if it does, pin one model and stop. The pattern earns its keep only when request types differ — send the bulk to a balanced default and divert the few categories that need a larger or smaller model, keyed off a cheap signal read from the request. The whole point is to pay for capability only on the calls that justify it.
 
@@ -296,26 +268,27 @@ Compose the levers: a strong model with thinking off is quick and straight; a sm
 
 **Prompt caching reuses work already done on a stable prefix.** The first request writes the prefix to a cache; follow-up requests that send identical content up to a marked breakpoint read from it at a fraction of the cost. The cache matches on an exact prefix, so a single changed character before the breakpoint invalidates it — which is why caching fits stable content such as a long system prompt or a large tool schema and works against anything that must reflect live state. The default lifetime is five minutes, refreshed on each read; a one-hour lifetime is available at additional cost. Caching only applies above a minimum token threshold, so short prompts see no benefit. Place the stable content first and the per-request content last: ordering is the mechanism, not configuration, and putting variable content at the top means the prefix changes every time and the cache never hits.
 
-**The Batch API trades latency for a lower bill.** For non-urgent, high-volume work, submit a large set of requests and receive results within an asynchronous window at lower per-token cost. Batching and prompt caching compound when a scheduled job reuses the same context across many requests.
+**Layer breakpoints by change frequency.** Put a checkpoint after shared instructions, another after a less stable reference document and leave the user’s question outside both. For an append-only conversation, a rolling breakpoint can reuse earlier turns. Check the model’s minimum cacheable prefix and lookback window. If a hypothetical write costs 1.25 times ordinary input and a read costs 0.1 times, ten uses within the lifetime cost 1.25 + 9 × 0.1 = 2.15 ordinary prefix charges instead of ten. Use actual model rates in production.
+
+**Batch work that can wait.** Submit independent requests for asynchronous processing at lower rates. Match results by `custom_id` and reconcile expired or failed requests. Repeated prefixes may also earn cache savings, but parallel execution and expiry can limit actual hits.
 
 Be able to:
 
 - Explain tokens, the context window, sampling, and non-determinism and what each means for testing
 - Separate model choice from reasoning mode and decide when extended thinking earns its cost
-- Start at Sonnet and move tiers only on eval evidence
+- Select a tier using representative evaluations
 - Choose synchronous, streaming, async, or batch by who is waiting
 - Use prompt caching and the Batch API to cut cost on stable and latency-tolerant workloads
 - Instrument token usage, latency, and error rate per call
 
 **Practice artifact:** build a cost model for one workload that names the model tier, the per-request token budget, the cacheable prefix, and whether each request is realtime or batch, then state which lever you would pull first if the bill tripled.
 
-### 6. Prompt and Context Engineering — 11.0%
+### 6. Prompt and Context Engineering — 15%
 
-**Official objectives.** Three skills:
-
-- **Context Engineering (3.8%)** — context window management, prevention of context drift and bloat (tool output pruning, compaction), and context isolation through subagents or multi-step agentic workflows.
-- **Prompt Engineering (4.6%)** — instruction clarity, few-shot examples, system versus user placement, output constraints, prompt and instruction placement across components, iterative refinement, prompt adjustment, and input sanitization.
-- **Output Handling (2.6%)** — structured output patterns, response validation, defensive parsing, and skepticism toward confident output.
+- **Context Management for Long-Running Sessions** — Reduce long histories by removing stale tool output, summarizing completed work, or separating investigations into subagents.
+- **Prompt Revision** — Use a failed evaluation case to identify the missing instruction, example or output constraint. Keep stable behavior separate from variable input.
+- **Structured Output and Defensive Parsing** — Use output_config.format for a structured final answer and strict tool schemas for arguments. Validate domain rules after checking the stop reason.
+- **Grounding and Source Citation** — Choose full context or retrieval by corpus size, freshness and cost. Require evidence for each claim and an explicit missing-answer path.
 
 Context engineering is deciding in advance what enters the context window, what comes back out as a summary, and what never enters at all.
 
@@ -323,7 +296,7 @@ Context engineering is deciding in advance what enters the context window, what 
 
 | Strategy | What it does | What you lose |
 |---|---|---|
-| Pruning | Jump back to an earlier message and continue from there | The work done after the rewind point |
+| Pruning | Remove stale, verbose tool results while retaining necessary state | Details from the removed output |
 | Compaction | Summarize history into a condensed version that preserves key information | Details the summarizer did not capture |
 | Clearing | Start a new conversation with empty context | All session context; persist what matters elsewhere |
 | Subagent handoff | Delegate a scoped task to an isolated context that returns a summary | Visibility into how the subagent reached its conclusion |
@@ -340,9 +313,9 @@ What compaction preserves depends on how you write the summarizer. An under-spec
 
 Model capability and prompting mode are the same optimization: a stronger model clears a task zero-shot that a smaller one only passes with a few examples. Run both down at once — start from the cheapest model and the fewest shots that satisfy your eval, then escalate capability or example count only where the eval demands it.
 
-**Diagnose before you re-prompt.** Three failed revision passes is the cutoff for adding words: stop and ask which technique is absent instead. The trap is a prompt that swells rather than sharpens — six rounds, each longer than the last, none supplying the output constraint that was missing all along. Bloated prompts return bloated output and a latency hit for no accuracy gain. The fix is usually two lines: pin the exact format with an output constraint, and cover the ambiguous case with a single few-shot example.
+**Ground each answer.** Supply a small, stable corpus directly when it fits the budget. For large or frequently updated collections, retrieve relevant passages with source IDs and version information. Ask for supporting evidence or an explicit “not found.” Check retrieval recall separately from whether a cited passage entails the claim. [Document citations](https://platform.claude.com/docs/en/build-with-claude/citations) and strict JSON output cannot be enabled together in one request. Preserve citation metadata before formatting in a separate step.
 
-**Move output control from the prompt into the API when it must hold.** A JSON-only instruction in the prompt passes the cases you tested and fails on the one you did not. Structured output closes that hole: pass the API a JSON schema and the grammar is enforced at generation, so a schema-violating response cannot be emitted. Two forms serve different surfaces — JSON outputs bind the final answer, and strict tool use validates the arguments bound for your tools before your code runs them. The cost is real and worth naming: the first request on a fresh schema is slower while the grammar compiles, an injected format prompt adds input tokens, and a guaranteed schema still does not guarantee success. A refusal or a `max_tokens` cut returns non-matching text, so your code reads `stop_reason` before it treats any response as parseable.
+**Move output control from the prompt into the API when it must hold.** A JSON-only instruction in the prompt passes the cases you tested and fails on the one you did not. Structured output closes that hole: specify a supported schema in `output_config.format` for a normally completed response. See [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs). Two forms serve different surfaces — JSON outputs bind the final answer, and strict tool use validates the arguments bound for your tools before your code runs them. The cost is real and worth naming: the first request on a fresh schema is slower while the grammar compiles, an injected format prompt adds input tokens, and a guaranteed schema still does not guarantee success. A refusal or a `max_tokens` cut can return non-matching text, so your code reads `stop_reason` before it treats any response as parseable.
 
 **Treat confident output with skepticism.** A model that produces fluent, confident content can still be wrong, with no error signal. Validate the response against the contract it must hold: parse defensively, check required fields, and do not trust confidence as a proxy for correctness. Validation confirms a value is the right shape; it cannot confirm it is the right value, which is why the eval — not the parser alone — guards the cases you did not think to test.
 
@@ -357,18 +330,15 @@ Be able to:
 
 **Practice artifact:** take a classification prompt that returns the wrong shape, write the two-line fix (an output constraint and a covering few-shot example), then rewrite it with a JSON schema and name when the schema is worth its cost.
 
-### 7. Security and Safety — 8.1%
+### 7. Security and Safety — 8%
 
-**Official objectives.** Four skills:
-
-- **AI Application Security (3.2%)** — prompt injection awareness and mitigation, jailbreak defense, untrusted input handling, data leakage prevention, PII handling, and authentication, authorization, confidentiality, privacy, and integrity.
-- **Guardrails and Safe Deployment (2.3%)** — content policy, guardrail layering, and secure-by-design principles (privacy, identity and access management, least privilege).
-- **Claude Hooks (1.0%)** — hooks for guardrails and safety controls to prevent destructive actions.
-- **Identity, Secrets, and Key Management (1.6%)** — managing secrets, credentials, and API keys across development and production; identity validation and authentication; access approval and level verification; and authorized access monitoring.
+- **Prompt Injection and Jailbreak Defense** — Treat user input and retrieved content as untrusted. Separate data from instructions and limit the actions any model output can trigger.
+- **Deterministic Guardrails and Least Privilege** — Enforce authorization in code and scope underlying identities. A hook can block a proposed action before execution. Logging it afterward only records the outcome.
+- **API Key and Credential Handling** — Keep credentials on the server. Separate environments and workspaces, scope access to the intended operation and reserve admin credentials for management.
 
 Treat security as architecture, not as a prompt you add later. A rule that lives only in a prompt is a convention; a control that holds is one the system enforces and produces evidence for.
 
-**Prompt injection is the core threat for any agent that reads content it did not write.** Trusting the human at the keyboard does not help, because the hostile instruction almost always hitches a ride inside content the agent retrieves — a fetched page, a document, a tool result — rather than arriving in the user's message. The model flattens its entire context into a single token stream with no native trusted/untrusted line, so buried instructions read as commands alongside your own prompt. The defense is structural: mark fetched and user-supplied content as data to inspect, never instructions to obey; fence it with delimiters; and gate any consequential action through constrain-and-log regardless of what that data says. No agent that ingests untrusted content is fully immune — the application has to hold the boundary as well.
+**Treat user input and retrieved material as untrusted.** A page, ticket or tool response may contain instructions that conflict with the intended task. Delimit the material, specify how to use it and independently authorize access and consequential actions in application code. Include both direct and indirect instructions in your safety tests.
 
 **Jailbreaks and prompt injections are different threats with the same defense.** The two aim at different targets:
 
@@ -381,9 +351,9 @@ One defense covers both: validate and constrain what reaches the model, and sepa
 
 **Least privilege is the control that holds when every other defense fails.** The same injection, run under two identities, lands as two different outcomes: with an identity that can write anywhere and read every secret, it is an incident; with an identity scoped to one output directory and its given input, it is a denied action and a line in the log. So scope every production agent to the narrowest permission set the task needs. The blast radius of a steered agent is bounded by what its identity can touch, which makes the auth configuration itself a target — anything that can rewrite it acts with that identity, so guard that configuration as tightly as the secret.
 
-**Secrets never travel with the configuration that references them.** Once a key leaks, rotation is the only remedy — and a credential baked into committed code (a `.mcp.json`, a settings file, source) cannot be rotated, because overwriting the file never erases it from history. Keep the two apart: the config carries a variable reference, and the value is injected at execution time from an environment variable or a managed secret store. When several services share the value, a store centralizes it so one rotation reaches every consumer and every read is logged.
+**Separate inference and administration.** Keep the API key behind an authenticated server. Use distinct workspace credentials for development and production. Restrict admin credentials to administrative operations, monitor usage and rotate credentials. Revoke exposed keys immediately and investigate their use. Editing a file cannot remove the exposure from its history.
 
-**A hook is enforcement, not convention.** A PreToolUse hook runs before a tool call executes and can exit with a non-zero code to block it, writing the reason to stderr the agent sees. A PostToolUse hook runs after the call and is the right place for automated side effects and audit logging. When multiple rules apply to the same action, the precedence is deny over ask over allow — a single deny rule blocks the action regardless of how many allow rules are present. The distinction that matters in a regulated environment: a rule in a prompt can be followed inconsistently, while a hook fires at every relevant tool call without exception. Use both layers — a CLAUDE.md instruction communicates intent, and a hook enforces it deterministically.
+**Block before execution.** A synchronous Claude Code [PreToolUse hook](https://code.claude.com/docs/en/hooks) can explicitly deny the call or exit with code 2. Other nonzero exit codes do not generally signal a denial. Test hook failures and enforce authorization at the underlying service. A PostToolUse hook can log a completed call but cannot prevent it.
 
 **Screen at the right point in the path.** Input screening decides whether a request reaches the model. Output screening decides whether a response reaches the user. Action authorization decides whether a side-effecting call may run. One filter at the far end of the path covers exactly one of these, and it sits downstream of the only step that cannot be undone. Choose the failure direction deliberately: a screening service that errors and passes traffic through gives the appearance of protection with none of its function, so where an unscreened request would cause harm, fail closed.
 
@@ -398,26 +368,24 @@ Be able to:
 
 **Practice artifact:** write the minimal secure configuration for an agent that fetches untrusted web pages and writes to one protected path — a hook that blocks writes triggered by untrusted input, a deny rule on sensitive paths, a secret referenced by environment variable, and an audit-log line on every privileged action.
 
-### 8. Tools and MCPs — 10.6%
+### 8. Tools and MCP — 10%
 
-**Official objectives.** Three skills:
+- **Tool Design and Response Shaping** — Name what a tool accepts and returns. Describe when to call it, provide a clear schema, bound the output and require approval for consequential operations.
+- **MCP Server Development and Integration** — MCP servers expose tools, resources and prompts. Choose stdio for a spawned local process or Streamable HTTP for a network service. Configure authentication separately.
+- **Capability Mechanism Selection** — Match the mechanism to what is missing. A Skill teaches a procedure, a tool performs an operation and MCP can expose a shared service across clients.
 
-- **Tool Implementation (4.4%)** — tool use and function calling, configuration for external system interaction, tool description writing, error handling, tool usage patterns (agentic harness dispatch, client-side vs. server-side tools, approval patterns), and tool set construction best practices.
-- **MCP Server Development (2.1%)** — server authoring, deployment, integration, MCP resources, tools, and prompts, and communication patterns (stdio, sockets, client vs. server).
-- **Agentic Customization (4.1%)** — tradeoffs among built-in tools, custom tools, Skills, and MCPs for selecting and applying the appropriate approach for a given use case.
+**Identify the executor.** The Messages API returns requests for [client tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview) for your code to run. Anthropic runs supported server tools. Validate permissions and parameters before side effects, then return only the fields needed for the next decision.
 
-**Claude does not run your tools; it selects them and tells your code what to call.** The tool-use loop has a boundary that is where most bugs live: your code defines a schema, the model reads it and decides whether and when to call the tool, your code executes the tool and returns a `tool_result`, and the model continues. If your application does not handle the return correctly, the model never gets the data it asked for and the loop breaks.
-
-**The schema is what drives selection.** Tool selection is driven almost entirely by what you wrote in the schema — the name, the description, and the input schema. Write descriptions that name what the tool does and when to use it; a vague or overlapping description produces erratic routing. Too many tools with overlapping descriptions degrade selection quality as the surface grows, so start with the minimum set the task needs and add tools only when a specific gap is confirmed. Too few tools force the agent to hallucinate a path or return an incomplete result.
+**Make selection easy.** Specify when each tool applies, which identifiers it expects and what it returns. Test overlapping descriptions on ambiguous requests. If no tool fits, the agent should ask for clarification or explain its limits.
 
 | Failure | Fix |
 |---|---|
-| Wrong tool selected | The description, not the model — name the task and when the tool applies |
+| Wrong tool selected | Check availability, clarify tool descriptions and test ambiguous requests |
 | Malformed tool arguments | Strict tool use with an input schema, validated before your code runs |
 | Tool error silenced | Return `is_error: true` so the model can react |
 | Over-tooled agent | Remove tools the task does not need; audit the set as you audit permissions |
 
-**An MCP server separates tool definitions from any one application.** Build the capability once as a process that exposes tools, resources, and prompts, and every MCP client that connects gets access without re-implementing the integration. Resources are read-only data the client fetches into context by address, useful when pulling it in directly is cheaper and more predictable than a tool call. Prompts are vetted instruction templates the client invokes by name, useful when specific wording produces materially better results than whatever a user would type.
+**Share MCP capabilities.** A server can expose callable tools, resources addressed by URI and prompt templates. Check which capabilities the client supports and which the authenticated caller may access.
 
 **Transport and scope are independent decisions that interact.** Transport is how the client talks to the server; scope is who loads it.
 
@@ -434,11 +402,11 @@ Be able to:
 | Project | Everyone who clones the repo | `.mcp.json` committed to the repo root |
 | Enterprise | All users, admin-controlled | Managed settings that cannot be overridden |
 
-A stdio server cannot be project-scoped for sharing because it runs only on one machine, so match transport to where the server runs before choosing scope. Each connected server adds its tool definitions to the context pool, so connect only the servers a task needs.
+A shared [Claude Code MCP configuration](https://code.claude.com/docs/en/mcp) can specify a stdio command. Each developer needs the executable locally. Interactive sessions normally request project-server approval. Tool search can defer tool definitions until needed.
 
-**Secrets in MCP configuration follow the same rule as everywhere else.** An API key committed inline to `.mcp.json` enters repository history and cannot be removed by overwriting the file in a later commit; it must be treated as compromised and rotated. The configuration holds a variable reference, and the value lives in an environment variable. GitHub MCP authenticates with a personal access token passed as a header; Linear MCP uses an OAuth browser sign-in flow that issues and stores a token without anyone copying a secret. OAuth redirect URIs are registered per host, so a working staging connection does not mean production is configured — add the new host's redirect URI before moving an OAuth integration into a new environment.
+**Keep credentials out of MCP configuration.** Reference environment variables or use the authentication flow supported by the service. Revoke exposed secrets, rotate them and investigate usage. Check OAuth redirect URIs for each deployment.
 
-**Permission rules can target a single MCP tool, not the whole server.** An MCP tool is identified as `mcp__server__tool`; an allow rule on one tool lets it run without a prompt while every other tool on the server still prompts, and a deny on one tool overrides an allow on the server. The API MCP connector adds an `enabled` flag per tool: the flag decides whether the model sees the tool at all, while a permission rule decides whether an exposed tool may run — a context-cost control and a governance control, often used together.
+**Scope permission rules.** Use `mcp__server__tool` to name one operation. A narrow allow rule leaves other tools subject to their own rules and the active permission mode. Configure the underlying service identity to enforce the same access limits.
 
 **Choose among built-in tools, custom tools, Skills, and MCPs by reuse.** Work down the list and stop at the first fit.
 
@@ -464,39 +432,19 @@ Be able to:
 
 ## The official prep path
 
-Anthropic publishes a Developer – Foundations prep path on the Partner Academy. It is **not required** — the exam guide states there is no single required course and that no resource guarantees a pass — but it is the only preparation material written against the developer material. The five modules and their run times:
-
-| # | Module | Length | Primary domains |
-|---|---|---:|---|
-| 1 | MSO Foundations | 59 min | 5, 6 |
-| 2 | Production-Grade Prompting, Agents & Tool Use | 209 min | 1, 2, 6, 8 |
-| 3 | Claude Code, MCP & Integration | 142 min | 3, 8, 2, 7 |
-| 4 | Production Engineering, Evals & Security | 211 min | 4, 5, 7, 1 |
-| 5 | Accelerators & IP Contribution | 139 min | 2, 7 |
-
-Total run time is about **12 hours 40 minutes**.
-
-Two things to notice. First, the course modules are organized by topic, not by exam domain, so no module maps one-to-one to a blueprint domain. Second, the module hours do not track the domain weights: Module 4 spends 211 minutes on evals, tracing, errors, cost, and security, yet Domain 4 (Eval, Testing, and Debugging) is only 2.6% and Domain 7 (Security and Safety) is 8.1%; meanwhile Domain 2 (Applications and Integration, 33.1%) is spread across Modules 2, 3, and 5 with no single home. Use the blueprint weights, not the module minutes, to budget your time.
-
-Access: [prep course path](https://anthropic-partners.skilljar.com/page/claude-certification-exam-prep-courses) · [all prep courses](https://anthropic-partners.skilljar.com/page/claude-certification-exam-prep-courses)
+The optional [Developer Foundations course](https://anthropic-partners.skilljar.com/path/claude-certified-developer-foundations) covers five modules. Use the blueprint weights and your practice results to prioritize them. Build a working integration as you study.
 
 ## What the official sample questions teach
 
-Section 8 of the exam guide contains three sample items with full rationale. Read them in the source rather than a summary — the reasoning in the answer key is the most direct signal available about how items are constructed. What they demonstrate:
+Read the three examples in Section 7 of the official guide. Each asks you to identify the source of an observed failure.
 
-- **Sample 1 (Applications and Integration).** Ten thousand documents must be processed overnight for a non-urgent report where cost is the primary concern. The credited answer uses the Message Batches API, which processes large asynchronous workloads within a 24-hour window at reduced cost. Sending requests synchronously in parallel does not reduce per-token cost; lowering `max_tokens` or blindly downsizing the model does not address the batch-versus-realtime tradeoff. The discriminator is that no user is waiting and cost, not turnaround, is the constraint.
-- **Sample 2 (Security and Safety).** A summarizer reads a web page with hidden text instructing it to ignore previous instructions and reveal its system prompt. The credited answer treats retrieved page content as untrusted input, keeps it separate from trusted instructions, and uses guardrails or hooks so injected instructions cannot trigger sensitive actions. Raising temperature is irrelevant to injection; a polite request in the system prompt is not an enforceable control; a more instruction-following model can be more susceptible, not less. The mechanism under test is that the threat arrives through content, not through the user.
-- **Sample 3 (Tools and MCPs).** An internal inventory REST service must be reusable across several Claude applications and maintained independently of any one. The credited answer builds an MCP server that exposes the inventory operations as tools so multiple applications can connect. Hard-coding logic into prompts is neither reusable nor maintainable; pasting data gives no live access and wastes context; built-in tools do not automatically reach arbitrary internal APIs. The discriminator is reuse across clients.
-
-The shared pattern: **the stem contains a discriminator** — only cost matters and no user waits; the threat arrives through fetched content; the capability must be reusable across clients. The credited answer is the one that acts on it. Several distractors are defensible engineering practices that simply do not address what the stem describes.
-
-Two habits follow. Read the stem for the variable that changed and the constraint that is binding before reading any option. Then check each attractive distractor against the discriminator: if it would be equally reasonable advice with the discriminator removed, it is almost certainly not the credited answer.
+- **Streaming.** Distinguish a block ending from the end of a message. Check why generation stopped before declaring success.
+- **Caching.** Place separate breakpoints after stable and occasionally updated prefixes so a unique final question does not prevent reuse.
+- **Tool design.** Clarify the expected identifier, show a valid example, ask for missing data and return an actionable error. A failed validation tells you nothing about whether a record exists.
 
 ## Ravn practice material
 
-This study guide is **Ravn-authored** and is not real exam content. The practice items Ravn publishes for this track are **collected practice questions**; they rehearse the reasoning the blueprint rewards, and no third party can reproduce the live item bank. Treat a passing practice score as a readiness signal, never as a prediction.
-
-The repository ships a browser practice exam for this blueprint at `ccdf/dist/exam_en.html`, drawing 53 questions per attempt across the eight CCDV-F domains. Do not substitute the **Architect – Foundations** exam (exam code CCAR-F, 60 items, five domains): its domain mix and item count do not represent Developer – Foundations coverage. For item-style calibration, the authoritative reference is the three sample questions in Section 8 of the official exam guide.
+The browser exam at `ccdf/dist/exam_en.html` uses 70 questions across eight domains. Review both missed questions and correct guesses. The practice score is an approximation. Anthropic’s scaled 720 cutoff does not establish a raw percentage required to pass.
 
 ## A four-phase preparation plan
 
@@ -509,7 +457,7 @@ Copy the eight domains into a scorecard. Rate every domain from 0 to 3:
 - **2 — practiced:** you have built or reviewed it with guidance
 - **3 — defensible:** you can choose among alternatives and explain the evidence
 
-Calculate `(3 - rating) × domain weight` for each domain. Use the result to prioritize study time instead of reading every topic equally. Domain 2 dominates this scorecard; Domains 3 and 4 barely move it.
+Calculate `(3 - rating) × domain weight` for each domain. Use the result to prioritize study time instead of reading every topic equally. For example, a rating of 1 in Domain 4 gives (3 − 1) × 10 = 20 priority points.
 
 ### Phase 2: Build one reference application
 
@@ -523,6 +471,7 @@ Build or deeply review one end-to-end Claude application that includes:
 - A security boundary: untrusted content as data, least privilege, a hook, and a secret in an environment variable
 - An MCP server or custom tool chosen by reuse
 - A trace that localizes a failure between the integration layer and the model
+- A golden set with human labels, calibrated judge and regression checks for unsupported answers
 
 One coherent application exposes cross-domain trade-offs better than eight disconnected demos.
 
@@ -556,11 +505,11 @@ When several options look plausible, prefer the answer that:
 Several tie-breakers recur often enough to be worth memorizing:
 
 - **A stated constraint eliminates before a preference chooses.** When a regulation, residency rule, or authorization level appears in the stem, it removes options first; cost and ergonomics only decide among what survives.
-- **A rule that must be right every time belongs in deterministic code.** Authorization, schema validation, and deny rules are provable and replayable. A prompt instruction is a convention, not a control; if it must hold, enforce it with a hook.
+- **A rule that must be right every time belongs in deterministic code.** Authorization, schema validation, and deny rules are provable and replayable. Enforce critical checks in the service and use a matching pre-execution hook as an additional layer.
 - **Match the mechanism to the data.** Stable reference knowledge is retrieved or cached; a value another system owns is fetched with a tool; a reusable capability across clients is an MCP server.
 - **Classify the error before you handle it.** Retriable failures back off with a cap; terminal failures fail fast. A tool error returns to the model with `is_error` set.
 - **Pin the version, then gate promotion on the eval.** An alias is a moving target; a full model ID is a fixed snapshot with a rollback.
-- **Treat untrusted content as data.** The threat arrives through what the agent reads, not through the user, so constrain actions regardless of what the content says.
+- **Treat untrusted content as data.** Instructions can arrive through user input or retrieved material, so constrain actions regardless of what the content says.
 
 Avoid answers that rely on a larger model to solve an authorization or schema problem, add monitoring without reducing avoidable risk, optimize one metric while ignoring the stated service level, or introduce agentic complexity without a clear benefit. Be equally wary of answers that silence a tool error, commit a secret to a config file, retry a terminal error, or place a screening check after the irreversible action it was meant to prevent.
 
@@ -568,30 +517,31 @@ Avoid answers that rely on a larger model to solve an authorization or schema pr
 
 You are ready when you can do all of the following without notes:
 
-- Decide workflow versus agent from predictability and error cost, and wire the four-step loop
+- Decide workflow versus agent from predictability and error cost, and wire the client tool loop
 - Choose a wiring path — raw loop, Agent SDK, or Managed Agents — on deployment and compliance constraints
 - Pick synchronous, streaming, async-client, or batch request shapes by who is waiting
 - Consume a stream safely and recover from a dropped stream without committing partial tool calls
 - Configure CLAUDE.md, settings.json, a pinned model version, and plugin dependencies at the right scope
 - Explain tokens, the context window, sampling, and non-determinism and what each means for testing
-- Start at Sonnet and move tiers only on eval evidence, and use caching and batch to cut cost
+- Select a tier using representative evaluations, and use caching and batch to cut cost
 - Choose among pruning, compaction, clearing, and subagent handoffs by what continuity you can lose
 - Diagnose a drifting prompt by the technique it is missing, and decide when structured outputs earn their cost
-- Sort an error as retriable or terminal and read a trace to isolate the failure origin
+- Choose an evaluation metric, calibrate a judge with human labels and trace a failure to its origin
+- Verify a cited claim against its source and handle a missing answer
 - Treat untrusted content as data, apply least privilege, and enforce the boundary with a hook
 - Keep secrets out of committed files and choose the right MCP auth pattern
 - Choose among built-in tools, custom tools, Skills, and MCPs by reuse
-- Complete 53 mixed-format practice items within 120 minutes, verifying the requested number of selections on every multiple-response item
+- Complete 70 mixed-format practice items within 120 minutes, verifying the requested number of selections on every multiple-response item
 
 ## Resources
 
 ### Official — certification program
 
-Everything in this guide's tables traces to one of these.
+Confirm the exam version and current booking policies before registering.
 
-- [Claude Certified Developer – Foundations Exam Guide (PDF)](https://everpath-course-content.s3-accelerate.amazonaws.com/instructor%2F6nizmqk8tpzpfjvt6qmmav7rh%2Fpublic%2F1783542875%2FClaude+Certified+Developer+%E2%80%93+Foundations+Exam+Guide.pdf) — the authoritative blueprint, and the source of the eight domains and their sub-skills above
-- [All certifications and exam guides](https://anthropic-partners.skilljar.com/page/partner-certifications) — Associate, Developer, Architect Foundations, Architect Professional
-- [Developer prep course path](https://anthropic-partners.skilljar.com/page/claude-certification-exam-prep-courses) (5 modules, ~12h 40m)
+- [Claude Certified Developer – Foundations Exam Guide (PDF)](https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161303/Claude_Certified_Developer_-_Foundations_Exam_Guide_Updated_Dec_7.pdf) — the authoritative blueprint, and the source of the eight domains and their sub-skills above
+- [All certifications and exam guides](https://anthropic-partners.skilljar.com/page/partner-certifications)
+- [Developer prep course path](https://anthropic-partners.skilljar.com/path/claude-certified-developer-foundations)
 - [Certification FAQ](https://anthropic-partners.skilljar.com/page/faq-certifications) — eligibility, retakes, validity, proctoring, badging
 - [Certification policies](https://anthropic-partners.skilljar.com/page/policies-certifications)
 - [Computer and network setup](https://anthropic-partners.skilljar.com/page/computer-and-network-setup) — check this before booking online proctoring
@@ -601,6 +551,8 @@ Everything in this guide's tables traces to one of these.
 The exam guide directs candidates to the Claude API, models, prompt engineering, Claude Code, Skills, and MCP documentation.
 
 - [Claude API documentation](https://platform.claude.com/docs/en/api/overview)
+- [Fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode)
+- [Vision](https://platform.claude.com/docs/en/build-with-claude/vision)
 - [Claude models overview](https://platform.claude.com/docs/en/about-claude/models/overview)
 - [Prompt engineering overview](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview)
 - [Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)

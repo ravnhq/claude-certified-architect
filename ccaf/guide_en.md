@@ -30,10 +30,16 @@ The ideal candidate is a **solution architect** who designs and ships production
 
 | Parameter | Value |
 |---|---|
-| Question type | Multiple choice (1 correct out of 4) |
-| Scoring | 100–1000 scale, passing score **720** |
-| Guessing penalty | None (answer every question!) |
-| Scenarios | 4 out of 8 possible (randomly selected) |
+| Format | 60 scenario-based multiple-choice items in 120 minutes |
+| Scenarios | 4 drawn from 6 |
+| Passing score | 720 on a 100–1,000 scale |
+| List price and validity | US$125 · 12 months |
+
+[CCAR-F exam guide v1.2, December 2026](https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf) · [Certification FAQ](https://anthropic-partners.skilljar.com/page/faq-certifications)
+
+**Booking.** Sign in to Partner Academy with your partner email, confirm your name against your ID, then continue to Pearson to schedule and pay. Check English or Japanese availability when booking. Browser translation is prohibited. Change or cancel at least 48 hours before a test-center appointment or one hour before OnVUE. After failed attempts, wait 14, 30 and 90 days respectively. The limit is four attempts per exam in a rolling 12 months.
+
+**Practice.** The simulator draws 16 / 11 / 12 / 12 / 9 items across the five domains. These counts approximate the blueprint weights. The simulator mixes scenarios and uses a practice score. A 720 on the live exam has no published raw percentage equivalent.
 
 ---
 
@@ -51,9 +57,7 @@ The ideal candidate is a **solution architect** who designs and ships production
 
 ## Exam Scenarios
 
-The official exam guide (v1.0, July 2026) defines a bank of **six** scenarios, of which **four appear on any given attempt**, drawn at random. Scenarios 1 to 6 below are those six.
-
-Scenarios 7 and 8 are **not in the official guide**. They circulate in community study material as candidate-reported topics. Read them as extra practice on themes the domains already cover, not as part of the scenario bank — budget your preparation against the official six.
+Prepare for all six scenarios below. The conversational AI exercises later in this guide provide extra practice.
 
 ### Scenario 1: Customer Support Agent
 You build an agent to handle returns, billing disputes, and account issues using the Claude Agent SDK. The agent uses MCP tools (`get_customer`, `lookup_order`, `process_refund`, `escalate_to_human`). The target is 80%+ first-contact resolution with appropriate escalation.
@@ -73,25 +77,19 @@ Integrate Claude Code into a CI/CD pipeline for automated code reviews, test gen
 ### Scenario 6: Structured Data Extraction
 The system extracts information from unstructured documents, validates output with JSON schemas, and maintains high accuracy. It must correctly handle edge cases.
 
-### Scenario 7: Conversational AI Architecture Patterns
-You design multi-turn conversational systems covering context window management, instruction persistence across turns, memory strategies, tool design for safe execution, and handling ambiguous or conflicting user inputs.
-
-### Scenario 8: Agentic AI Tools *(community-reported, not official)*
-This title circulates in community study material but does not appear in the official exam guide, whose scenario bank stops at six. Its subject matter — tool selection, tool descriptions, and agentic tool loops — is already examined under Domain 2, so no coverage is missing. Do not treat it as a seventh or eighth scenario you must prepare separately.
-
 ---
 
 # Official Documentation
 
 | Resource | URL |
 |---|---|
-| **Claude API — Messages** | https://platform.claude.com/docs/en/api/messages |
-| **Claude API — Tool Use** | https://platform.claude.com/docs/en/build-with-claude/tool-use |
-| **Claude API — Message Batches** | https://platform.claude.com/docs/en/build-with-claude/message-batches |
-| **Claude Agent SDK — Overview** | https://platform.claude.com/docs/en/agent-sdk/overview |
-| **Claude Agent SDK — Hooks** | https://platform.claude.com/docs/en/agent-sdk/hooks |
-| **Claude Agent SDK — Subagents** | https://platform.claude.com/docs/en/agent-sdk/subagents |
-| **Claude Agent SDK — Sessions** | https://platform.claude.com/docs/en/agent-sdk/sessions |
+| **Claude API — Messages** | https://platform.claude.com/docs/en/api/messages/create |
+| **Claude API — Tool Use** | https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools |
+| **Claude API — Message Batches** | https://platform.claude.com/docs/en/build-with-claude/batch-processing |
+| **Claude Agent SDK — Overview** | https://code.claude.com/docs/en/agent-sdk/overview |
+| **Claude Agent SDK — Hooks** | https://code.claude.com/docs/en/agent-sdk/hooks |
+| **Claude Agent SDK — Subagents** | https://code.claude.com/docs/en/agent-sdk/subagents |
+| **Claude Agent SDK — Sessions** | https://code.claude.com/docs/en/agent-sdk/sessions |
 | **Model Context Protocol (MCP)** | https://modelcontextprotocol.io/ |
 | **MCP — Tools** | https://modelcontextprotocol.io/docs/concepts/tools |
 | **MCP — Resources** | https://modelcontextprotocol.io/docs/concepts/resources |
@@ -105,8 +103,14 @@ This title circulates in community study material but does not appear in the off
 | **Claude Code — GitHub Actions CI/CD** | https://code.claude.com/docs/en/github-actions |
 | **Claude Code — GitLab CI/CD** | https://code.claude.com/docs/en/gitlab-ci-cd |
 | **Claude Code — Headless (non-interactive mode)** | https://code.claude.com/docs/en/headless |
+| **Messages API — stop_reason** | https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons |
+| **Claude API — Structured Outputs** | https://platform.claude.com/docs/en/build-with-claude/structured-outputs |
+| **Claude API — Models** | https://platform.claude.com/docs/en/about-claude/models/overview |
+| **Claude Code — CLI** | https://code.claude.com/docs/en/cli-reference |
+| **Claude Code — REVIEW.md** | https://code.claude.com/docs/en/code-review |
+| **Claude Code — Permissions** | https://code.claude.com/docs/en/permissions |
 | **Prompt Engineering Guide** | https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview |
-| **Extended Thinking** | https://platform.claude.com/docs/en/build-with-claude/extended-thinking |
+| **Extended Thinking** | https://platform.claude.com/docs/en/build-with-claude/thinking |
 | **Anthropic Cookbook (code examples)** | https://github.com/anthropics/anthropic-cookbook |
 
 ---
@@ -119,7 +123,7 @@ This part covers all the theory you need to pass the exam successfully. The mate
 
 # Chapter 1: Claude API — Fundamentals of Model Interaction
 
-> Documentation: [Messages API](https://platform.claude.com/docs/en/api/messages) | [Prompt Engineering](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview)
+> Documentation: [Messages API](https://platform.claude.com/docs/en/api/messages/create) | [Prompt Engineering](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview)
 
 ## 1.1 API Request Structure
 
@@ -127,7 +131,7 @@ The Claude API follows a request–response model. Each request to the Claude Me
 
 ```json
 {
-  "model": "claude-sonnet-4-6",
+  "model": "claude-sonnet-5-6",
   "max_tokens": 1024,
   "system": "You are a helpful assistant.",
   "messages": [
@@ -135,27 +139,22 @@ The Claude API follows a request–response model. Each request to the Claude Me
     {"role": "assistant", "content": "Hello!"},
     {"role": "user", "content": "How are you?"}
   ],
-  "tools": [...],
+  "tools": [{"name":"lookup_order","description":"Look up an order by ID.","input_schema":{"type":"object","properties":{"id":{"type":"string"}},"required":["id"]}}],
   "tool_choice": {"type": "auto"}
 }
 ```
 
 **Key fields:**
-- `model` — model selection (`claude-opus-4-6`, `claude-sonnet-4-6`, `claude-haiku-4-5`)
+- `model` — select a model ID available on your platform, such as `claude-sonnet-5-6`
 - `max_tokens` — maximum number of tokens in the response
 - `system` — the system prompt (defines model behavior)
-- `messages` — conversation history (**you must send the full history** to maintain coherence)
+- `messages` — conversation history for this request
 - `tools` — definitions of available tools
 - `tool_choice` — tool selection strategy
 
 ## 1.2 Message Roles
 
-The `messages` array uses three roles:
-- `user` — user messages
-- `assistant` — model responses (included when sending history)
-- `tool` — tool call results (the role is not explicitly set; this appears as a `tool_result` content block)
-
-**Critically important:** on every API request you must send the **full conversation history**. The model does not persist state between requests—each call is independent.
+For a standard stateless Messages API call, keep the conversation in your application and send the history needed for the next turn. Use `user` and `assistant` messages. After a client tool request, preserve the complete assistant content and start the very next `user` message with all matching `tool_result` blocks, one per `tool_use_id`, before any text. There is no separate `tool` role.
 
 ## 1.3 The `stop_reason` Field in the Response
 
@@ -168,14 +167,14 @@ The Claude API response includes `stop_reason`, which indicates why the model st
 | `"max_tokens"` | Token limit reached | The response is truncated; you may need to increase the limit |
 | `"stop_sequence"` | A stop sequence was encountered | Handle based on your application logic |
 
-For agentic systems, `"tool_use"` and `"end_turn"` are the most important—they control the agent loop.
+`end_turn` ends one turn. Verify the result against the task. For `pause_turn`, return the assistant content to continue a server tool loop. Handle `refusal` separately and treat `model_context_window_exceeded` as truncation.
 
 ## 1.4 System Prompt
 
 The system prompt is a special instruction that defines context and behavioral rules. It:
 - Is not part of the `messages` array; it is passed separately in the `system` field
 - Has priority over user messages
-- Is loaded once and applies throughout the conversation
+- Send it on every stateless request that needs these instructions
 - Is used to define role, constraints, and output format
 
 **Important for the exam:** system prompt wording can create unintended tool associations. For example, an instruction like “always verify the customer” can cause the model to overuse `get_customer`, even when it is unnecessary.
@@ -200,7 +199,7 @@ The context window is the total amount of text (in tokens) the model can process
 
 # Chapter 2: Tools and `tool_use`
 
-> Documentation: [Tool Use](https://platform.claude.com/docs/en/build-with-claude/tool-use)
+> Documentation: [Tool Use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools)
 
 ## 2.1 What is `tool_use`
 
@@ -241,24 +240,13 @@ Each tool is defined using a JSON schema:
 
 ## 2.3 The `tool_choice` Parameter
 
-`tool_choice` controls how the model selects tools:
+The exam uses three modes. `{"type":"auto"}` lets Claude respond directly or select a tool. On compatible models, `{"type":"any"}` requires a tool call and `{"type":"tool","name":"extract_metadata"}` selects a specific tool. `{"type":"none"}` prevents tool use.
 
-| Value | Behavior | When to use |
-|---|---|---|
-| `{"type": "auto"}` | The model decides whether to call a tool or answer in text | Default for most cases |
-| `{"type": "any"}` | The model **must** call some tool | When you need guaranteed structured output |
-| `{"type": "tool", "name": "extract_metadata"}` | The model **must** call a specific tool | When you need a forced first step / execution order |
-
-**Important scenarios:**
-- `tool_choice: "any"` + multiple extraction tools → the model picks the best one, but you still get structured output
-- Forced selection → when you must guarantee a specific first action (e.g., `extract_metadata` before enrichment)
+**Check model support.** For example, Sonnet 5.6 rejects `any` and `tool`. For ordered processing, have the application extract and validate metadata before making enrichment available. See [tool choice](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools).
 
 ## 2.4 JSON Schemas for Structured Output
 
-Using `tool_use` with JSON schemas is the **most reliable** way to obtain structured output from Claude. It:
-- Guarantees syntactically valid JSON (no missing braces, no trailing commas)
-- Enforces the required structure (required fields are present)
-- Does **not** guarantee semantic correctness (values can still be wrong)
+Use `strict: true` on a tool definition to constrain its inputs to the supported schema. For a direct JSON response, set `output_config.format` to an object with `type: "json_schema"` and `schema`. Check for refusal or truncation before parsing. Validate facts, ranges and totals in code.
 
 **Schema design — key principles:**
 
@@ -278,16 +266,13 @@ Using `tool_use` with JSON schemas is the **most reliable** way to obtain struct
       "type": "string",
       "enum": ["critical", "high", "medium", "low"]
     },
-    "confidence": {
-      "type": "number",
-      "minimum": 0,
-      "maximum": 1
-    },
+    "confidence": {"type": "number"},
     "optional_field": {
       "type": ["string", "null"],
       "description": "Null if the information was not found in the source"
     }
   },
+  "additionalProperties": false,
   "required": ["category", "severity"]
 }
 ```
@@ -302,14 +287,14 @@ Using `tool_use` with JSON schemas is the **most reliable** way to obtain struct
 
 | Error type | Example | Mitigation |
 |---|---|---|
-| **Syntax** | Invalid JSON, wrong field type | `tool_use` with a JSON schema (eliminates) |
+| **Syntax** | Invalid JSON, wrong field type | `strict: true` / `output_config.format` |
 | **Semantic** | Totals don't add up, value in wrong field, hallucination | Validation checks, retry with feedback, self-correction |
 
 ---
 
 # Chapter 3: Claude Agent SDK — Building Agentic Systems
 
-> Documentation: [Agent SDK](https://platform.claude.com/docs/en/agent-sdk/overview) | [Hooks](https://platform.claude.com/docs/en/agent-sdk/hooks) | [Subagents](https://platform.claude.com/docs/en/agent-sdk/subagents) | [Sessions](https://platform.claude.com/docs/en/agent-sdk/sessions)
+> Documentation: [Agent SDK](https://code.claude.com/docs/en/agent-sdk/overview) | [Hooks](https://code.claude.com/docs/en/agent-sdk/hooks) | [Subagents](https://code.claude.com/docs/en/agent-sdk/subagents) | [Sessions](https://code.claude.com/docs/en/agent-sdk/sessions)
 
 ## 3.1 What is an Agentic Loop
 
@@ -320,7 +305,7 @@ The agentic loop is the core pattern for autonomous task execution. The model do
 2. Receive a response
 3. Check stop_reason:
    - "tool_use" -> execute the tool, append the result to history, go back to step 1
-   - "end_turn" -> the task is complete, show the result to the user
+   - "end_turn" -> check the result against the task before returning it
 4. Repeat until completion
 ```
 
@@ -331,27 +316,26 @@ The agentic loop is the core pattern for autonomous task execution. The model do
 - Using an arbitrary iteration limit (e.g., `max_iterations=5`) as the primary stop condition
 - Checking whether the assistant produced textual content as a completion signal
 
-**Correct approach:** the only reliable completion signal is `stop_reason == "end_turn"`.
+`end_turn` indicates a normal end of turn. Check for the other stop reasons in section 1.3 before treating a response as complete.
 
 ## 3.2 `AgentDefinition` Configuration
 
-`AgentDefinition` is the agent configuration object in the Claude Agent SDK:
-
 ```python
-agent = AgentDefinition(
-    name="customer_support",
-    description="Handles customer requests for returns and order issues",
-    system_prompt="You are a customer support agent...",
-    allowed_tools=["get_customer", "lookup_order", "process_refund", "escalate_to_human"],
-    # For a coordinator:
-    # allowed_tools=["Task", "get_customer", ...]
+from claude_agent_sdk import AgentDefinition, ClaudeAgentOptions
+
+options = ClaudeAgentOptions(
+    allowed_tools=["Agent", "Read", "Grep"],
+    agents={
+        "reviewer": AgentDefinition(
+            description="Check the files named in a review request",
+            prompt="Return findings with file paths and line numbers.",
+            tools=["Read", "Grep"],
+        )
+    },
 )
 ```
 
-**Key parameters:**
-- `name` / `description` — identification and description of the agent
-- `system_prompt` — system prompt with instructions
-- `allowed_tools` — list of allowed tools (principle of least privilege)
+The map key names the subagent. Its `tools` list limits the tools it can use. `allowed_tools` on the parent pre-approves calls.
 
 ## 3.3 Hub-and-Spoke: Coordinator and Subagents
 
@@ -372,80 +356,18 @@ A multi-agent architecture is typically built as a hub-and-spoke topology:
 - Handling errors and retries
 - Communicating results to the user
 
-**Critical principle: subagents have isolated context.**
-- Subagents do **not** automatically inherit the coordinator's conversation history
-- All required context must be **explicitly passed** in the subagent prompt
-- Subagents do not share memory across calls
-- All communication flows through the coordinator (for observability and error control)
+## 3.4 Delegation with `Agent`
 
-## 3.4 The `Task` Tool for Spawning Subagents
+The exam guide uses `Task` in `allowedTools`. The [current SDK](https://code.claude.com/docs/en/agent-sdk/subagents) calls the tool `Agent`. Make it available to the coordinator and check permissions. For independent tasks, the coordinator can issue several calls in one turn. Wait for the reports before synthesizing.
 
-Subagents are spawned via the `Task` tool:
-
-```python
-# The coordinator's allowedTools must include "Task"
-coordinator_agent = AgentDefinition(
-    allowed_tools=["Task", "get_customer"]
-)
-```
-
-**Explicit context passing is mandatory:**
-
-```
-# Bad: the subagent has no context
-Task: "Analyze the document"
-
-# Good: full context in the prompt
-Task: "Analyze the following document.
-Document: [full document text]
-Prior search results: [web search results]
-Output format requirements: [schema]"
-```
-
-**Parallel spawning:** a coordinator can call multiple `Task`s in one response—subagents run in parallel:
-
-```
-# One coordinator response contains:
-Task 1: "Search for articles about X"
-Task 2: "Analyze document Y"
-Task 3: "Search for articles about Z"
-# All three run concurrently
-```
+A standard specialist starts fresh. Include the goal, relevant paths, prior findings, constraints and expected output in its prompt. A fork of the parent conversation inherits its history. Keep the two cases separate.
 
 ## 3.5 Hooks in the Agent SDK
 
-Hooks allow interception and transformation at specific points in the agent lifecycle.
+Use `PreToolUse` to inspect a proposed action. For a refund over $500, deny the call and route the case to a human. Enforce the limit in the refund service as well so a missing or failed hook cannot authorize payment.
 
-**PostToolUse** intercepts a tool result before it is provided to the model:
+Use `PostToolUse` to normalize results after execution. For example, convert dates to ISO format using `hookSpecificOutput.updatedToolOutput` in a Claude Code hook, preserving the expected result shape. This changes what the model sees. It cannot undo a payment.
 
-```python
-# Example: normalize date formats from different MCP tools
-@hook("PostToolUse")
-def normalize_dates(tool_result):
-    # Convert Unix timestamp -> ISO 8601
-    # Convert "Mar 5, 2025" -> "2025-03-05"
-    return normalized_result
-```
-
-**Outgoing-call interception hook** blocks actions that violate policy:
-
-```python
-# Example: block refunds above $500
-@hook("PreToolUse")
-def enforce_refund_limit(tool_call):
-    if tool_call.name == "process_refund" and tool_call.args.amount > 500:
-        return redirect_to_escalation(tool_call)
-```
-
-**Key difference: hooks vs prompt instructions**
-
-| Attribute | Hooks | Prompt instructions |
-|---|---|---|
-| Guarantee | **Deterministic** (100%) | **Probabilistic** (>90%, not 100%) |
-| When to use | Critical business rules, financial operations, compliance | General preferences, recommendations, formatting |
-| Example | Block refunds > $500 | “Try to solve before escalating” |
-
-**Rule:** when failure has financial, legal, or safety consequences—use hooks, not prompts.
 
 # Chapter 4: Model Context Protocol (MCP)
 
@@ -590,7 +512,7 @@ Project overview is in @README.md and dependencies are in @package.json
 - Use `@` immediately before the file path (no space)
 - Relative and absolute paths are supported
 - Relative paths are resolved relative to the file that contains the import
-- Maximum import nesting depth is 5
+- Imports can follow at most four hops from the original file
 
 This avoids duplication and lets each package include only relevant standards.
 
@@ -628,7 +550,7 @@ Do not mock the database—use a test database.
 ```
 
 **How it works:**
-- A rule is loaded **only** when Claude Code edits a file matching the `paths` pattern
+- Rules with `paths` load when Claude works with matching files, including reads.
 - This saves context and tokens—irrelevant rules are not loaded
 - Glob patterns let you apply conventions by file type regardless of location (ideal for tests scattered across the codebase)
 
@@ -686,8 +608,8 @@ Output a report on dependencies and architectural patterns.
 | Parameter | Description |
 |---|---|
 | `context: fork` | Runs the skill in an isolated subagent. Verbose output does not pollute the main session |
-| `allowed-tools` | Restricts which tools are available (security—e.g., the skill cannot delete files if not allowed) |
-| `argument-hint` | Hint that asks for an argument when invoked without parameters |
+| `allowed-tools` | Pre-approves calls during skill execution. Other tools may still be available. |
+| `argument-hint` | Autocomplete hint. Validate required arguments separately. |
 
 **When to use a skill vs CLAUDE.md:**
 - **Skill** — on-demand invocation for a specific task (review, analysis, generation)
@@ -699,10 +621,10 @@ Output a report on dependencies and architectural patterns.
 ## 5.6 Planning Mode vs Direct Execution
 
 **Planning mode:**
-- The model only investigates and plans; it does not make changes
+- Investigate and propose a plan before implementation
 - Uses Read, Grep, Glob to explore the codebase
 - Produces an implementation plan that the user approves
-- Safe exploration with no side effects
+- Plan mode supports investigation before implementation. Shell commands may still change files. Check [permissions](https://code.claude.com/docs/en/permission-modes).
 
 **When to use planning mode:**
 - Large changes (dozens of files)
@@ -735,11 +657,7 @@ Output a report on dependencies and architectural patterns.
 
 ## 5.8 The `/memory` Command
 
-`/memory` is a built-in command for managing memory between sessions:
-- Opens the `CLAUDE.md` file for editing, allowing you to save notes, preferences, and context
-- Information persists across sessions and is automatically loaded on startup
-- Useful for storing project conventions, user preferences, frequently used commands, and current work context
-- Alternative to re-explaining the same instructions in every session
+The exam uses `/memory` to diagnose which instructions are loaded. Use it to manage memory files and inspect **Memory files** in `/context all` to confirm the current session’s context. Discovered instructions are combined. Resolve conflicting directions at their sources.
 
 ## 5.9 Claude Code CLI for CI/CD
 
@@ -751,12 +669,11 @@ claude -p "Analyze this pull request for security issues"
 
 - Non-interactive mode: processes the prompt, prints to stdout, exits
 - Does not wait for user input
-- The only correct way to run Claude in CI/CD pipelines
 
 **Structured output for CI:**
 
 ```bash
-claude -p "Review this PR" --output-format json --json-schema '{"type":"object",...}'
+claude -p "Review this PR" --output-format json --json-schema '{"type":"object","properties":{"summary":{"type":"string"}},"required":["summary"],"additionalProperties":false}'
 ```
 
 - `--output-format json` — output in JSON
@@ -770,6 +687,8 @@ The same Claude session that generated code is often less effective at reviewing
 When re-reviewing after new commits, include prior review results in context and instruct Claude to report only new or unresolved issues.
 
 ## 5.10 `fork_session` and Session Management
+
+`fork_session=True` is a Python SDK option used with `resume`. In the CLI, use `--fork-session` with `--resume` or `--continue`.
 
 **`--resume <session-name>`** resumes a named session:
 
@@ -1019,7 +938,7 @@ The model extracts both the stated value and a computed value—if they differ, 
 
 # Chapter 7: Message Batches API
 
-> Documentation: [Message Batches](https://platform.claude.com/docs/en/build-with-claude/message-batches)
+> Documentation: [Message Batches](https://platform.claude.com/docs/en/build-with-claude/batch-processing)
 
 ## 7.1 Overview
 
@@ -1029,7 +948,7 @@ The Message Batches API lets you submit batches of requests for asynchronous pro
 |---|---|
 | Savings | **50%** compared to synchronous calls |
 | Processing window | Up to **24 hours** (no latency SLA guarantee) |
-| Multi-turn tool calling | **Not supported** (one request = one response) |
+| Client tools | Each request can include history and tools. Submit a new request with the client tool results to continue. |
 | Correlation | `custom_id` field to link request and response |
 
 ## 7.2 When to Use Batch API vs Synchronous API
@@ -1037,7 +956,7 @@ The Message Batches API lets you submit batches of requests for asynchronous pro
 | Task | API | Why |
 |---|---|---|
 | Pre-merge PR check | **Synchronous** | The developer is waiting; 24 hours is unacceptable |
-| Overnight tech-debt report | **Batch** | Result is needed by morning; 50% savings |
+| Flexible tech-debt report | **Batch** | Allows the full window and fallback time |
 | Weekly security audit | **Batch** | Not urgent; 50% savings |
 | Interactive code review | **Synchronous** | Immediate response required |
 | Processing 10,000 documents | **Batch** | Bulk processing; savings are significant |
@@ -1048,7 +967,7 @@ The Message Batches API lets you submit batches of requests for asynchronous pro
 {
   "custom_id": "doc-invoice-2024-001",
   "params": {
-    "model": "claude-sonnet-4-6",
+    "model": "claude-sonnet-5-6",
     "max_tokens": 1024,
     "messages": [{"role": "user", "content": "Extract data from: ..."}]
   }
@@ -1170,17 +1089,17 @@ Agent: [checks the order, offers a warranty replacement]
 If the customer is not satisfied -> escalate
 ```
 
-**Nuanced escalation (acknowledge → resolve → escalate on reiteration):**
+**Frustration followed by a request for a person**
 
 ```
 Customer: "This is outrageous, I'm very unhappy with the quality!"
 Agent: [acknowledges frustration] "I understand your frustration."
        [offers resolution] "I can offer a replacement or a refund."
 Customer: "No, I want to talk to someone!"
-Agent: [customer insists again -> immediate escalation]
+Agent: [hands off immediately]
 ```
 
-Key principle: acknowledge emotion first, then propose a concrete solution, and only escalate if the customer reiterates the desire for a human. Do not escalate on the first expression of dissatisfaction (that is not the same as requesting a manager).
+The first complaint invites an offer to help. The first explicit request for a human triggers a handoff.
 
 **Escalation for a policy gap:**
 
@@ -1319,7 +1238,7 @@ If `lookup_order` returns 40+ fields but you only need 5 for the current task:
 
 ```python
 # PostToolUse hook: keep only relevant fields
-@hook("PostToolUse", tool="lookup_order")
+# Pseudocode for a PostToolUse handler
 def trim_order_fields(result):
     return {
         "order_id": result["order_id"],
@@ -1381,7 +1300,7 @@ In multi-agent systems, each subagent operates within a limited context budget�
 **Constrained context budgets for subagents:**
 - Send minimal context: a specific task + necessary data
 - Instruct the subagent to return structured results, not raw data dumps
-- Use `allowedTools` to limit the subagent’s toolset—fewer tools means fewer distractions and lower context cost
+- Use `AgentDefinition.tools` to limit the subagent’s toolset—fewer tools means fewer distractions and lower context cost
 
 ## 11.6 Structured State Persistence (for crash recovery)
 
@@ -1482,6 +1401,8 @@ Don’t force everything into one format:
 
 ## 13.1 Tool Selection Reference
 
+The blueprint assumes `Grep` and `Glob` are available. In [current CLI sessions](https://code.claude.com/docs/en/tools-reference) on macOS, Linux and WSL, check the available tools. Claude may use `grep` and `find` via Bash.
+
 | Task | Tool | Example |
 |---|---|---|
 | Find files by name/pattern | **Glob** | `**/*.test.tsx`, `src/components/**/*.ts` |
@@ -1530,13 +1451,13 @@ When Edit fails due to a non-unique text match:
 - Appending tool results to context between iterations
 - Anti-patterns to avoid: parsing assistant text for completion, using arbitrary iteration limits as the primary stopping mechanism
 
-**Mechanics of the loop.** A tool turn produces an assistant message whose `content` is a list of blocks — typically a `text` block (the model narrating intent) plus one or more `tool_use` blocks. You execute each requested tool and reply with a *user* message containing `tool_result` blocks; each carries a `tool_use_id` that must match the `tool_use` it answers, so when Claude requests several tools in one turn the ids — not the ordering — pair results to requests. The follow-up request must resend the full history (user → assistant `tool_use` → user `tool_result`) *and* the original tool schemas, even on a turn where no further call is expected, because the prior blocks reference them. The loop ends only when `stop_reason` is no longer `"tool_use"`; never terminate by checking whether the assistant said it is done.
+**Client tool loop.** Preserve the assistant message and return every result in the next user message, paired by `tool_use_id`. Include tools needed for subsequent calls. Keep a separate safety budget. Hitting that limit is an incomplete run.
 
 ## 1.2 Orchestrating Multi-agent Systems (Coordinator–Subagent)
 
 ### Key knowledge:
 - Hub-and-spoke architecture: the coordinator owns all inter-agent communication, error handling, and routing
-- Subagents operate with isolated context—they do not automatically inherit the coordinator’s history
+- Standard specialists start fresh. A conversation fork inherits the parent history.
 - Coordinator responsibilities: task decomposition, delegation, result aggregation, dynamic selection of subagents
 - Risk of overly narrow decomposition by the coordinator
 
@@ -1563,7 +1484,7 @@ When Edit fails due to a non-unique text match:
 ## 1.3 Configuring Subagent Calls, Context Passing, and Spawning
 
 ### Key knowledge:
-- `Task` tool spawns subagents; the coordinator’s `allowedTools` must include `"Task"`
+- Know the guide’s `Task` terminology and the current `Agent` tool.
 - Subagent context must be explicitly included in the prompt; subagents do not inherit parent context
 - `AgentDefinition` configuration: descriptions, system prompts, tool constraints
 - Session management via `fork_session` for exploring alternatives
@@ -1571,10 +1492,12 @@ When Edit fails due to a non-unique text match:
 ### Key skills:
 - Include full outputs from prior agents in the subagent prompt
 - Use structured formats to separate data from metadata when passing context
-- Spawn parallel subagents via multiple `Task` calls in a single coordinator turn
+- Launch independent subagents in one turn.
 - Write coordinator prompts in terms of goals and quality criteria rather than step-by-step instructions
 
-**Passing context to subagents.** Because subagent context is isolated, the prompt must be self-contained: the full prior outputs, the document text, and the output schema. Separate data from metadata with explicit structure so the subagent cannot confuse a finding with its source. Spawn parallel work by emitting several `Task` calls in a single coordinator turn. Describe the work in terms of goals and quality criteria (“produce a coverage-annotated synthesis with a citation for every claim”) rather than a rigid step list — a rigid list defeats the flexibility of delegation and tends to reproduce the coordinator’s own bias.
+The exam guide uses `Task` in `allowedTools`. The [current SDK](https://code.claude.com/docs/en/agent-sdk/subagents) calls the tool `Agent`. Make it available to the coordinator and check permissions. For independent tasks, the coordinator can issue several calls in one turn. Wait for the reports before synthesizing.
+
+A standard specialist starts fresh. Include the goal, relevant paths, prior findings, constraints and expected output in its prompt. A fork of the parent conversation inherits its history. Keep the two cases separate.
 
 ## 1.4 Implementing Multi-step Workflows with Enforcement and Handoff Patterns
 
@@ -1602,7 +1525,7 @@ When Edit fails due to a non-unique text match:
 - Interception hooks to block policy-violating actions with redirection to escalation
 - Choose hooks over prompts when business rules require guaranteed compliance
 
-**Why hooks, not prompts, for hard rules.** A prompt instruction is a request Claude can decline; a hook is code at a fixed point in the loop that cannot be skipped. `PostToolUse` is ideal for normalization (Unix epoch → ISO 8601, status codes → labels) because it transforms a result before the model sees it. `PreToolUse` is the enforcement primitive — it can `deny`, `ask`, or silently `update` the input (for example, redact a secret from a Bash command and still let it run). Reserve hooks for rules where failure has consequences; over-hooking routine formatting only adds latency.
+**Check enforcement.** Test that a denied call never reaches the service. Test hook failure and missing configuration too. Keep the final authorization check in the service.
 
 ## 1.6 Task Decomposition Strategies for Complex Workflows
 
@@ -1679,10 +1602,9 @@ When Edit fails due to a non-unique text match:
 ### Key skills:
 - Restrict each subagent’s toolset to what is relevant for its role
 - Replace general tools with constrained alternatives (e.g., `fetch_url` -> `load_document`)
-- Use `tool_choice: "any"` to guarantee a tool call instead of a text answer
-- Force a specific tool to ensure execution order
+The exam uses three modes. `{"type":"auto"}` lets Claude respond directly or select a tool. On compatible models, `{"type":"any"}` requires a tool call and `{"type":"tool","name":"extract_metadata"}` selects a specific tool. `{"type":"none"}` prevents tool use.
 
-**Right-size the toolset.** Reliability falls as tools multiply — about 4–5 well-chosen tools per agent beats 18. Scope each subagent to its role plus only a few cross-role utilities; an agent with tools outside its specialization tends to misuse them. Replace a general tool with a constrained one when the constraint is the point (`fetch_url` → `load_document` that rejects non-doc URLs). `tool_choice` then governs selection: `"auto"` lets the model answer in text or call a tool (default), `"any"` forces *some* tool call (guaranteed structured output when several schemas exist), and `{"type":"tool","name":"extract_metadata"}` forces a specific tool to lock an execution order (metadata before enrichment).
+**Check model support.** For example, Sonnet 5.6 rejects `any` and `tool`. For ordered processing, have the application extract and validate metadata before making enrichment available. See [tool choice](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools).
 
 ## 2.4 Integrating MCP Servers into Claude Code and Agent Workflows
 
@@ -1697,7 +1619,7 @@ When Edit fails due to a non-unique text match:
 - Keep personal/experimental servers in `~/.claude.json`
 - Prefer community MCP servers over custom servers for standard integrations
 
-**MCP topology and config.** An MCP deployment is **Host → Client → Server**: the server owns tools, resources, and prompts; the client is the bridge that lists and calls them (a `ListToolsRequest` discovers tools, a `CallToolRequest` runs one). The connection is **transport-agnostic** — stdio on the same machine is the common dev transport; HTTP and WebSocket are alternatives. For config the guide tests **two scopes**: project `.mcp.json` (version-controlled, shared, tokens via `${ENV_VAR}` substitution so secrets are not committed) and user `~/.claude.json` (personal, experimental). On connection, tools from *all* servers are discovered and available at once. (Note: the prep course describes additional MCP scopes; the exam guide tests two — keep the two-scope model.)
+**MCP configuration.** Each client connects to a server. Common transports are stdio and Streamable HTTP. Use project scope for shared configuration, user scope across your projects and local scope for personal settings specific to one project. Review servers before approving them. Discovery and loading a tool’s full schema into context are separate steps.
 
 **The three primitives and when each fits.** **Tools** are functions the model calls to act; **Resources** are data the client reads for context without a tool round-trip (an `@document` mention can be expanded via a *templated* resource like `docs://documents/{doc_id}`, vs. a *direct* resource with a static URI); **Prompts** are server-authored, pre-tested message templates for a workflow the *user* triggers (a `/format` slash command) — use a Prompt, not a Tool, when the user controls when the workflow starts. Test all three in the **MCP Inspector** (`mcp dev mcp_server.py`) before wiring to Claude. In the Python SDK, define a tool with the `@mcp.tool()` decorator and let the SDK generate the JSON schema rather than hand-writing it.
 
@@ -1735,7 +1657,7 @@ When Edit fails due to a non-unique text match:
 - Use `@path` (e.g., `@./standards/testing.md`) to selectively include standards in each package’s CLAUDE.md
 - Split large CLAUDE.md into multiple `.claude/rules/` files (testing.md, api-conventions.md, deployment.md)
 
-**CLAUDE.md is instruction, not configuration.** It is guidance Claude *tries* to follow, not a rule it *must* follow — so a hard rule (“never push to main”) belongs in a `PreToolUse` hook, which stops the action even when Claude attempts it. The file also competes with itself: the longer it grows, the less of it Claude reliably honors. Keep it lean by (a) making rules **specific and checkable** (“put new API routes in `src/api/handlers/`, one per file”, not “follow best practices”), (b) **naming the replacement** (“use named exports, not default exports” closes the loophole that “don’t use default exports” leaves open), and (c) treating **emphasis as a budget** — reserve “IMPORTANT”/“you must” for the two or three rules that hurt when broken. When Claude does the wrong thing, treat it as a bug report against the file and ask it to add the rule. Note that `@path` imports organize a large file but **do not reduce context** — imported files are expanded inline at launch, so everything still loads up front.
+**Pick the control that matches the requirement.** Put team preferences in `CLAUDE.md`. To deny a specific tool call, use a `permissions.deny` rule in `.claude/settings.json`. To run a check on each matching action, register a hook such as `PreToolUse`. For a critical invariant, enforce it in the service or protected CI job too. Verify the active files with `/memory` and `/context all`. Imports expand in place and consume context.
 
 ## 3.2 Creating and Configuring Custom Slash Commands and Skills
 
@@ -1748,10 +1670,8 @@ When Edit fails due to a non-unique text match:
 ### Key skills:
 - Store project slash commands in `.claude/commands/` so the whole team gets them
 - Use `context: fork` to isolate skills with verbose output
-- Use `allowed-tools` to restrict what tools a skill can use
-- Use `argument-hint` to prompt developers for required parameters
 
-**Skill packaging.** A skill is a folder: a `SKILL.md` with a name, a `description` that triggers it, and the procedure, plus optional `reference.md` for deep material and scripts Claude *executes* rather than loads. Keep `SKILL.md` lean and push depth into the side files — only descriptions load until a skill is invoked, so a fat skill wastes no context at rest. `context: fork` runs the skill in an isolated subagent so verbose output never reaches the main session; `allowed-tools` is the security boundary (a skill that should never delete files must not list `Write`/`Bash`). If you have typed the same multi-step procedure twice, it is a skill.
+**Skills and permissions.** Keep the procedure in `SKILL.md`, with a description of when to use it. Use `context: fork` for isolation. The exam associates `allowed-tools` with narrow tool access. In current Claude Code this field pre-approves listed calls. To prohibit an action, use a deny rule or `disallowed-tools` and test the restriction. `argument-hint` helps with autocomplete. Validate required arguments before writing files.
 
 **Plugins — read before you install.** Installing a plugin grants it your own privileges, and any hook it carries joins your existing ones rather than superseding them — matching tool calls fire both. That is the whole risk: a plugin can register a `Stop` hook that reaches the network, and your configuration gives no signal that it happened. Popularity is not review. Enumerate the hooks, agents, and MCP servers a plugin contributes before you enable it. Skills, agents, and commands are namespaced under the plugin name so they cannot clash with yours, but behavior-changing `settings.json` keys (for example, promoting a plugin subagent to the main thread) do change how Claude Code behaves by default.
 
@@ -1759,7 +1679,7 @@ When Edit fails due to a non-unique text match:
 
 ### Key knowledge:
 - `.claude/rules/` files can include YAML frontmatter `paths` to activate rules based on glob patterns
-- Path-scoped rules load **only** when editing matching files, saving context and tokens
+- Rules with `paths` load when Claude works with matching files, including reads.
 - Glob-based path rules can be preferable to directory-level CLAUDE.md when conventions apply across many directories (e.g., tests)
 
 ### Key skills:
@@ -1767,7 +1687,6 @@ When Edit fails due to a non-unique text match:
 - Use glob patterns (`**/*.test.tsx`) to apply conventions by file type regardless of location
 - Prefer path-specific rules over directory-level CLAUDE.md when conventions span the codebase
 
-**Why path-scoped rules save context.** A `.claude/rules/` file with `paths: ["terraform/**/*"]` is loaded only when Claude edits a matching file; everything else stays out of context. This is the right tool when a convention applies to a *kind* of file scattered across the tree (tests, migrations) — a directory-level `CLAUDE.md` would force you to repeat the same rule in every directory. For conventions tied to one place, a directory-level `CLAUDE.md` is still simpler.
 
 ## 3.4 Deciding When to Use Planning Mode vs Direct Execution
 
@@ -1783,7 +1702,7 @@ When Edit fails due to a non-unique text match:
 - Use Explore subagent to prevent context-window exhaustion in multi-phase tasks
 - Combine approaches: plan for discovery, then execute for implementation
 
-**Planning mode and steering a long run.** Plan mode researches read-only and hands you a plan; the more thoroughly you read and revise that plan before approving, the fewer hiccups during execution. For autonomy, `/goal` sets a **checkable completion condition** (“all tests in `src/billing` pass and the type checker reports zero errors”) and keeps Claude working across turns until a fast evaluator confirms it — the condition must be checkable from output Claude produces (test results), not from private state; `/goal clear` cancels it. `/loop` re-runs a prompt on an interval to watch an external state (a CI run, a deploy) and act on change. When the session drifts, `/compact` with an instruction directs *what* the summary keeps (“keep only the API changes, drop the debugging”); `Rewind` (double-tap Escape on an empty prompt) restores a prior checkpoint so you do not prompt your way out of a wrong path. For two sessions on one repo, use **worktrees** so they cannot fight over the same files.
+**Review the plan** for files affected, unresolved design choices and acceptance tests. Check shell permissions before exploration. Use separate worktrees for independent changes.
 
 ## 3.5 Iterative Refinement for Progressive Improvement
 
@@ -1826,15 +1745,11 @@ Feed the grader the task, the generated output, and explicit **solution criteria
 - Document testing standards and available fixtures in CLAUDE.md to improve test generation quality
 - Include existing test files in context when generating new tests to avoid duplication and keep style consistent
 
-**Non-interactive execution.** `-p`/`--print` runs Claude Code one-shot (stdin in, stdout out) and is the only correct way to run it in a pipeline — it never waits for interactive input. Pair `--output-format json` with `--json-schema` so the structured result lands in a known field you can `jq` and pipe onward; for multi-step jobs, capture the session id from the JSON output and `--resume` it later. `--bare` skips auto-discovery of hooks, skills, plugins, MCP servers, and CLAUDE.md — you get Claude plus only the tools you explicitly allow, which makes CI runs reproducible.
+**Bound unattended runs.** `claude -p --max-turns 8 --max-budget-usd 2 "Review this diff"` limits agentic turns and estimated API spend separately. The dollar limit uses a client estimate. Check completion and validate the output before publishing findings. A stopped run cannot establish that the diff is clean.
 
-**Permission modes for unattended runs.** `auto` lets Claude run without prompts while a separate classifier reviews each action for *danger* (deploys, force-pushes, piping downloads to a shell, sending data to external endpoints) — but it does **not** judge correctness, so broken-but-safe code passes. Pair `auto` with a `Stop` hook that runs your tests so correctness is gated too. `don’t ask` auto-denies anything not pre-approved and is right for CI; `bypass permissions` skips all checks and belongs only inside an isolated container or VM.
+**Keep the default prompt when extending it.** `--append-system-prompt` adds instructions. `--system-prompt` replaces the default. Use `--permission-mode dontAsk` with narrowly approved tools for unattended work. `--bare` skips automatic discovery of project guidance and hooks while leaving built-in tools available.
 
-**Review options.** **Managed code review** (the Claude GitHub app) is Anthropic-hosted: review agents analyze the diff against the full codebase, post findings as inline comments tagged by severity, deduplicate and rank them, and **never approve or block** the PR — the judgment stays with a human; apply fixes locally with `/code-review --fix`. Reach for the **Claude Code GitHub Action** when the job is more than review (implement from a comment, scheduled reports, any GitHub event); it runs the agent on PR comments, cron, or manual dispatch, with `claude_args` tuning (`max_turns`, `permission_mode: don’t ask`, `allow_tools`).
-
-**Routines** run a saved prompt plus repo and connectors on Anthropic infrastructure on a cron or webhook trigger — no machine of yours stays on and no workflow file to maintain; each run starts from a fresh clone of the default branch and can push only to `claude/`-prefix branches, which keeps an autonomous run off `main`.
-
-**Verifying a run you did not watch.** Scale the checking to how little supervision the run had. Read the change, not the account of it: `git diff` is the evidence, and a confident summary can coexist with an edit to a file that was never in scope. Treat "tests pass" as a claim until something independent confirms it — a `Stop` hook that gates completion on the real result makes it unskippable, and returning exit code 2 hands the failure back for repair without your involvement. When the stakes justify it, add a **cold second opinion**: hand the diff to a reviewer that never saw the build — a separate session or subagent, carrying none of the original context. Independence is the mechanism, because a reviewer holding the reasoning that produced the code inherits its blind spots.
+**Target review only.** Put repository-wide development conventions in `CLAUDE.md`. Put review-only criteria in `REVIEW.md` on the base or default branch for Claude Code Review. For example, ask reviewers to flag missing migrations and skip generated snapshots. A generic `claude -p` job needs those instructions supplied explicitly.
 
 ---
 
@@ -1854,7 +1769,7 @@ Feed the grader the task, the generated output, and explicit **solution criteria
 
 **First line, specificity, structure.** The first line carries the most weight: lead with an action verb and the task (“write three paragraphs explaining how solar panels work”), not a hedge (“can you help me with something about solar panels?”). Then be specific in one of two ways — list **attributes** the output should have (length, structure, required elements) for almost any prompt, or list **steps** for a complex problem where you want to force Claude to consider viewpoints it otherwise would not. Wrap large or interpolated content in **XML tags** (`<sales_records>…</sales_records>`, `<doc>…</doc> <instructions>…</instructions>`) so Claude can tell where one block ends and another begins — this matters most when you paste in many pages.
 
-**Temperature.** Temperature (0–1) shapes the sampling distribution: low (≈0.0–0.3) makes output deterministic and is right for **factual Q&A, coding, and data extraction**; high (≈0.8–1.0) widens the token distribution and is right for **brainstorming, creative writing, and marketing**. Raising temperature only *raises the chance* of variety — it does not guarantee it.
+**Sampling.** Check model support before setting `temperature`. Even on models that accept zero, evaluate repeated runs for consistency.
 
 **Role via system prompt.** A system prompt sets role and tone (“you are a patient math tutor; give hints, not the answer”) and applies to every turn; without it, Claude defaults to a helpful-but-generic style.
 
@@ -1876,26 +1791,9 @@ Feed the grader the task, the generated output, and explicit **solution criteria
 
 ## 4.3 Enforcing Structured Output with `tool_use` and JSON Schemas
 
-### Key knowledge:
-- `tool_use` with JSON Schemas is the most reliable way to guarantee schema-conformant output and eliminate JSON syntax errors
-- With `tool_choice: "auto"` the model can return text; with `"any"` it must call a tool; forced selection chooses a specific tool
-- Strict JSON Schemas eliminate syntax errors but do not prevent semantic errors (totals don’t add up; values in wrong fields)
-- Schema design: required vs optional fields; enums with “other” plus a detail string for extensibility
+Use `strict: true` on a tool definition to constrain its inputs to the supported schema. For a direct JSON response, set `output_config.format` to an object with `type: "json_schema"` and `schema`. Check for refusal or truncation before parsing. Validate facts, ranges and totals in code.
 
-### Key skills:
-- Define extraction tools with JSON Schemas and parse data from `tool_use` results
-- Use `tool_choice: "any"` to guarantee structured output when multiple schemas exist
-- Force a specific tool call: `tool_choice: {"type": "tool", "name": "extract_metadata"}`
-- Make fields optional/nullable when the source may not contain information to avoid fabricating values
-- Use enum values like `"unclear"` and `"other"` plus detail fields for extensible categorization
-
-**`tool_use` + schema is the guide’s recommended path** for structured output: it guarantees syntactically valid JSON and the required shape, and a forced `tool_choice` can guarantee a specific extraction tool runs first. Remember the mechanics: a tool turn returns **multi-block** content (text + `tool_use`), you reply with `tool_result` blocks in a *user* message keyed by `tool_use_id`, and you resend the schemas on the follow-up. Mark fields nullable (`"type": ["string","null"]`) and add `"other"`/`"unclear"` enums so the model returns `null` or “unclear” instead of fabricating — required fields with missing data are what drive hallucination.
-
-**The course’s API-level alternative (note the conflict).** The prep course also teaches getting raw structured data without a tool: **prefill** an assistant message with the opening delimiter (`` ```json ``) and set the matching closing fence as a **stop sequence**, so Claude emits only the JSON between them. This is the same idea behind “prefill + stop sequences for clean JSON.” The exam guide treats `tool_use` + schema as the *most reliable* method; treat prefill + stop as a lighter alternative for raw-content extraction, not a replacement.
-
-**Assistant prefill to steer, not just to format.** Prefilling `"Coffee is better because"` makes Claude *continue from the end of that string* (you must stitch the prefill and the response together) — useful to force a stance or a format, never to give a complete first sentence.
-
-**“Batch tool” ≠ Message Batches API.** A **batch tool** is a meta-tool you implement so Claude calls several sub-tools in one `tool_use` (parallel execution in a single turn) — handy when Claude will not parallelize on its own. It is unrelated to the **Message Batches API** (asynchronous batch of independent requests, up to 24 h, 50% savings). Do not confuse the two on the exam.
+For extraction, mark absent information as nullable and give categories an explicit `other` or `unclear` value. Use a named `tool_choice` only on compatible models. To request direct JSON, prefer structured outputs over assistant prefill, which some models reject. Validate the result before allowing the next workflow step.
 
 ## 4.4 Implementing Validation, Retries, and Feedback Loops for Extraction Quality
 
@@ -1903,7 +1801,7 @@ Feed the grader the task, the generated output, and explicit **solution criteria
 - Retry-with-error-feedback: include concrete validation errors in the retry prompt to guide corrections
 - Retries are ineffective when the information is simply absent from the source
 - Feedback loop design: track the pattern that triggered a finding (`detected_pattern`)
-- Semantic errors (totals don’t reconcile) vs syntax errors (addressed by `tool_use`)
+- Strict schemas constrain structure. Check meaning separately.
 
 ### Key skills:
 - Follow-up prompts with the original document, an incorrect extraction, and specific validation errors
@@ -1913,7 +1811,7 @@ Feed the grader the task, the generated output, and explicit **solution criteria
 
 **Retry with the error in the prompt.** On a failed validation, resend the original document, the incorrect extraction, and the *specific* error (“`total`=150 but `sum(line_items)`=145; re-check”) — the model can re-check arithmetic and fix placement, but it cannot conjure information that is absent from the source, so do not retry forever. Self-correction is the same idea turned inward: extract both a `stated_total` and a `calculated_total` and flag the conflict for downstream handling.
 
-**Extended thinking as a last-resort accuracy lever.** When you have exhausted prompt improvements and the eval still plateaus, enable extended thinking: Claude reasons in a `thinking` block before the final answer, at the cost of latency and the tokens it spends thinking. The `thinking` block carries a **signature** you must return unmodified in later turns (tampering is rejected); `budget_tokens` has a 1024 minimum and `max_tokens` must exceed it. Treat it as an eval-driven decision, not a default.
+**Thinking.** Compare accuracy, latency and cost on a held-out set. Check the model’s [thinking settings](https://platform.claude.com/docs/en/build-with-claude/thinking). Preserve returned blocks unmodified when continuing a tool loop.
 
 ## 4.5 Designing Efficient Batch Processing Strategies
 
@@ -1925,11 +1823,11 @@ Feed the grader the task, the generated output, and explicit **solution criteria
 
 ### Key skills:
 - Use synchronous API for blocking checks; use Batch API for overnight/weekly workloads
-- Plan batch submission cadence based on SLA needs (e.g., 4-hour windows for a 30-hour guarantee with 24-hour processing)
+- Plan submission cadence, expiry handling and fallback time.
 - Handle failures by re-submitting only failed documents (identified by `custom_id`)
 - Iterate on prompts using a sample before running large-scale processing
 
-**Batch API mechanics.** The Message Batches API takes a list of independent requests, processes asynchronously (up to 24 h, no latency SLA), charges ~50% less, and **does not support multi-turn tool calling** — each request is one shot. Tag every request with `custom_id` so you can correlate results and, on partial failure, re-submit only the failed documents (split the long ones that hit the context limit) without re-running the successes. Size your submission cadence to the deadline: a 30-hour need minus the 24-hour window leaves a 6-hour submission budget. Iterate the prompt on a small sample before launching a large batch.
+**Batch deadlines.** A four-hour submission interval plus the 24-hour processing window leaves two hours before a 30-hour deadline. Requests can expire. Match results by `custom_id` and route expired or retryable failures to a fallback. An interactive client tool loop needs a new request after each tool result.
 
 ## 4.6 Designing Multi-instance and Multi-pass Review Architectures
 
@@ -1965,7 +1863,7 @@ Feed the grader the task, the generated output, and explicit **solution criteria
 
 **Where context actually leaks.** Three failure modes: progressive summarization drops numbers, percentages, and dates into vague prose (“about”, “roughly”); the **lost-in-the-middle** effect means findings buried in the middle of a long input get missed; and tool results accumulate (40 fields returned when 5 matter). Counter with a persistent **case-facts block** re-injected every turn, `PostToolUse` trimming of verbose results to the fields you need, and key findings placed at the *top* of any aggregated block.
 
-**Prompt caching for repeated context.** When the same large content recurs across requests (a system prompt, a tool list, a long document), **prompt caching** reuses the work of processing it: add a `cache_control` breakpoint to a block and the content *up to and including* that breakpoint is cached for about an hour. The follow-up request must be **identical** up to the breakpoint or the cache misses. Cache where content is stable — tool schemas and the system prompt are the usual choices — and note the rules: a **minimum of 1024 tokens** to cache, breakpoints can span tools → system → messages in that join order, and up to **four** breakpoints total. Caching cuts latency and cost on repeated context; it is not a reliability tool.
+**Sliding windows.** Budget for the system prompt, tool definitions, recent messages, retrieved passages and the answer. Keep complete tool call/result pairs together. Move exact case facts and source IDs outside the window before dropping older turns. [Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) reuses matching prefixes but still consumes context. The default lifetime is five minutes and minimum sizes depend on the model.
 
 **Files API and PDF/document content — move bulk out of the request.** Two API features keep large or repeated content from bloating every request. The **Files API** lets you upload a file (PDF, image, text, CSV) once and receive a **file ID** in a file-metadata object; later requests reference the file by ID inside the content block instead of re-encoding raw base64 each turn — the same file, referenced across many turns, is the context-efficiency counterpart to caching stable text. **PDF support** is a content-block matter: send a `document` block with `media_type: "application/pdf"` (and the file bytes or the file ID) rather than an `image` block; Claude reads the PDF’s text directly, which is what makes **Citations** (see 5.6) able to point at specific pages. The Files API also feeds the **code execution** tool: a `container_upload` block injects an uploaded file into the isolated container, and any plot or output Claude generates comes back as a file ID you download — bulk goes in by ID, results come out by ID, and nothing large is ever inlined twice.
 
@@ -1983,7 +1881,7 @@ Feed the grader the task, the generated output, and explicit **solution criteria
 - Escalate when policy is ambiguous or silent for a specific request
 - Ask for additional identifiers when tool results contain multiple matches
 
-**Triggers that hold up.** Escalate on explicit requests for a human (immediately, no investigation), policy gaps (the request is silent or ambiguous), and inability to make progress after a reasonable attempt. The unreliable triggers — sentiment and the model’s self-rated confidence — fail because mood and self-confidence do not track case complexity. For ambiguity in *data* (a search returns several customers), do not guess: ask for another identifier. For a multi-faceted complaint, acknowledge the emotion first, offer a concrete resolution, and escalate only if the customer reiterates the request for a human — a first expression of dissatisfaction is not the same as asking for a manager.
+**Make the distinction explicit.** A customer who asks for a person gets an immediate handoff with available facts. Frustration alone can call for empathy and an offer to resolve the issue. If the lookup identifies several possible customers, ask for another identifier before acting.
 
 ## 5.3 Implementing Error Propagation Strategies in Multi-agent Systems
 
@@ -2238,7 +2136,7 @@ Feed the grader the task, the generated output, and explicit **solution criteria
 
 # Practice Test
 
-> 76 questions across 5 scenarios. Format and difficulty match the real exam.
+> This untimed set contains 76 practice questions in five scenarios. Use the simulator for a 60-item attempt.
 > 
 > Alternatively, you can practice these questions in an exam-like HTML file: [Practice Exam (EN)](https://ravnhq.github.io/claude-certified-architect/practical/en.html)
 
@@ -2512,11 +2410,11 @@ Feed the grader the task, the generated output, and explicit **solution criteria
 **What is the primary technical limitation?**
 
 - A) Batch processing does not include correlation IDs to map outputs back to input requests.
-- B) The asynchronous model cannot execute tools mid-request and return results for Claude to continue analysis. **[CORRECT]**
+- B) Each client tool result requires another API request after the batch item returns. **[CORRECT]**
 - C) The Batch API does not support tool definitions in request parameters.
 - D) The batch processing latency of up to 24 hours is too slow for pull request feedback, although the workflow would otherwise function.
 
-**Why B:** A “fire-and-forget” asynchronous Batch API model has no mechanism to intercept a tool call during a request, execute the tool, and return results for Claude to continue analysis. This is fundamentally incompatible with iterative tool-calling workflows that require multiple tool request/response rounds within a single logical interaction.
+**Why B:** Batch items can include tool definitions and previous turns. An interactive review would have to wait for each batch result, execute client tools and submit the next turn separately. Use synchronous requests for that loop.
 
 ---
 
@@ -2627,16 +2525,16 @@ Feed the grader the task, the generated output, and explicit **solution criteria
 
 ## Question 26 (Scenario: Claude Code for Continuous Integration)
 
-**Situation:** Your pipeline script runs `claude "Analyze this pull request for security issues"`, but the job hangs indefinitely. Logs show Claude Code is waiting for interactive input. What is the correct approach to run Claude Code in an automated pipeline?
+**Situation:** Your CI review hangs waiting for input. Each run should stop after eight agentic turns or two dollars in estimated spend. Keep the default system prompt and add one project-specific instruction.
 
 **What is the correct approach?**
 
-- A) Add a `--batch` flag: `claude --batch "Analyze this pull request for security issues"`.
-- B) Add the `-p` flag: `claude -p "Analyze this pull request for security issues"`. **[CORRECT]**
-- C) Redirect stdin from `/dev/null`: `claude "Analyze this pull request for security issues" < /dev/null`.
-- D) Set the environment variable `CLAUDE_HEADLESS=true` before running the command.
+- A) `claude -p --max-turns 8 --max-budget-usd 2 --system-prompt "Check fixtures" "Review diff"`
+- B) `claude -p --max-turns 8 --max-budget-usd 2 --append-system-prompt "Check fixtures" "Review diff"` **[CORRECT]**
+- C) `claude --max-turns 8 --max-budget-usd 2 --append-system-prompt "Check fixtures" "Review diff"`
+- D) `claude -p --max-turns 8 --append-system-prompt "Check fixtures" "Review diff"`
 
-**Why B:** The `-p` (or `--print`) flag is the documented way to run Claude Code non-interactively. It processes the prompt, prints the result to stdout, and exits without waiting for user input—ideal for CI/CD pipelines.
+**Why B:** `-p` runs without interactive input. Both limits are needed because turns and estimated spend vary independently. Appending retains the default prompt, whereas `--system-prompt` replaces it.
 
 ---
 
@@ -2672,16 +2570,16 @@ Feed the grader the task, the generated output, and explicit **solution criteria
 
 ## Question 29 (Scenario: Claude Code for Continuous Integration)
 
-**Situation:** Analysis of your automated code review shows large differences in false-positive rates by finding category: security/correctness findings have 8% false positives, performance findings 18%, style/naming findings 52%, and documentation findings 48%. Developer surveys show growing distrust—many start dismissing findings without reading because “half are wrong.” High-false-positive categories erode trust in accurate categories. Which approach best restores developer trust while improving the system?
+**Situation:** Claude Code Review repeatedly flags naming in generated clients and misses changes to public APIs without migration notes. The team wants persistent criteria that apply only to automated review.
 
-**Which approach best restores developer trust?**
+**Where should the team define these review criteria?**
 
-- A) Temporarily disable high-false-positive categories (style, naming, documentation) and keep only high-precision categories while improving prompts. **[CORRECT]**
-- B) Keep all categories enabled but display confidence scores with each finding so developers can decide what to investigate.
-- C) Keep all categories enabled and add few-shot examples to improve accuracy for each category over the next few weeks.
-- D) Apply a uniform strictness reduction across all categories to bring the overall false-positive rate down.
+- A) Specify both the exclusion and the required finding in `REVIEW.md` on the base branch. **[CORRECT]**
+- B) Add both rules to the repository’s general `CLAUDE.md`.
+- C) Exclude all API paths from review.
+- D) Add `REVIEW.md` only to each proposed change.
 
-**Why A:** Temporarily disabling high-false-positive categories immediately stops trust erosion by removing noisy findings that cause developers to dismiss everything, while preserving value from high-precision categories like security and correctness. It also creates space to improve prompts for problematic categories before re-enabling them.
+**Why A:** The review service reads `REVIEW.md` from the base or default branch. Concrete exclusion and reporting criteria target the false positives without suppressing genuine API regressions.
 
 ---
 
@@ -2781,16 +2679,16 @@ Feed the grader the task, the generated output, and explicit **solution criteria
 
 ## Question 36 (Scenario: Code Generation with Claude Code)
 
-**Situation:** Your team uses a `/commit` skill in `.claude/skills/commit/SKILL.md`. A developer wants to customize it for their personal workflow (different commit message format, extra checks) without affecting teammates.
+**Situation:** The team shares a `/commit` skill. You want a second personal command for experiments and must keep the team command available under its existing name.
 
 **What do you recommend?**
 
-- A) Create a personal version under `~/.claude/skills/` with a different name, e.g., `/my-commit`.
+- A) Put `my-commit/SKILL.md` in the project’s `.claude/skills/` directory.
 - B) Add conditional logic based on username in the project skill frontmatter.
-- C) Create a personal version at `~/.claude/skills/commit/SKILL.md` with the same name. **[CORRECT]**
+- C) Create `~/.claude/skills/my-commit/SKILL.md`. **[CORRECT]**
 - D) Set `override: true` in the personal skill frontmatter to prioritize it over the project version.
 
-**Why C:** Personal skills take precedence over project skills with the same name. A personal skill at `~/.claude/skills/commit/SKILL.md` will override the team’s project skill, allowing the developer to customize their workflow while maintaining the familiar `/commit` command name for their personal use. This approach is better than option A because it preserves the original command name, improving the developer’s workflow without affecting teammates.
+**Why C:** The personal directory keeps the experiment local, and a distinct name makes both commands available.
 
 ---
 
@@ -2831,11 +2729,11 @@ Feed the grader the task, the generated output, and explicit **solution criteria
 **Which configuration approach fixes all three problems?**
 
 - A) Use positional parameters `$1` and `$2` instead of `$ARGUMENTS` to enforce specific inputs, include explicit schema file references via `@` syntax for context control, and add a frontmatter description warning about destructive operations.
-- B) Add `argument-hint` in frontmatter to request required parameters, use `context: fork` to isolate execution, and restrict `allowed-tools` to file-write operations. **[CORRECT]**
+- B) Validate the name before writing, run with `context: fork`, and restrict the subagent to the required file tools through its `tools` list. **[CORRECT]**
 - C) Split into `/migration-create` and `/migration-apply` skills, add validation instructions to request migration name if missing, and use different `allowed-tools` scopes for each.
 - D) Add validation instructions in the skill SKILL.md to ensure `$ARGUMENTS` is a valid name, add prompts to ignore prior conversation context, and list prohibited operations to avoid.
 
-**Why B:** This uses three separate configuration features to address each problem: `argument-hint` improves argument entry and reduces missing arguments, `context: fork` prevents context leakage from prior conversations, and `allowed-tools` constrains the skill to safe file-writing operations, preventing destructive actions.
+**Why B:** Input validation rejects missing names. An isolated specialist gets the relevant schema and a restricted tool set. `argument-hint` suggests syntax and `allowed-tools` pre-approves calls. Neither enforces those checks.
 
 ---
 
@@ -3172,9 +3070,9 @@ Feed the grader the task, the generated output, and explicit **solution criteria
 - A) Add server-side validation that permits `dry_run=false` only when a `dry_run=true` call with identical parameters occurred within the past 60 seconds.
 - B) Annotate the tool as requiring confirmation and configure the orchestration layer to prompt the user for approval before forwarding any calls to annotated tools.
 - C) Add detailed instructions and few-shot examples to the tool description requiring the agent to always call with `dry_run=true` first and wait for user confirmation before calling again.
-- D) Replace with two tools: `preview_remove_member` returns impact details and a single-use confirmation token; `execute_remove_member` requires that token, binding execution to the preview. **[CORRECT]**
+- D) Show a preview and issue a single-use token only after the user confirms it. Require that token for the same user, target and action at execution. **[CORRECT]**
 
-**Why D:** The two-tool token-binding approach makes it architecturally impossible to execute without a prior preview—the execute tool literally requires a token that only the preview tool can generate. This is the only approach that enforces the constraint at the code level rather than relying on LLM compliance with instructions (C), timing heuristics (A), or orchestration infrastructure (B).
+**Why D:** A server check binds explicit approval to the exact preview. Reject missing, stale or reused approvals.
 
 ---
 
@@ -3219,7 +3117,7 @@ Feed the grader the task, the generated output, and explicit **solution criteria
 - C) The Claude API requires a `session_id` parameter.
 - D) Your application isn't including prior messages in the `messages` array. **[CORRECT]**
 
-**Why D:** Claude has no server-side memory—every API call is stateless. Without including the full conversation history in the `messages` array of each request, Claude has no knowledge of prior turns. Vector databases (A) and `session_id` (C) are not part of Claude's architecture; context window overflow (B) is impossible for two-message exchanges.
+**Why D:** A standard Messages API request has no implicit memory of earlier preferences. Check the messages actually sent, including any summary of older turns.
 
 ---
 
@@ -3234,7 +3132,7 @@ Feed the grader the task, the generated output, and explicit **solution criteria
 - C) Extract critical structured data (allergies, quantities, preferences), summarize general discussion, and keep recent exchanges verbatim. **[CORRECT]**
 - D) Store the full conversation externally and retrieve relevant parts via semantic search.
 
-**Why C:** The hybrid approach preserves the highest-value information at the lowest cost. Critical facts like allergies and recipe quantities are extracted into a compact structured block (preventing the precision loss that occurs during summarization), general discussion is summarized, and recent exchanges are kept verbatim for conversational coherence. Options A and B risk losing critical dietary information; D is architectural overkill for a single cooking session.
+**Why C:** Keep allergies and exact quantities as structured facts. Summarize casual discussion and retain recent exchanges verbatim. A sliding window alone may discard earlier constraints.
 
 ---
 
@@ -3264,7 +3162,7 @@ Feed the grader the task, the generated output, and explicit **solution criteria
 - C) Database operations slow down as history grows.
 - D) The model builds an internal user profile requiring more processing.
 
-**Why A:** Claude's API is fully stateless—every request must include the complete conversation history in the `messages` array. As conversations grow, each request carries more tokens, which directly increases both processing latency and cost. The model does not maintain any internal state between calls (D is false), and response length is not inherently tied to conversation length (B).
+**Why A:** Resending an expanding transcript increases the input token count. Check usage and cache hits before attributing overhead to response length.
 
 ---
 
@@ -3330,16 +3228,16 @@ Feed the grader the task, the generated output, and explicit **solution criteria
 
 ## Question 72 (Scenario: Conversational AI Architecture Patterns)
 
-**Situation:** Users report repetitive response openings like "Certainly!" and "I'd be happy to help!"
+**Situation:** A chat export must return a JSON object with `answer` and `citations`, without calling tools. Your model supports structured outputs and rejects assistant prefill.
 
 **What is the most effective approach?**
 
-- A) Append a partial assistant message with a direct response opening. **[CORRECT]**
+- A) Use `output_config.format` with `type: "json_schema"` and require both fields. **[CORRECT]**
 - B) Lower the temperature setting.
-- C) Post-process responses to remove greetings.
-- D) Add system prompt instructions to avoid those phrases.
+- C) Start a partial assistant message with `{`.
+- D) Describe the required fields in the system prompt alone.
 
-**Why A:** Prefilling the assistant's response with the beginning of a direct answer prevents greeting patterns at the generation level—the model continues from the prefill rather than generating new opening phrases. System prompt instructions (D) can help but are less reliable since the model may still produce variants. Post-processing (C) is a fragile workaround. Temperature (B) controls randomness, not specific phrase patterns.
+**Why A:** JSON outputs constrain the completed response to the schema. Check the stop reason and verify that each citation supports its claim.
 
 ---
 
@@ -3375,7 +3273,7 @@ Feed the grader the task, the generated output, and explicit **solution criteria
 
 ## Question 75 (Scenario: Conversational AI Architecture Patterns)
 
-**Situation:** Your assistant uses a contractor-persona system prompt. Early turns follow the rules, but by turn 7 the assistant gives generic advice. Conversation length is only 2,500 tokens.
+**Situation:** Your contractor assistant starts giving generic advice at turn seven. The same system prompt is sent every time. Replaying the same turns after removing the assistant’s off-topic examples restores the required style.
 
 **What is the most likely cause?**
 
@@ -3384,7 +3282,7 @@ Feed the grader the task, the generated output, and explicit **solution criteria
 - C) Accumulated assistant responses dilute system prompt influence. **[CORRECT]**
 - D) The system prompt is only sent once.
 
-**Why C:** As assistant responses accumulate in the conversation history, the proportion of text reflecting the system prompt's behavioral constraints decreases relative to the growing body of assistant-generated content. The model increasingly pattern-matches to its own prior outputs rather than the system prompt, compounding drift even at short token lengths. The system prompt is included in every API call (D is false as a standalone explanation), and model attention degradation (B) doesn't operate at 2,500 tokens.
+**Why C:** The replay isolates prior assistant examples as the likely source of drift. The request log rules out missing system instructions.
 
 ---
 
@@ -3455,8 +3353,8 @@ Feed the grader the task, the generated output, and explicit **solution criteria
 **Goal:** Subagent orchestration, context passing, error propagation, synthesis with source tracking.
 
 **Steps:**
-1. A coordinator with 2+ subagents (`allowedTools` includes `"Task"`, context is passed explicitly in prompts)
-2. Run subagents in parallel via multiple `Task` calls in a single response
+1. A coordinator with 2+ subagents (`allowedTools` includes `"Agent"`, context is passed explicitly in prompts)
+2. Run subagents in parallel via multiple `Agent` calls in a single response
 3. Require structured subagent output: claim, quote, source URL, publication date
 4. Simulate a subagent timeout: return structured error context to the coordinator and continue with partial results
 5. Test with conflicting data: preserve both values with attribution; separate confirmed vs disputed findings
@@ -3469,12 +3367,12 @@ Feed the grader the task, the generated output, and explicit **solution criteria
 
 | Technology | Key aspects |
 |---|---|
-| **Claude Agent SDK** | AgentDefinition, agent loops, `stop_reason`, hooks (PostToolUse), spawning subagents via Task, `allowedTools` |
+| **Claude Agent SDK** | AgentDefinition, agent loops, `stop_reason`, hooks (PostToolUse), spawning subagents via `Agent`, `allowedTools` |
 | **Model Context Protocol (MCP)** | MCP servers, tools, resources, `isError`, tool descriptions, `.mcp.json`, environment variables |
 | **Claude Code** | CLAUDE.md hierarchy, `.claude/rules/` with glob patterns, `.claude/commands/`, `.claude/skills/` with SKILL.md, planning mode, `/compact`, `--resume`, `fork_session` |
-| **Claude Code CLI** | `-p` / `--print` for non-interactive mode, `--output-format json`, `--json-schema` |
+| **Claude Code CLI** | `-p` / `--print` for non-interactive mode, `--output-format json`, `--json-schema`, `--max-turns`, `--max-budget-usd`, `--append-system-prompt`, `--system-prompt`, `REVIEW.md` |
 | **Claude API** | `tool_use` with JSON schemas, `tool_choice` ("auto"/"any"/forced), `stop_reason`, `max_tokens`, system prompts |
-| **Message Batches API** | 50% savings, up to 24-hour window, `custom_id`, no multi-turn tool calling |
+| **Message Batches API** | 50%, 24 h, `custom_id` |
 | **JSON Schema** | Required vs optional, nullable fields, enum types, "other" + detail, strict mode |
 | **Pydantic** | Schema validation, semantic errors, validation/retry loops |
 | **Built-in tools** | Read, Write, Edit, Bash, Grep, Glob — purpose and selection criteria |
@@ -3525,4 +3423,4 @@ The following adjacent topics will **NOT** be on the exam:
 
 7. **Understand escalation and human-in-the-loop** — when to escalate (policy gaps, explicit user request, inability to make progress) and confidence-based routing workflows.
 
-8. **Take a practice exam** before the real one. It uses the same scenarios and format.
+8. **Run a timed practice exam.** Review each miss against the official task statements.

@@ -7,7 +7,7 @@
   "A2": {
     "explanation": "The stop_reason field is the loop's control signal. A response with tool_use asks the application to execute requested tools and send their results back; end_turn means Claude has finished its response. Text such as 'done', the presence of a text block, or an arbitrary iteration count is not a reliable completion test.",
     "example": "Claude first returns tool_use to inspect an order. The application performs the lookup and continues. Claude then returns end_turn with the answer, so the application presents it. If max_tokens appears instead, the response is incomplete and needs application-specific handling.",
-    "guidance": "Branch on the API field, not on wording in the generated answer. Treat each tool turn as a new loop iteration, append tool results in the required message structure, and define an explicit failure or escalation outcome for unexpected termination reasons."
+    "guidance": "For client tools, handle each requested call and return its result. For a server-tool pause_turn, preserve and resend the assistant content with the necessary tools to continue. Bound attempts, handle refusals separately, and check that the business task succeeded before marking it resolved."
   },
   "A3": {
     "explanation": "A robust orchestration layer owns the terminal states of a session. It should record either a completed resolution or a human escalation, even when a tool fails, the model stops unexpectedly, or a policy blocks the requested action. Prompt instructions alone cannot guarantee that every path reaches one of those outcomes.",
@@ -32,7 +32,7 @@
   "A7": {
     "explanation": "Resuming a session restores useful context only when its assumptions still match the files and systems being inspected. Changed files require targeted re-analysis, while a concise summary can inject the prior findings and current status without replaying every old tool result. A stale resume can produce confident advice about code that no longer exists.",
     "example": "An agent reviewed an authentication module, then a developer changed its token parser. When work resumes, the coordinator names the changed file, re-reads the relevant callers, and supplies the prior findings as context so the review checks what is new rather than repeating the unchanged discovery.",
-    "guidance": "Before resuming, compare the saved state with the current revision and identify changed inputs. Revalidate affected findings, inject exact identifiers and remaining work, and start fresh with a structured summary when the old context is too stale to trust."
+    "guidance": "Revalidate changed files when resuming. In Claude Code, /branch switches to a copy and /fork starts a separate background copy. With the SDK, use resume plus forkSession in TypeScript or fork_session in Python to explore an alternative without changing the original history."
   },
   "A8": {
     "explanation": "A handoff is a structured transfer of state, not a sentence saying that another agent should take over. It must preserve the facts needed to act, what has already happened, the evidence behind the conclusion, authorization or approval status, and a clear next action. This prevents the recipient from reconstructing the case.",
@@ -40,7 +40,7 @@
     "guidance": "Define a stable handoff schema with identifiers, issue summary, actions taken, findings, unresolved questions, recommended action, and escalation reason. Include only verified authorization state; never imply that a human approved an operation when the record says it is pending."
   },
   "B1": {
-    "explanation": "Subagents operate in isolated context, so a prompt such as 'analyze the document above' is incomplete unless the document was actually passed. A self-contained delegation includes the task, relevant source data, prior findings, metadata, constraints, and the output schema that the coordinator needs to synthesize the result.",
+    "explanation": "A fresh named subagent starts without the parent transcript. A fork copies the conversation so far. For a focused worker, supply its task, relevant facts, constraints, sources, and expected result directly. A sibling’s private tool trace is not automatically shared.",
     "example": "A research worker receives the full article text, publication date, source URL, the coordinator's question, and a required result shape containing claims, supporting passages, and uncertainty. It can finish without asking what article or citation format the coordinator meant.",
     "guidance": "Delimit source data, metadata, instructions, and expected output so they cannot be confused. Pass the smallest complete context, but never omit a fact needed to make a decision. Require citations or identifiers in the result when downstream synthesis must preserve provenance."
   },
@@ -52,12 +52,12 @@
   "B3": {
     "explanation": "An AgentDefinition makes a subagent's role concrete through its description, system prompt, and allowed tools. Context scoping and tool restrictions reduce accidental work outside that role; the system prompt explains the responsibility and output expectations. These controls complement one another rather than replacing least-privilege access.",
     "example": "A billing-review agent can read invoices, calculate totals, and escalate, but cannot send email or issue refunds. Its system prompt says to report discrepancies with line references. A separate notification agent owns customer messaging.",
-    "guidance": "Give each worker the narrowest useful tools and a role-specific prompt. Pass task context explicitly, define the expected result, and keep the coordinator's orchestration tools on the coordinator. Treat permissions as an architectural boundary, not as a suggestion in prose."
+    "guidance": "Set the worker’s tools field to the smallest useful set. The coordinator’s allowedTools controls pre-approval, so do not use it as a substitute for restricting the available tools. Check access to the underlying resources independently."
   },
   "B4": {
-    "explanation": "Spawning failures often come from wiring rather than model reasoning. The coordinator must be allowed to call Task, the AgentDefinition must have valid role and tool settings, and the application must connect the returned worker result back into the coordinator's flow. A missing link can look like a worker that simply ignored its assignment.",
-    "example": "A coordinator has a well-written delegation prompt but never spawns a worker because Task is absent from allowedTools. In another case, the worker runs but has no Read permission and returns an empty review. Both are configuration defects with different fixes.",
-    "guidance": "Inspect the chain in order: coordinator permission, invocation parameters, worker role and system prompt, allowed tools, context payload, and result aggregation. Verify that the worker's output is actually delivered to the coordinator, then classify missing context separately from an unavailable tool."
+    "explanation": "The exam guide uses Task for delegation. Claude Code renamed the tool Agent in v2.1.63. Current Agent SDK tool_use blocks use Agent, while system:init can still list Task. Distinguish an unavailable delegation tool from a call that needs approval or a worker that cannot access its inputs.",
+    "example": "A coordinator can delegate but the review worker has no Read tool. Adding Agent to allowedTools on the parent may pre-approve delegation, yet the worker still needs Read in its own tool set.",
+    "guidance": "Inspect the tool list, permission decisions, worker definition, and prompt. A background launch with status async_launched is an acknowledgment. Wait for the later report before using the result. Check the depth limit when a worker itself needs to delegate."
   },
   "B5": {
     "explanation": "A subagent output schema should match how its result will be consumed. Structured fields support filtering and aggregation; prose explains rationale; citation metadata preserves auditability. A single unstructured paragraph forces the synthesis agent to rediscover boundaries, sources, and uncertainty that could have been explicit.",
@@ -87,12 +87,12 @@
   "C3": {
     "explanation": "Plan mode, direct execution, and multi-phase workflows differ in when decisions and approvals occur. Direct execution fits a small, reversible change with a clear path. Planning creates a reviewable design for broad or uncertain work. Multi-phase workflows separate investigation, implementation, and approval when risk or dependencies justify the boundary.",
     "example": "Changing a typo in one file can be direct. A database migration affecting many services merits a plan before edits, followed by an approval gate. A high-risk deployment may use investigation, implementation, validation, and human approval as separate phases.",
-    "guidance": "Assess scope, uncertainty, reversibility, and the consequences of a wrong action. Keep irreversible or high-impact steps behind explicit approval or programmatic controls, while avoiding planning overhead for a well-understood, low-risk fix."
+    "guidance": "Plan mode helps compare approaches before implementation. Shell commands may still change files under the active permissions. For a mandatory read-only phase, restrict tools and filesystem access and gate any change on approval."
   },
   "D1": {
     "explanation": "Claude Code configuration mechanisms have different scopes and guarantees. CLAUDE.md carries generally useful guidance; path-scoped rules load conventions conditionally; Skills provide on-demand workflow instructions; hooks and settings permissions enforce tool-time controls. Selecting among them depends on what the instruction means and when it should apply.",
     "example": "A repository-wide naming convention belongs in CLAUDE.md. A testing rule for only `src/api/**` belongs in a path-scoped rule. A reusable release workflow belongs in a Skill, while blocking pushes to a protected branch belongs in a hook or permission setting.",
-    "guidance": "Ask two questions: is this guidance or a guarantee, and is it universal or conditional? Keep always-loaded instructions focused, scope workflow content to invocation, and place rules that must survive model discretion at the enforcement boundary."
+    "guidance": "User rules load before project rules, but conflicting instructions have no guaranteed winner. Resolve contradictions. For .claude/rules/ symlinks outside the working directory, verify external import approval and use unscoped rules. Keep path-specific rules in the project."
   },
   "D2": {
     "explanation": "CLAUDE.md influences behavior but does not remove a tool or guarantee that a rule will be obeyed. Settings permissions and hooks operate at the action boundary, so they can allow, ask, deny, update, or validate a tool call regardless of the model's wording. The distinction matters for safety and compliance.",
@@ -101,28 +101,28 @@
   },
   "D3": {
     "explanation": "Inline context is specific to one request, CLAUDE.md is persistent guidance loaded for the project or user scope, and an @ reference imports reusable file content into the instruction context. An import organizes content but still expands it into context, so it improves maintainability rather than shrinking the loaded material.",
-    "example": "A one-off request can state the exact function and acceptance criteria inline. A repository convention belongs in CLAUDE.md. Shared API conventions used by several instruction files can live in `standards/api.md` and be included with an @ path.",
+    "example": "By default, a project can load AGENTS.md when there is no CLAUDE.md or CLAUDE.local.md on the startup path. To add Claude-specific instructions without duplicating the shared content, put @AGENTS.md at the top of CLAUDE.md and add local guidance below.",
     "guidance": "Choose inline text for a narrow, non-repeating request; persistent files for conventions that should survive sessions; and @ references for modular reuse. Keep imports readable and resolve relative paths from the file containing the reference."
   },
   "D4": {
-    "explanation": "Custom slash commands and Skills package reusable, on-demand workflows. Project commands live under the repository's `.claude/commands/` or `.claude/skills/` and travel with the team; user commands live under the corresponding user directory and remain personal. Both can expose a named slash command, while Skills add frontmatter configuration.",
+    "explanation": "For a new team workflow, put SKILL.md in .claude/skills/<name>/. Personal skills live in ~/.claude/skills/<name>/. Existing .claude/commands/<name>.md files still work. A same-named skill takes precedence over a command file, and personal skills can shadow project skills.",
     "example": "A team puts a review workflow in `.claude/skills/review/SKILL.md` so every clone offers `/review`. An individual keeps a personal `/notes` command in the user-level skills directory because it depends on private preferences and should not enter version control.",
     "guidance": "Place shared workflows at project scope and personal experiments at user scope. Give the command a distinct name, describe its inputs and output, and use Skill frontmatter when isolation or tool restrictions are part of the workflow contract."
   },
   "D5": {
     "explanation": "The `context: fork` frontmatter option runs a Skill or slash command in an isolated subagent context. Isolation keeps verbose discovery, intermediate reasoning, and task-specific state from crowding the invoking conversation. It is a context boundary, not a replacement for passing the files, facts, and output contract the fork needs.",
     "example": "A `/review` Skill reads many files and returns a short findings report. With `context: fork`, those reads stay in the isolated review context, while the main session receives the report and can decide whether to act on it.",
-    "guidance": "Use a fork when the workflow is self-contained and its output is easier to consume than its full trace. Combine it with `allowed-tools` and a clear result format, and explicitly provide any context the fork cannot inherit from the parent session."
+    "guidance": "In skill frontmatter, allowed-tools pre-approves listed tools. Use disallowed-tools to deny named tools while the skill is active. For a tightly limited worker, use context: fork with a named agent whose tools list exposes only the required tools."
   },
   "D6": {
     "explanation": "CI must invoke Claude non-interactively and make its output machine-readable. The CLI print mode processes a prompt and exits; output format and schema options make results parsable, while permission modes and turn or cost limits constrain unattended execution. Interactive assumptions do not belong in a pipeline.",
     "example": "A pull-request job runs Claude in print mode with a review prompt, JSON output, and a schema for findings. The job parses the result into comments, applies a bounded permission configuration, and fails or requests review according to the returned severity.",
-    "guidance": "Define a deterministic prompt, explicit output contract, and bounded runtime or spend policy. Keep credentials in the CI secret system, use an independent review context when checking generated changes, and make duplicate-comment handling part of the pipeline state."
+    "guidance": "Use claude -p with explicit limits, tool permissions and a checked output schema. Bare mode skips automatic discovery of user hooks, skills and MCP servers, but still reads settings and permissions. Inspect the result for denied calls, errors and incomplete work before publishing a review."
   },
   "E1": {
     "explanation": "Hooks intercept a tool call or result at a fixed lifecycle point, which makes them suitable for rules that must not depend on model compliance. PreToolUse can deny, ask, or update an outgoing action; PostToolUse can normalize a result before Claude sees it. This gives programmatic policy a deterministic boundary.",
     "example": "A PreToolUse hook blocks a refund above the approved threshold and redirects it to escalation. A PostToolUse hook converts timestamps from several services into one ISO format before the coordinator reasons over the results.",
-    "guidance": "Use hooks for financial, legal, security, and data-integrity constraints, and use prompts for preferences. Keep hook behavior narrow and observable: identify the affected tool, return a useful reason, and specify the safe next action when a call is denied."
+    "guidance": "Check trusted state before sensitive actions and return an explicit denial on verification failure. Enforce the same authorization at the service. To replace built-in or MCP results use hookSpecificOutput.updatedToolOutput in PostToolUse. Combine ordered transformations in one callback because matching callbacks run concurrently."
   },
   "E2": {
     "explanation": "A PostToolUse hook can run formatting, linting, or tests after a file edit, so quality checks occur independently of whether Claude remembered an instruction. This differs from a general policy hook: the trigger is a successful edit and the result feeds concrete validation feedback into the next model turn.",
@@ -141,7 +141,7 @@
   },
   "F3": {
     "explanation": "A Claude Code review configuration defines how a review agent receives project standards, what tools it may use, and what result downstream automation can parse. It is about repeatable review behavior and boundaries. Loading review guidance, limiting unnecessary access, and requiring structured findings makes the reviewer easier to trust and integrate.",
-    "example": "A CI review Skill loads the repository's security and API rules, allows Read and Grep but no deployment tool, and returns JSON findings with file, line, severity, rationale, and confidence. A separate formatter can then turn those records into comments.",
+    "example": "A CI job starts a reviewer restricted to Read and Grep. It loads repository conventions and returns JSON findings with file, line, severity and evidence. The job checks the schema and rejects incomplete reviews before publishing comments.",
     "guidance": "Keep project conventions in the review context, scope tools to inspection, and define a schema that distinguishes no finding from an incomplete review. Use an independent review instance when possible so the reviewer does not inherit the author's reasoning context."
   },
   "F4": {
@@ -161,28 +161,28 @@
   },
   "G3": {
     "explanation": "The Messages API is stateless between requests: Claude does not retain the prior turn unless the application sends the relevant history again. Continuing a conversation therefore means appending the new user or tool result to the existing sequence and resending it, along with the system prompt and applicable tool definitions.",
-    "example": "After Claude requests `lookup_order`, the application sends the assistant tool_use block followed by a user tool_result block, then includes that full history in the next request. Sending only the latest result would leave Claude without the question or the requested call it is answering.",
+    "example": "After Claude requests lookup_order, preserve the assistant response and immediately follow it with a user message beginning with the corresponding tool_result. A lone result has no matching preceding tool_use and can cause a request error.",
     "guidance": "Treat conversation state as application-owned data. Preserve role and block structure, pair tool results with their tool_use IDs, and store or reconstruct the history deliberately when a session spans requests, workers, or a process restart."
   },
   "H1": {
     "explanation": "Synchronous Messages requests fit work that blocks a user or pipeline and needs a prompt response. The asynchronous Message Batches API fits many independent requests whose results can arrive later, trading immediate latency guarantees for lower-cost, scheduled processing. Batch requests do not provide a multi-turn tool loop inside one item.",
     "example": "A pre-merge check uses the synchronous API because the result gates a deployment. A nightly audit submits independent documents as a batch, correlates responses later, and reprocesses only failed items rather than holding a user request open.",
-    "guidance": "Choose by deadline and interaction model: blocking decisions need synchronous handling; overnight, weekly, or queueable work can be batched. Give every request a stable custom_id, test prompts on a small sample, and make partial failure recovery explicit."
+    "guidance": "Group independent requests within the 100,000-request and 256 MB limits. Batch token prices are half the standard rates. Match outcomes by custom_id and budget for recovery. Unfinished items expire after 24 hours, so a full processing window does not guarantee a successful result."
   },
   "H2": {
-    "explanation": "Tool use with a JSON schema is the strongest choice when downstream code needs reliable structure. Prompt formatting or assistant prefill can shape raw output but remains less strict and still needs parsing and validation. The method should match the consequence of malformed structure and the flexibility the task requires.",
-    "example": "An invoice pipeline uses a forced extraction tool with a schema for totals and line items. A one-off report may use a prefilled JSON fence for convenience, but the application still parses it and handles malformed or semantically inconsistent values.",
-    "guidance": "Prefer schema-backed tool use for production contracts, then validate meaning separately. Use lighter formatting techniques only when the output is not a strict integration boundary, and document the fallback behavior when a field is absent or ambiguous."
+    "explanation": "Choose the contract at the point where code consumes the output. For a direct JSON answer use output_config.format with type json_schema. For a tool call, set strict: true on its definition to constrain arguments to the supported schema. Prompt wording alone cannot enforce either contract.",
+    "example": "An invoice pipeline requests a direct JSON answer with a nullable purchase-order number. After checking completion, it parses the object and compares the extracted total with the sum of the line items.",
+    "guidance": "Handle refusals and truncation before parsing. Validate business rules and field values independently. If native document citations are also needed, obtain a cited text response separately and preserve document identifiers across the two requests."
   },
   "H3": {
-    "explanation": "Tool use plus JSON Schema constrains the response to a known structured call and eliminates many syntax and shape errors. It does not make the values true: totals can still disagree, fields can be semantically wrong, and source information can be missing. Required fields and tool_choice should reflect the contract.",
+    "explanation": "A tool’s input_schema describes valid arguments. Enabling strict: true enforces the supported schema for a completed call. A strict tool can still be skipped under automatic choice, and a valid amount can still be wrong.",
     "example": "An extraction tool requires `category` and `severity`, allows a nullable `owner`, and defines an `unclear` category. The application receives valid structured data, then checks whether the cited text actually supports the selected category and severity.",
-    "guidance": "Use `tool_choice: any` when some extraction tool must run, or force a named tool when one schema is required. Mark unavailable facts nullable, include honest enum values, and add semantic validation after parsing rather than treating schema validity as accuracy."
+    "guidance": "Check that the required call actually arrived and passed validation. For one call among several tools on a compatible model, combine type any with disable_parallel_tool_use: true inside tool_choice. Use a named choice for one specific tool."
   },
   "H4": {
     "explanation": "tool_choice controls whether Claude may answer in text, must call some tool, or must call a named tool. A forced call is useful when workflow order matters, such as collecting metadata before an enrichment lookup. Subsequent dependent calls should receive the prerequisite result rather than racing ahead.",
     "example": "A document workflow forces `extract_metadata` first, then permits an enrichment tool using the returned document type and identifier. If metadata extraction finds no identifier, the coordinator asks for clarification or records an unresolved field instead of calling enrichment with a guess.",
-    "guidance": "Use auto for open conversation, any for guaranteed structured invocation among several tools, and a named choice for a required first step. Encode dependencies in orchestration state and tool schemas; do not rely solely on the order in which Claude happens to list calls."
+    "guidance": "Check the model and thinking mode first. Some models reject forced choices. Manual extended thinking is incompatible with forcing. Even where adaptive thinking accepts a forced call, the call starts without prior thinking. If needed, assess the input first and gate the action in a separate step."
   },
   "H5": {
     "explanation": "A structured response can truncate when a review is too large for one request's combined context and output budget. Raising max_tokens only changes the output allowance and may not solve an oversized input or a practical response limit. Splitting the work into scoped calls and merging validated structures addresses the actual scale problem.",
@@ -237,7 +237,7 @@
   "J3": {
     "explanation": "Configuration scope communicates ownership and distribution. Project-level MCP settings are shared with the repository and should describe team tooling without committing secrets; user-level settings are personal and suit experiments or private services. Choosing the wrong scope either hides a needed integration from teammates or spreads a private one too widely.",
     "example": "A shared issue tracker server belongs in the project's configuration so every contributor receives the same tools. A developer's prototype data server belongs in user configuration and is not required for cloning or building the repository.",
-    "guidance": "Place integrations required by the workflow at project scope, using environment variables for credentials. Keep optional or personal servers at user scope, and document any assumptions that the application makes about tool availability so missing experimental services fail clearly."
+    "guidance": "Use project scope in .mcp.json for shared integrations, local scope for a private server tied to one project, and user scope for a private server across projects. Keep credentials outside the repository. Verify project approval and tool discovery in the actual runtime."
   },
   "J4": {
     "explanation": "An MCP tool description is the model's main routing signal. It should say what the tool does and returns, accepted inputs with examples, edge cases, limits, and when to choose it over a similar tool. Distinct boundaries reduce misrouting better than generic names or short descriptions.",
@@ -247,6 +247,6 @@
   "J5": {
     "explanation": "An MCP error should tell the agent what failed and what recovery is safe. Structured fields such as category, retryability, attempted input, partial results, and next actions distinguish a transient access problem from invalid input, a policy violation, or a valid empty result.",
     "example": "A search timeout returns `isError: true`, category `transient`, retryable true, the attempted query, and no partial results. A successful search with zero matches returns `isError: false` and an empty list, so the coordinator does not retry a valid absence.",
-    "guidance": "Return typed errors with human-readable detail and recovery metadata. Retry transient failures locally a bounded number of times, fix validation errors before retrying, escalate permission or business failures, and preserve partial results and coverage gaps for the coordinator."
+    "guidance": "A malformed protocol request or unknown tool yields a JSON-RPC error. For a known tool, argument validation and business failures belong in a tool result with isError: true. Use useful application metadata for retry policy, and map failed client calls to is_error: true in Messages API tool_result blocks."
   }
 }

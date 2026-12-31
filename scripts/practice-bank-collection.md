@@ -52,11 +52,11 @@ batch before collecting more. `loadKnown()` restores only records already saved.
 
 Output is checkpointed under `.corpus/practice-bank/`. The requested practice-bank
 snapshot is tracked explicitly; other `.corpus` material remains ignored. The
-CCAR-P, CCDV-F, and CCAO-F exports are the source of their practice-exam banks:
-`utils/import_practice_bank.py` folds them into each track's `data/questions.json`,
-keying each item to a blueprint objective through the
-`Subdomain X.Y` label the practice bank puts on the question, which the collector keeps
-in each record's `snapshot`. Re-run that importer after refreshing a snapshot.
+CCAR-F, CCAR-P, CCDV-F and CCAO-F exports are historical sources.
+Run `python3 utils/import_practice_bank.py all` to append unseen fingerprints.
+It preserves reviewed records and original questions. Only new records use
+the captured `Subdomain X.Y` labels, checked against the current blueprint.
+Review any rejected mappings against the official guide before adding them.
 When committing a refreshed snapshot, stage only the four exam directories,
 the eight combined JSON/Markdown exports, `README.md`, and `status.json`.
 Do not include `resume.json`, `duplicates/`, or generated ZIP archives.

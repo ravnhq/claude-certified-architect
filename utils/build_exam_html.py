@@ -16,26 +16,23 @@ into one quiz per language with:
     scored raw (no scaled pass/fail verdict)
   * scoring over the full total with a pass threshold and a per-domain breakdown
 
-This module also hosts the quiz engine itself: render_page() below is shared with
-build_professional_exam.py, so a change here affects both tracks. Check both with
-`node utils/test_exam_engine.mjs`.
+All tracks share render_page(). Check the generated pages with
+`node utils/test_exam_engine.mjs` and `node utils/test_exam_render.mjs`.
 """
 import base64, glob, hashlib, json, os, sys
+from collections import Counter
 
 UTILS_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT_DIR = os.path.dirname(UTILS_DIR)
 DATA_DIR = os.path.join(ROOT_DIR, "ccaf", "data")
 sys.path.insert(0, UTILS_DIR)
 import exam_data  # noqa: E402
-
-PASS_PCT = 72  # per-domain bar coloring threshold (study approximation)
-PASS_SCORE = 720  # overall cut score on the 100–1000 scale (real exam cut)
-PER_DOMAIN = 12  # questions drawn per domain each attempt → 5 × 12 = 60 total
+from blueprint import expected_draw  # noqa: E402
 
 LANG_TITLES = {
-    "en": "Claude Certified Architect — Practice Exam",
-    "es": "Claude Certified Architect — Examen de Práctica",
-    "pt": "Claude Certified Architect — Exame de Prática",
+    "en": "Claude Certified Architect — Foundations Practice Exam",
+    "es": "Claude Certified Architect — Foundations · Examen de práctica",
+    "pt": "Claude Certified Architect — Foundations · Exame de prática",
 }
 LANG_LABELS = {"en": "English", "es": "Español", "pt": "Português"}
 
@@ -46,8 +43,8 @@ UI = {
         "mode_exam": "Exam", "mode_hint_study": "Answers reveal as you go",
         "mode_hint_exam": "Answers reveal at the end",
         "prev": "← Prev", "next": "Next →", "finish": "Finish &amp; Review",
-        "finish_confirm": ("{n} question(s) are still unanswered and will be "
-                           "scored as incorrect. Finish and see your score?"),
+        "finish_confirm": ("{n} question(s) still need an answer. Incomplete answers "
+                           "earn no credit. Finish and see your score?"),
         "back_to_answers": "← Back to my answers",
         "study_switch_confirm": ("Switching to Study reveals the correct answer "
                                  "for every question you have already answered. "
@@ -58,14 +55,16 @@ UI = {
         "why": "Why", "complete": "Exam Complete", "answered_of":
         "You answered {a} of {t} questions.", "unanswered":
         "&#9888; {n} question(s) not answered (counted as incorrect).",
-        "score": "Score", "pass": "PASS", "fail": "FAIL", "by_domain":
+        "score": "Practice score", "pass": "PASS", "fail": "FAIL", "by_domain":
         "Score by domain", "review_wrong": "Review incorrect answers",
         "all_correct": "Every question correct — outstanding!",
         "restart": "New attempt — new random draw", "weight": "weight",
-        "threshold_note": ("Pass mark set at {p}/1000. Each attempt draws 12 "
-                           "random questions per domain (60 total); the score "
-                           "is scaled to 1000 as a study approximation of the "
-                           "real 100–1000 scaled score."),
+        "threshold_note": "Practice target of {p}/1000 across 60 domain-weighted questions.",
+        "practice_note": ("We multiply the fraction correct by 1,000. "
+                          "Anthropic adjusts for exam difficulty, so 72% here does not predict a passing score."),
+        "unscored": "Unscored",
+        "unscored_note": ("{n} questions were for practice only. The scores below cover "
+                          "the other {s} questions. Review includes misses from both groups."),
         "incorrect": "incorrect", "domain": "Domain",
         "select_n": "Select {n} responses.",
         "select_full": "All {n} responses chosen. Deselect one to change your answer.",
@@ -80,16 +79,13 @@ UI = {
                        "for a full exam draw."),
         "drill_score": "Domain {d} score",
         "focus_report": "Score-report focus",
-        "report_note": ("Targeted score-report drill: {n} questions with extra "
-                        "weight on weaker reviewed objectives, while retaining "
-                        "coverage across every domain."),
+        "report_note": ("Targeted practice covers every domain in {n} questions. "
+                        "Lower scores give sections or individual topics more weight."),
         "report_score": "Targeted practice",
         "new_draw_confirm": ("Start a new attempt with a fresh random draw? "
                              "Your current answers will be cleared."),
-        "draw_note_full": ("Every attempt draws a fresh random set: {n} of the "
-                           "{bank} bank questions this time. Full length "
-                           "mirrors the real exam — 60 questions in 120 "
-                           "minutes."),
+        "draw_note_full": ("Each attempt draws {n} of {bank} questions by domain weight. "
+                           "Allow 120 minutes. The real exam groups questions into four of six scenarios."),
         "draw_note_quick": ("Quick drill: {n} questions drawn at random, "
                             "weighted across domains — a fresh set every "
                             "attempt."),
@@ -97,11 +93,7 @@ UI = {
                            "from the {bank}-question bank. Start a new attempt "
                            "for a different set — the questions rotate every "
                            "time."),
-        "threshold_note_quick": ("Pass mark set at {p}/1000. A quick drill "
-                                 "draws a shorter random set weighted across "
-                                 "domains and scales the score to 1000 the "
-                                 "same way; use the full length for a "
-                                 "realistic rehearsal."),
+        "threshold_note_quick": "Quick drill practice target of {p}/1000.",
         "misses_btn": "My misses · {n}",
         "misses_label": "Drill my misses",
         "misses_empty": "No misses yet",
@@ -122,6 +114,8 @@ UI = {
         "loading": "Loading questions\u2026",
         "options": "Options", "close": "Close", "jump_to": "Jump to question",
         "topics": "Topics",
+        "report_missing": "This drill needs scores for the current exam objectives.",
+        "report_upload": "Upload your score report PDF",
         "load_failed": "The question bank could not be loaded. Check your connection and reload the page.",
     },
     "es": {
@@ -140,14 +134,13 @@ UI = {
         "why": "Por qué", "complete": "Examen completado", "answered_of":
         "Respondiste {a} de {t} preguntas.", "unanswered":
         "&#9888; {n} pregunta(s) sin responder (cuentan como incorrectas).",
-        "score": "Puntaje", "pass": "APROBADO", "fail": "REPROBADO", "by_domain":
+        "score": "Puntaje de práctica", "pass": "APROBADO", "fail": "REPROBADO", "by_domain":
         "Puntaje por dominio", "review_wrong": "Revisar respuestas incorrectas",
         "all_correct": "¡Todas correctas — excelente!",
         "restart": "Nuevo intento — nuevo sorteo aleatorio", "weight": "peso",
-        "threshold_note": ("Aprobación fijada en {p}/1000. Cada intento sortea "
-                           "12 preguntas aleatorias por dominio (60 en total); "
-                           "el puntaje se escala sobre 1000 como aproximación "
-                           "de estudio de la escala real de 100–1000."),
+        "threshold_note": "Meta de práctica de {p}/1000 en 60 preguntas según el peso de cada dominio.",
+        "practice_note": ("Multiplicamos la proporción de aciertos por 1000. Anthropic ajusta el puntaje "
+                          "según la dificultad del examen, así que acertar el 72% aquí no garantiza aprobar."),
         "incorrect": "incorrectas", "domain": "Dominio",
         "select_n": "Selecciona {n} respuestas.",
         "select_full": "Ya elegiste las {n} respuestas. Deselecciona una para cambiar tu respuesta.",
@@ -162,16 +155,13 @@ UI = {
                        "los dominios para un sorteo completo."),
         "drill_score": "Puntaje del dominio {d}",
         "focus_report": "Enfoque del informe de resultados",
-        "report_note": ("Práctica dirigida por el informe: {n} preguntas con "
-                        "más peso en los objetivos débiles revisados, manteniendo "
-                        "cobertura de los cinco dominios."),
+        "report_note": ("Las {n} preguntas cubren los cinco dominios y dan más peso "
+                        "a las secciones o temas con menor puntaje."),
         "report_score": "Práctica dirigida",
         "new_draw_confirm": ("¿Iniciar un nuevo intento con un nuevo sorteo "
                              "aleatorio? Tus respuestas actuales se borrarán."),
-        "draw_note_full": ("Cada intento sortea un conjunto aleatorio nuevo: "
-                           "esta vez, {n} de las {bank} preguntas del banco. "
-                           "La duración completa refleja el examen real: 60 "
-                           "preguntas en 120 minutos."),
+        "draw_note_full": ("Cada intento sortea {n} de {bank} preguntas según el peso de cada dominio. "
+                           "Reserva 120 minutos. El examen real agrupa las preguntas en cuatro de seis escenarios."),
         "draw_note_quick": ("Práctica rápida: {n} preguntas sorteadas al azar, "
                             "ponderadas entre dominios — un conjunto nuevo en "
                             "cada intento."),
@@ -179,11 +169,7 @@ UI = {
                            "preguntas de un banco de {bank}. Inicia un nuevo "
                            "intento para recibir un conjunto distinto: las "
                            "preguntas rotan cada vez."),
-        "threshold_note_quick": ("Aprobación fijada en {p}/1000. La práctica "
-                                 "rápida sortea un conjunto aleatorio más "
-                                 "corto ponderado entre dominios y escala el "
-                                 "puntaje a 1000 de la misma forma; usa la "
-                                 "duración completa para un ensayo realista."),
+        "threshold_note_quick": "Meta de práctica rápida de {p}/1000.",
         "misses_btn": "Mis fallos · {n}",
         "misses_label": "Practicar mis fallos",
         "misses_empty": "Sin fallos aún",
@@ -204,6 +190,8 @@ UI = {
         "loading": "Cargando preguntas\u2026",
         "options": "Opciones", "close": "Cerrar", "jump_to": "Ir a la pregunta",
         "topics": "Temas",
+        "report_missing": "Esta práctica requiere resultados de los objetivos actuales del examen.",
+        "report_upload": "Subir el informe de resultados en PDF",
         "load_failed": "No se pudo cargar el banco de preguntas. Revisa tu conexi\u00f3n y recarga la p\u00e1gina.",
     },
     "pt": {
@@ -222,14 +210,13 @@ UI = {
         "why": "Por que", "complete": "Exame concluído", "answered_of":
         "Você respondeu {a} de {t} perguntas.", "unanswered":
         "&#9888; {n} pergunta(s) sem resposta (contam como incorretas).",
-        "score": "Pontuação", "pass": "APROVADO", "fail": "REPROVADO", "by_domain":
+        "score": "Pontuação de treino", "pass": "APROVADO", "fail": "REPROVADO", "by_domain":
         "Pontuação por domínio", "review_wrong": "Revisar respostas incorretas",
         "all_correct": "Todas corretas — excelente!",
         "restart": "Nova tentativa — novo sorteio aleatório", "weight": "peso",
-        "threshold_note": ("Aprovação definida em {p}/1000. Cada tentativa "
-                           "sorteia 12 perguntas aleatórias por domínio (60 no "
-                           "total); a pontuação é escalada para 1000 como "
-                           "aproximação de estudo da escala real de 100–1000."),
+        "threshold_note": "Meta de treino de {p}/1000 em 60 perguntas distribuídas pelo peso de cada domínio.",
+        "practice_note": ("Multiplicamos a proporção de acertos por 1000. A Anthropic ajusta a pontuação "
+                          "pela dificuldade do exame, então acertar 72% aqui não garante a aprovação."),
         "incorrect": "incorretas", "domain": "Domínio",
         "select_n": "Selecione {n} respostas.",
         "select_full": "As {n} respostas já foram escolhidas. Desmarque uma para alterar sua resposta.",
@@ -244,17 +231,14 @@ UI = {
                        "para um sorteio completo."),
         "drill_score": "Pontuação do domínio {d}",
         "focus_report": "Foco no relatório de resultados",
-        "report_note": ("Treino direcionado pelo relatório: {n} perguntas com "
-                        "mais peso nos objetivos fracos revisados, mantendo a "
-                        "cobertura dos cinco domínios."),
+        "report_note": ("As {n} perguntas cobrem os cinco domínios e dão mais peso "
+                        "às seções ou aos temas com menor pontuação."),
         "report_score": "Prática direcionada",
         "new_draw_confirm": ("Iniciar uma nova tentativa com um novo sorteio "
                              "aleatório? Suas respostas atuais serão "
                              "apagadas."),
-        "draw_note_full": ("Cada tentativa sorteia um conjunto aleatório novo: "
-                           "desta vez, {n} das {bank} perguntas do banco. A "
-                           "duração completa espelha o exame real: 60 "
-                           "perguntas em 120 minutos."),
+        "draw_note_full": ("Cada tentativa sorteia {n} de {bank} perguntas conforme o peso de cada domínio. "
+                           "Reserve 120 minutos. O exame real agrupa as perguntas em quatro de seis cenários."),
         "draw_note_quick": ("Treino rápido: {n} perguntas sorteadas ao acaso, "
                             "ponderadas entre os domínios — um conjunto novo "
                             "a cada tentativa."),
@@ -262,11 +246,7 @@ UI = {
                            "perguntas de um banco de {bank}. Inicie uma nova "
                            "tentativa para receber um conjunto diferente: as "
                            "perguntas mudam a cada vez."),
-        "threshold_note_quick": ("Aprovação definida em {p}/1000. O treino "
-                                 "rápido sorteia um conjunto aleatório mais "
-                                 "curto ponderado entre os domínios e escala "
-                                 "a pontuação para 1000 da mesma forma; use a "
-                                 "duração completa para um ensaio realista."),
+        "threshold_note_quick": "Meta de treino rápido de {p}/1000.",
         "misses_btn": "Meus erros · {n}",
         "misses_label": "Treinar meus erros",
         "misses_empty": "Sem erros ainda",
@@ -287,6 +267,8 @@ UI = {
         "loading": "Carregando quest\u00f5es\u2026",
         "options": "Op\u00e7\u00f5es", "close": "Fechar", "jump_to": "Ir para a pergunta",
         "topics": "Temas",
+        "report_missing": "Este treino precisa de resultados para os objetivos atuais do exame.",
+        "report_upload": "Enviar o relatório de resultados em PDF",
         "load_failed": "N\u00e3o foi poss\u00edvel carregar o banco de quest\u00f5es. Verifique sua conex\u00e3o e recarregue a p\u00e1gina.",
     },
 }
@@ -893,6 +875,8 @@ const GROUPS = __GROUPS__;
 // CCAF score-report objective IDs map to the official subdomains carried by
 // each question. The report drill uses this bridge without copying a report.
 const REPORT_SUBDOMAINS = __REPORT_SUBDOMAINS__;
+const LEGACY_TASKS = __LEGACY_TASKS__;
+__REPORT_MIGRATION__
 // The exam this page drills. A saved report record carries the exam it was
 // read from, and a page adopts only records for its own exam, so a
 // Foundations report can never drive a Professional targeted draw.
@@ -901,10 +885,9 @@ const BANK_ONLY = __BANK_ONLY__;
 const T = __UI__;
 const PASS_PCT = __PASS__;          // per-domain bar coloring threshold (%)
 const PASS_SCORE = __PASS_SCORE__;  // overall cut score on the 100–1000 scale
-// Questions drawn per domain each attempt. Either a single number applied to
-// every domain (Foundations: 12 across 5 domains) or a { domain: count } map
-// when the draw is weighted (Professional: 11/8/12/10/9/9/4 across 7 domains).
+// The published weights apply to scored questions only.
 const PER_DOMAIN = __PER_DOMAIN__;
+const UNSCORED = __UNSCORED__;
 const EXAM_MINUTES = __EXAM_MINUTES__;  // the sitting the draw note promises
 // A quick drill draws about a third of the full attempt: per domain, the full
 // count over QUICK_DIVISOR, rounded, floored at one item so every domain the
@@ -923,7 +906,7 @@ const REPORT_CLEARED_KEY = "ccaf-score-report-target:cleared";
 // An older payload is dropped, which resets an attempt in progress once.
 const STORE_VERSION = 3;
 // Per-question miss counts, namespaced under the page's own store key so the
-// three tracks never read each other's weak spots. `{ id: { n, t } }`: how
+// tracks never read each other's weak spots. `{ id: { n, t } }`: how
 // many times the item was answered wrong, and when it was last graded.
 const MISS_KEY = STORE_KEY + ":misses";
 const MISS_VERSION = 1;
@@ -984,24 +967,20 @@ function parseReportRecord(raw) {
   if (!raw) return null;
   try {
     const d = JSON.parse(raw);
-    // v1 was the session-only format and implied CCAF-F. v2 carries the
-    // sanitized exam identity alongside the validated scores.
-    const identity = d && d.v === 1
+    // v1 was session-only for CCAR-F. v2 named the exam, but carried
+    // objective IDs from the previous blueprint.
+    const identity = d && d.v === 1 && OWN_EXAM_CODE === "CCAR-F"
       ? { code: "CCAR-F", name: "Claude Certified Architect Foundations" }
-      : (d && d.v === 2 && d.examIdentity && d.examIdentity.code === OWN_EXAM_CODE
+      : (d && (d.v === 2 || d.v === 3) && d.examIdentity && d.examIdentity.code === OWN_EXAM_CODE
           ? { code: OWN_EXAM_CODE, name: String(d.examIdentity.name || "") }
           : null);
-    if (!identity || !d.scores || typeof d.scores !== "object" || Array.isArray(d.scores)) return null;
-    const scores = {};
-    Object.keys(REPORT_SUBDOMAINS).forEach(id => {
-      const value = d.scores[id];
-      if (Number.isInteger(value) && value >= 0 && value <= 100) scores[id] = value;
-    });
-    return Object.keys(scores).length ? { examIdentity: identity, scores: scores } : null;
+    if (!identity) return null;
+    const scores = migrateScores(d, LEGACY_TASKS, REPORT_SUBDOMAINS);
+    return scores ? { examIdentity: identity, scores } : null;
   } catch (e) { return null; }
 }
 function serializeReportRecord(record) {
-  return JSON.stringify({ v: 2, examIdentity: record.examIdentity, scores: record.scores });
+  return JSON.stringify({ v: 3, examIdentity: record.examIdentity, scores: record.scores });
 }
 function parseHashReportRecord() {
   try {
@@ -1036,15 +1015,21 @@ function reportRecord() {
   reportMigratedFromSession = false;
   if (!TARGETED_MODE || !Object.keys(REPORT_SUBDOMAINS || {}).length) return null;
 
-  // A shared custom-exam link carries the report in the URL hash. It wins over
-  // stored data so the exact shared set restores, then persists locally.
-  const hashed = parseHashReportRecord();
-  if (hashed) {
+  // Import shared scores only at boot. Storage events must respect a newer
+  // report or deletion made in another tab, even if the hash is still here.
+  if (!booted && window.location.hash?.startsWith("#r=")) {
+    const hashed = parseHashReportRecord();
+    if (!hashed) return null;
     reportRecordCache = hashed;
     reportRecordSource = "local";
     const canonical = serializeReportRecord(hashed);
     if (!writeStored("local", REPORT_TARGET_KEY, canonical)) persistenceUnavailable = true;
-    else removeStored("local", REPORT_CLEARED_KEY);
+    else {
+      removeStored("local", REPORT_CLEARED_KEY);
+      try {
+        window.history?.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+      } catch (e) { /* Some embedded browsers cannot update history. */ }
+    }
     removeStored("session", REPORT_TARGET_KEY);
     removeStored("session", STORE_KEY);
     return reportRecordCache;
@@ -1063,6 +1048,9 @@ function reportRecord() {
     removeStored("session", STORE_KEY);
     return reportRecordCache;
   }
+
+  // A different exam's record or an ambiguous migration must survive.
+  if (durable.raw) return null;
 
   // Explicit deletion leaves a local tombstone so a stale session tab cannot
   // resurrect the report after the durable record has been removed.
@@ -1096,6 +1084,10 @@ function reportScoreSignature() {
   return record ? JSON.stringify(Object.keys(record.scores).sort().map(id => [id, record.scores[id]])) : null;
 }
 
+// Increase practice weight from 1× at 100% to 5× at 0% for either a
+// whole section or an individual objective.
+function practiceWeight(score) { return 1 + (100 - score) / 25; }
+
 function reportWeight(q) {
   const scores = reportScores();
   if (!scores || !q || !q.task_id) return 1;
@@ -1106,21 +1098,52 @@ function reportWeight(q) {
   // Multiple score-report objectives can share one official subdomain. Using
   // the weakest reviewed value keeps that bucket useful without inventing a
   // finer question mapping than the bank actually carries.
-  const weakest = Math.min(...values);
-  return 1 + (100 - weakest) / 25;
+  return practiceWeight(Math.min(...values));
+}
+
+// A section result expands to the same score for every objective in that
+// domain. Weighting only within it would cancel the signal. Keep the normal
+// quota for incomplete/mixed reports as the starting weight, and let the
+// item sampler handle differences between individual objectives.
+function reportQuotas(base, available) {
+  const scores = reportScores();
+  if (!scores) return base;
+  const domains = Object.keys(base).filter(d => base[d] > 0);
+  const weights = {}, counts = {};
+  for (const d of domains) {
+    const values = Object.keys(REPORT_SUBDOMAINS)
+      .filter(id => REPORT_SUBDOMAINS[id].startsWith(d + "."))
+      .map(id => scores[id]);
+    const uniform = values[0] !== undefined && values.every(v => v === values[0]);
+    weights[d] = base[d] * (uniform ? practiceWeight(values[0]) : 1);
+    counts[d] = 1;
+  }
+  // One seat per domain, then highest averages (D'Hondt). Skip exhausted
+  // domains, breaking ties in blueprint order so reloads use the same mix.
+  const total = Object.values(base).reduce((sum, n) => sum + n, 0);
+  for (let i = domains.length; i < total; i++) {
+    let best, priority = -1;
+    for (const d of domains) {
+      if (counts[d] >= available[d]) continue;
+      const next = weights[d] / (counts[d] + 1);
+      if (next > priority) { best = d; priority = next; }
+    }
+    counts[best]++;
+  }
+  return counts;
 }
 
 function weightedSample(items, count) {
-  const pool = items.slice(), picked = [];
+  const pool = items.map(q => ({ q, weight: reportWeight(q) })), picked = [];
   while (pool.length && picked.length < count) {
-    const total = pool.reduce((sum, q) => sum + reportWeight(q), 0);
+    const total = pool.reduce((sum, item) => sum + item.weight, 0);
     let cursor = Math.random() * total;
     let index = pool.length - 1;
     for (let i = 0; i < pool.length; i++) {
-      cursor -= reportWeight(pool[i]);
+      cursor -= pool[i].weight;
       if (cursor <= 0) { index = i; break; }
     }
-    picked.push(pool.splice(index, 1)[0]);
+    picked.push(pool.splice(index, 1)[0].q);
   }
   return picked;
 }
@@ -1158,7 +1181,7 @@ function noteResult(q, ans) {
 // passes it explicitly: a saved payload must be checked against its own
 // length, never against whatever the live state happens to be.
 function drawCount(domain, length) {
-  const full = (typeof PER_DOMAIN === "number") ? PER_DOMAIN : (PER_DOMAIN[domain] ?? 0);
+  const full = PER_DOMAIN[domain] ?? 0;
   if ((length || state.length) !== "quick") return full;
   return full > 0 ? Math.max(1, Math.round(full / QUICK_DIVISOR)) : 0;
 }
@@ -1176,10 +1199,7 @@ function drawPerDomain(length, focus) {
     missedIds().forEach(id => { const d = qById(id).domain; out[d] = (out[d] || 0) + 1; });
     return out;
   }
-  // The report drill keeps the normal five-domain allocation and only changes
-  // which questions are sampled inside each domain.
-  if (focus === "report") focus = "all";
-  if (focus !== "all") {
+  if (focus !== "all" && focus !== "report") {
     const out = {};
     out[focus] = QUESTIONS.filter(q => String(q.domain) === String(focus)).length;
     return out;
@@ -1188,12 +1208,15 @@ function drawPerDomain(length, focus) {
   QUESTIONS.forEach(q => { byDomain[q.domain] = (byDomain[q.domain] || 0) + 1; });
   const out = {};
   Object.keys(byDomain).forEach(d => { out[d] = Math.min(byDomain[d], drawCount(d, length)); });
-  return out;
+  return focus === "report" ? reportQuotas(out, byDomain) : out;
 }
 
-// Number of questions in one attempt.
+function unscoredCount(length = state.length, focus = state.focus) {
+  return length === "full" && focus === "all" ? UNSCORED : 0;
+}
+
 function examSize(length, focus) {
-  return Object.values(drawPerDomain(length, focus)).reduce((s, c) => s + c, 0);
+  return Object.values(drawPerDomain(length, focus)).reduce((s, c) => s + c, unscoredCount(length, focus));
 }
 
 // ---- answer shape --------------------------------------------------------
@@ -1218,7 +1241,7 @@ function hasAnswer(q, ans) {
   return Array.isArray(ans) ? ans.length === selectCount(q) : true;
 }
 
-// Multiple-response items are scored all-or-nothing, like the real exam.
+// This practice bank scores multiple-response items all-or-nothing.
 function isCorrect(q, ans) {
   if (!hasAnswer(q, ans)) return false;
   const a = asLetters(ans), c = asLetters(q.correct);
@@ -1271,7 +1294,7 @@ function tallyAttempt(active, answers) {
 // `graded` holds the ids already folded into the miss counts for this attempt,
 // so answering in study mode and then finishing cannot count one item twice.
 // `browse` is the bank-browser filter; it is view state, so it is not saved.
-const state = { current: 0, answers: {}, order: [], mode: "study", length: "full",
+const state = { current: 0, answers: {}, order: [], unscored: [], mode: "study", length: "full",
                 focus: "all", reportSignature: null, graded: {}, elapsed: 0,
                 browse: { domain: "all", q: "", sub: null } };
 // The header controls are live in the markup before the bank arrives. Until
@@ -1286,7 +1309,7 @@ function save() {
   // open. Refusing this stale write prevents it from recreating old study data.
   if (state.focus === "report" && state.reportSignature !== currentSignature) return false;
   const raw = JSON.stringify(
-    { v: STORE_VERSION, answers: state.answers, order: state.order,
+    { v: STORE_VERSION, answers: state.answers, order: state.order, unscored: state.unscored,
       mode: state.mode, length: state.length, focus: state.focus,
       graded: state.graded, current: state.current, elapsed: state.elapsed,
       reportSignature: state.focus === "report" ? state.reportSignature : null });
@@ -1337,14 +1360,19 @@ function load() {
     }
     const ids = new Set(QUESTIONS.map(q => q.id));
     if (!Array.isArray(d.order) || !d.order.every(id => ids.has(id))) return null;
-    if (focus === "report" && new Set(d.order).size !== d.order.length) return null;
+    const drawn = new Set(d.order);
+    if (drawn.size !== d.order.length) return null;
+    // A reload must preserve exactly which questions count. Older payloads
+    // without this field are still usable for draws that have no extras.
+    if (d.unscored === undefined) d.unscored = [];
+    if (!Array.isArray(d.unscored) || d.unscored.length !== unscoredCount(length, focus) ||
+        new Set(d.unscored).size !== d.unscored.length || !d.unscored.every(id => drawn.has(id))) return null;
     if (focus === "misses") {
       // A weak-spot drill is drawn from a set that grows as the candidate
       // answers, so its composition cannot be recomputed and compared — doing
       // so would throw the attempt away on the first new miss. What still
       // holds: real ids, no repeats, and never longer than a full draw.
       if (!d.order.length || d.order.length > examSize("full", "all")) return null;
-      if (new Set(d.order).size !== d.order.length) return null;
     } else {
       // Order is valid only if it still matches that length's attempt size.
       if (d.order.length !== examSize(length, focus)) return null;
@@ -1353,7 +1381,11 @@ function load() {
       // candidate keeps the old weighting under a note that claims the new one.
       // In a drill the same check pins the order to the focused domain's bank.
       const want = drawPerDomain(length, focus), got = {};
-      d.order.forEach(id => { const q = qById(id); if (q) got[q.domain] = (got[q.domain] || 0) + 1; });
+      d.order.forEach(id => {
+        if (d.unscored.includes(id)) return;
+        const q = qById(id);
+        got[q.domain] = (got[q.domain] || 0) + 1;
+      });
       if (Object.keys(want).some(d2 => (got[d2] || 0) !== want[d2])) return null;
     }
     d.length = length;
@@ -1370,15 +1402,8 @@ function resetAfterReportStorageChange() {
   if (state.focus === "report" && state.reportSignature === signature) return;
   state.focus = signature ? "report" : "all";
   state.reportSignature = signature;
-  state.answers = {};
-  state.graded = {};
-  state.current = 0;
-  state.order = shuffleOrder();
-  buildSidebar();
-  updateLengthUI();
-  showScreen("questionScreen");
-  renderQuestion(0);
-  updateSidebar();
+  buildFocusOptions();
+  restart(false);
 }
 
 function onReportStorageChange(event) {
@@ -1390,33 +1415,43 @@ function onReportStorageChange(event) {
 }
 
 // ---- order ---------------------------------------------------------------
-// Draw PER_DOMAIN random questions from each domain (the "question bank"
-// behavior), keeping domains in order. Within a domain the drawn questions are
-// already in random order from the shuffle. Option order is never shuffled (the
-// answer key is by letter). A domain focus instead shuffles that domain's whole
-// bank: the drill is exhaustive, so a new set only reorders it.
+function shuffle(ids) {
+  for (let i = ids.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+  }
+  return ids;
+}
+
+// Fill the scored quotas first. For a full exam with hidden items, draw
+// extras from the remaining bank and shuffle all positions together.
 function shuffleOrder() {
+  state.unscored = [];
   // Weak-spot order is ranked, not random: most-missed first is the point.
   if (state.focus === "misses") return missedIds();
   const byDomain = {};
   QUESTIONS.forEach(q => { (byDomain[q.domain] = byDomain[q.domain] || []).push(q.id); });
-  const order = [];
+  const order = [], remaining = [];
+  const quotas = drawPerDomain();
   const domains = state.focus !== "all" && state.focus !== "report"
     ? [String(state.focus)].filter(d => byDomain[d] || byDomain[Number(d)] !== undefined)
     : Object.keys(byDomain).sort((a, b) => a - b);
   domains.forEach(d => {
     const key = byDomain[d] !== undefined ? d : Number(d);
-    const ids = byDomain[key].slice();
+    const ids = byDomain[key];
     if (state.focus === "report") {
-      order.push(...weightedSample(ids.map(qById), drawCount(key)).map(q => q.id));
+      order.push(...weightedSample(ids.map(qById), quotas[key]).map(q => q.id));
       return;
     }
-    for (let i = ids.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [ids[i], ids[j]] = [ids[j], ids[i]];
-    }
-    order.push(...(state.focus !== "all" ? ids : ids.slice(0, drawCount(key))));
+    shuffle(ids);
+    const count = quotas[key];
+    order.push(...ids.slice(0, count));
+    if (unscoredCount()) remaining.push(...ids.slice(count));
   });
+  if (unscoredCount()) {
+    state.unscored = shuffle(remaining).slice(0, UNSCORED);
+    return shuffle(order.concat(state.unscored));
+  }
   return order;
 }
 function qById(id) { return QUESTIONS.find(q => q.id === id); }
@@ -1443,13 +1478,11 @@ function buildSidebar() {
   list.innerHTML = "";
   document.getElementById("totalCount").textContent = state.order.length;
   const qs = orderedQuestions();
-  // A weak-spot drill is ordered by miss count, so its domains interleave:
-  // grouping it by domain would produce a column of one-item headings. It gets
-  // a single group instead, under the drill's own name.
-  const weak = state.focus === "misses";
+  // Both ranked misses and mixed full exams interleave domains.
+  const groupLabel = state.focus === "misses" ? T.misses_label : (state.unscored.length ? T.focus_all : null);
   let curDomain = null, groupEl = null;
   qs.forEach((q, idx) => {
-    const groupKey = weak ? "misses" : q.domain;
+    const groupKey = groupLabel || q.domain;
     if (groupKey !== curDomain) {
       curDomain = groupKey;
       const sg = document.createElement("div");
@@ -1457,8 +1490,8 @@ function buildSidebar() {
       const lbl = document.createElement("div");
       lbl.className = "domain-label";
       const dm = DOMAINS[q.domain];
-      lbl.innerHTML = weak
-        ? "<span>" + esc(T.misses_label) + "</span><span class='dl-weight'>" + qs.length + "</span>"
+      lbl.innerHTML = groupLabel
+        ? "<span>" + esc(groupLabel) + "</span><span class='dl-weight'>" + qs.length + "</span>"
         : "<span>" + T.domain + " " + q.domain + " · " + esc(dm.name) +
           "</span><span class='dl-weight'>" + dm.weight + "%</span>";
       sg.appendChild(lbl);
@@ -1639,6 +1672,11 @@ function showScreen(name) {
 function goto(idx) {
   const qs = orderedQuestions();
   if (idx < 0 || idx >= qs.length) return;
+  // The sidebar can return to a question directly from the summary.
+  if (document.getElementById("summaryScreen").classList.contains("active")) {
+    setFinishHidden(false);
+    syncTimer();
+  }
   showScreen("questionScreen");
   state.current = idx;
   save();
@@ -2134,7 +2172,7 @@ function showSummary(skipConfirm) {
   // the misses to the weak-spot record. Name that cost before doing it.
   if (!skipConfirm) {
     const qs = orderedQuestions();
-    const blank = qs.filter(q => !state.answers[q.id]).length;
+    const blank = qs.filter(q => !hasAnswer(q, state.answers[q.id])).length;
     if (blank > 0 && typeof confirm === "function" &&
         !confirm(T.finish_confirm.replace("{n}", blank))) return;
   }
@@ -2143,20 +2181,26 @@ function showSummary(skipConfirm) {
   timerAnchor = null;
   setFinishHidden(true);
 
-  // Only the questions in this attempt (PER_DOMAIN per domain) count. The
-  // review pane lists every item that did not score, including the ones left
-  // blank or half-picked: those count as incorrect, so they need a rationale.
+  // Every question counts toward completion and review. Only the scored
+  // subset contributes to the verdict, score cards and domain breakdown.
   const active = orderedQuestions();
-  const tally = tallyAttempt(active, state.answers);
+  const review = tallyAttempt(active, state.answers);
+  const tally = state.unscored.length
+    ? tallyAttempt(active.filter(q => !state.unscored.includes(q.id)), state.answers)
+    : review;
   // Scoring is the grading a candidate sees in exam mode, so the weak-spot
   // record is written here. noteResult() skips anything study mode already
   // counted, so finishing after answering cannot double-count an item.
   active.forEach(q => noteResult(q, state.answers[q.id]));
   save();
   updateMissesUI();
-  const total = tally.total, answered = tally.answered, correct = tally.correct;
+  const total = tally.total, correct = tally.correct;
   const wrong = tally.wrong, unanswered = tally.unanswered;
-  const domStat = tally.domStat, wrongByDomain = tally.wrongByDomain;
+  const domStat = tally.domStat, wrongByDomain = review.wrongByDomain;
+  const completion = T.answered_of.replace("{a}", review.answered).replace("{t}", review.total);
+  const scoringNote = state.unscored.length
+    ? " " + T.unscored_note.replace("{n}", state.unscored.length).replace("{s}", total)
+    : "";
 
   const pct = total ? Math.round(correct / total * 100) : 0;
   const score = total ? Math.round(correct / total * 1000) : 0; // scaled to 1000
@@ -2217,7 +2261,8 @@ function showSummary(skipConfirm) {
           " — " + optText(chosenLetters)
         : "<span class='wi-wrong-tag'>" + T.not_answered + "</span>";
       return "<div class='wrong-item'>" +
-        "<div class='wi-n'>" + esc(item.q.id).toUpperCase() + "</div>" +
+        "<div class='wi-n'>" + esc(item.q.id).toUpperCase() +
+          (state.unscored.includes(item.q.id) ? "<br>" + T.unscored : "") + "</div>" +
         "<div class='wi-q'>" +
           (item.q.situation ? "<div class='wi-situation'>" + md(item.q.situation) + "</div>" : "") +
           "<div class='wi-prompt'>" + md(item.q.question) + "</div>" +
@@ -2259,7 +2304,7 @@ function showSummary(skipConfirm) {
       "</div>" +
       "<p class='threshold-note'>" +
         (state.length === "quick" ? T.threshold_note_quick : T.threshold_note)
-          .replace("{p}", PASS_SCORE) + "</p>";
+          .replace("{p}", PASS_SCORE) + " " + T.practice_note + "</p>";
 
   // In a drill the unanswered warning still matters, so it comes back below
   // the head: the raw branch above skips it, prepending it here keeps both
@@ -2270,21 +2315,21 @@ function showSummary(skipConfirm) {
     "<button type='button' class='summary-back' onclick='backToAnswers()'>" +
       T.back_to_answers + "</button>" +
     "<h1>" + T.complete + "</h1>" +
-    "<p class='summary-subtitle'>" + T.answered_of.replace("{a}", answered).replace("{t}", total) + "</p>" +
+    "<p class='summary-subtitle'>" + completion + scoringNote + "</p>" +
     headHtml + drillUnanswered +
     "<div class='section-title'>" + T.by_domain + "</div>" +
     "<div class='domain-scores'>" + domainScoresHtml + "</div>" +
-    ((wrong + unanswered) > 0
+    ((review.wrong + review.unanswered) > 0
       ? "<div class='section-title'>" + T.review_wrong + "</div>" + wrongGroupsHtml
       : "<p style='color:#38a169;font-weight:700;font-size:17px;'>" + T.all_correct + "</p>") +
     "<div class='rotate-note'><span class='dn-icon'>&#10227;</span>" +
       (drilling ? scopeNote
-                : T.summary_rotate.replace("{n}", total).replace("{bank}", QUESTIONS.length)) + "</div>" +
+                : T.summary_rotate.replace("{n}", review.total).replace("{bank}", QUESTIONS.length)) + "</div>" +
     "<button type='button' class='restart-btn' onclick='restart()'>" + T.restart + "</button>";
   // The summary replaces the screen without moving focus, so the verdict has
   // to be spoken and the heading has to be reachable.
   if (typeof announce === "function") {
-    announce(T.complete + " " + T.answered_of.replace("{a}", answered).replace("{t}", total));
+    announce(T.complete + " " + completion + scoringNote);
   }
   // The render harness stubs document with getElementById only, so feature-test
   // the method rather than the object.
@@ -2307,11 +2352,15 @@ function formatElapsed(totalSeconds) {
   return m + ":" + String(sec).padStart(2, "0");
 }
 
+function timedExam() {
+  return state.mode === "exam" && state.length === "full" && state.focus === "all";
+}
+
 function renderTimer() {
   if (typeof document === "undefined") return;
   const el = document.getElementById("examTimer");
   if (!el) return;
-  const running = state.mode === "exam" && state.length === "full";
+  const running = timedExam();
   el.hidden = !running;
   if (!running) return;
   el.textContent = T.time_label + " " + formatElapsed(state.elapsed) + " / " +
@@ -2333,7 +2382,7 @@ function syncTimer() {
   if (typeof setInterval !== "function") return;
   if (timerHandle !== null) { clearInterval(timerHandle); timerHandle = null; }
   timerAnchor = null;
-  if (state.mode === "exam" && state.length === "full") {
+  if (timedExam()) {
     timerAnchor = Date.now();
     timerHandle = setInterval(tickTimer, 1000);
   }
@@ -2358,13 +2407,11 @@ function setFinishHidden(hidden) {
 }
 
 function backToAnswers() {
-  setFinishHidden(false);
   goto(state.current);
-  // The summary stopped the clock; going back resumes it.
-  syncTimer();
 }
 
-function restart() {
+function restart(persist = true) {
+  if (state.focus === "report") state.length = "full";
   state.answers = {};
   state.elapsed = 0;
   // A fresh attempt has graded nothing yet, so every item in it can record a
@@ -2376,7 +2423,10 @@ function restart() {
     state.focus = "all";
     state.order = shuffleOrder();
   }
-  save();
+  // A storage event in a second tab must not overwrite the original tab's
+  // new attempt or recreate one it just cleared.
+  if (persist) save();
+  setFinishHidden(false);
   updateLengthUI();
   buildSidebar();
   showScreen("questionScreen");
@@ -2490,6 +2540,12 @@ function wireSwipe() {
 
 // ---- init ----------------------------------------------------------------
 function init() {
+  if (!BANK_ONLY && TARGETED_MODE && !reportScores()) {
+    document.getElementById("qCard").innerHTML =
+      "<p role='status'>" + esc(T.report_missing) + " " +
+      "<a href='../score-report.html'>" + esc(T.report_upload) + "</a></p>";
+    return;
+  }
   if (typeof window !== "undefined" && window.addEventListener) {
     window.addEventListener("storage", onReportStorageChange);
   }
@@ -2514,6 +2570,7 @@ function init() {
   if (saved) {
     state.answers = saved.answers || {};
     state.order = saved.order;
+    state.unscored = saved.unscored;
     state.mode = saved.mode || "study";
     // load() normalized the length, so a pre-quick payload restores as "full".
     state.length = saved.length;
@@ -2591,7 +2648,7 @@ def _payload(obj):
 
 
 def render_page(*, questions, domains_js, ui, per_domain, pass_score, pass_pct,
-                exam_minutes=120,
+                exam_minutes=120, unscored=0, legacy_tasks=None,
                 store_key, lang_attr, title, page_title, out_path,
                 view="exam", bank_href=None, exam_href=None, groups_js=None,
                 report_map=None, exam_code="CCAR-F"):
@@ -2601,11 +2658,8 @@ def render_page(*, questions, domains_js, ui, per_domain, pass_score, pass_pct,
     utils/build_cheatsheet.py read the bank from that file rather than from the
     generated markup.
 
-    Shared by the Foundations builder below and by build_professional_exam.py,
-    so both tracks stay on one engine. `per_domain` is either an int (same draw
-    for every domain) or a {domain: count} map for a weighted draw. Each track
-    supplies its own `pass_score` / `pass_pct`: the two cut scores are equal
-    today, but Professional's authority is its own blueprint, not this module.
+    `per_domain` maps domain IDs to scored quotas. Only full attempts add
+    `unscored` questions. Each track supplies its own practice thresholds.
 
     `view` is "exam" (the quiz, linking to `bank_href`) or "bank" (the browse
     view alone, linking back to `exam_href`). Hrefs are relative to the
@@ -2614,6 +2668,12 @@ def render_page(*, questions, domains_js, ui, per_domain, pass_score, pass_pct,
     maps an item `group` key to a heading, replacing domains as the bank's
     top-level grouping.
     """
+    bank_by_domain = Counter(str(q["domain"]) for q in questions)
+    full_draw = sum(per_domain.values()) + unscored
+    if len({q["id"] for q in questions}) != len(questions):
+        raise ValueError(f"{exam_code}: repeated question IDs")
+    if full_draw > len(questions) or any(bank_by_domain[d] < n for d, n in per_domain.items()):
+        raise ValueError(f"{exam_code}: insufficient questions for the requested draw")
     # The bank goes to its own file, named by content hash, so the practice page
     # and its bank twin name the same URL and download it once between them. The
     # escaping _payload() applies is for inline <script> only; a standalone .json
@@ -2634,7 +2694,12 @@ def render_page(*, questions, domains_js, ui, per_domain, pass_score, pass_pct,
     # The data-driven payloads go in last: question and objective text can hold
     # anything, and an earlier injection would let it be rewritten by a later
     # replace.
+    with open(os.path.join(ROOT_DIR, "scripts", "report-migration.js"), encoding="utf-8") as f:
+        migration = f.read()
     js = (JS.replace("__PER_DOMAIN__", _payload(per_domain))
+            .replace("__UNSCORED__", str(unscored))
+            .replace("__REPORT_MIGRATION__", migration)
+            .replace("__LEGACY_TASKS__", _payload(legacy_tasks))
             .replace("__PASS_SCORE__", str(pass_score))
             .replace("__STOREKEY__", store_key)
             .replace("__PASS__", str(pass_pct))
@@ -2656,24 +2721,8 @@ def render_page(*, questions, domains_js, ui, per_domain, pass_score, pass_pct,
     # the row and shifts the whole page down — on a phone that was most of the
     # page's layout shift. The values below are what a fresh visitor always
     # gets: the full draw over all domains, in study mode, nothing missed yet.
-    bank_by_domain = {}
-    for q in questions:
-        key = str(q.get("domain"))
-        bank_by_domain[key] = bank_by_domain.get(key, 0) + 1
-
-    def _draw(length):
-        """The engine's drawPerDomain(length, "all"), evaluated here."""
-        total = 0
-        for key, have in bank_by_domain.items():
-            full = per_domain[key] if isinstance(per_domain, dict) else per_domain
-            full = full or 0
-            # Math.round, not Python's banker's rounding, so a .5 split matches.
-            want = max(1, int(full / 3 + 0.5)) if length == "quick" and full > 0 else full
-            total += min(have, want)
-        return total
-
-    full_draw = _draw("full")
-    quick_draw = _draw("quick")
+    # Match drawCount in JavaScript, including its minimum of one per domain.
+    quick_draw = sum(max(1, int(n / 3 + 0.5)) for n in per_domain.values() if n)
     draw_note = (ui["draw_note_full"].replace("{n}", str(full_draw))
                  .replace("{bank}", str(len(questions))))
     length_full_label = ui["length_full"].replace("{n}", str(full_draw))
@@ -2830,8 +2879,9 @@ def render_page(*, questions, domains_js, ui, per_domain, pass_score, pass_pct,
 
 
 def build(lang):
-    """Foundations track: 5 domains, 12 questions drawn per domain (60 total)."""
+    """Architect Foundations draws 60 questions by official domain weight."""
     questions = exam_data.load(lang)
+    exam = exam_data.BLUEPRINT["_exam"]
     domains_js = {
         str(d): {"name": exam_data.DOMAIN_NAMES[lang][d], "weight": w}
         for d, (_, w) in exam_data.DOMAINS.items()
@@ -2839,9 +2889,12 @@ def build(lang):
     common = dict(
         domains_js=domains_js,
         ui=UI[lang],
-        per_domain=PER_DOMAIN,
-        pass_score=PASS_SCORE,
-        pass_pct=PASS_PCT,
+        per_domain=expected_draw(domains_js, exam["scored_items"]),
+        unscored=exam["unscored_items"],
+        exam_minutes=exam["minutes"],
+        exam_code=exam["code"],
+        pass_score=exam["pass_score"],
+        pass_pct=round(exam["pass_score"] / exam["scale"][1] * 100),
         store_key=f"ccaf-exam-{lang}",
         lang_attr=lang,
         report_map=json.load(open(os.path.join(DATA_DIR, "objectives.json"), encoding="utf-8")).get("objective_subdomains", {}),
@@ -2849,7 +2902,7 @@ def build(lang):
     render_page(
         questions=questions,
         title=LANG_TITLES[lang],
-        page_title=f"{LANG_LABELS[lang]} — Practice Exam · Ravn",
+        page_title=f"{LANG_TITLES[lang]} · {LANG_LABELS[lang]} · Ravn",
         out_path=os.path.join(ROOT_DIR, "ccaf", "dist", f"exam_{lang}.html"),
         bank_href=f"bank-{lang}.html",
         **common,
@@ -2860,7 +2913,7 @@ def build(lang):
     render_page(
         questions=questions,
         title=UI[lang]["browse_title"],
-        page_title=f"{LANG_LABELS[lang]} — {UI[lang]['browse_title']} · Ravn",
+        page_title=f"Architect Foundations · {UI[lang]['browse_title']} · {LANG_LABELS[lang]} · Ravn",
         out_path=os.path.join(ROOT_DIR, "ccaf", "dist", f"bank_{lang}.html"),
         view="bank",
         exam_href=f"{lang}.html",

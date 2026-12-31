@@ -43,20 +43,11 @@ jobs:
             mv "${file%.*}.pdf" pdf/
           done
 
-      - name: Regenerate practice exam HTML from guides + mock bank
-        run: python3 utils/build_exam_html.py
-
-      - name: Validate the Professional question bank against the blueprint
-        run: python3 utils/validate_professional_bank.py
-
-      - name: Regenerate the Professional practice exam
-        run: python3 utils/build_professional_exam.py
-
-      - name: Validate the Associate question bank against the blueprint
-        run: python3 utils/validate_associate_bank.py
-
-      - name: Regenerate the Associate practice exam
-        run: python3 utils/build_associate_exam.py
+      - name: Validate and regenerate all practice exams, banks and cheatsheets
+        run: |
+          python3 utils/build_exam_html.py
+          python3 utils/build_tracks.py
+          python3 utils/build_cheatsheet.py
 
       - name: Check the quiz engine
         run: node utils/test_exam_engine.mjs
@@ -67,10 +58,11 @@ jobs:
       - name: Check the rendered exam screens
         run: node utils/test_exam_render.mjs
 
-      # Must stay before build-pages.mjs: the site build copies the exam HTML,
-      # and falls back to a "not generated yet" placeholder if it is missing.
       - name: Build static site
         run: node scripts/build-pages.mjs
+
+      - name: Check score reports for all five certifications
+        run: node utils/test_score_report.mjs
 
       # Last build step by construction: it rewrites docs/ in place, so anything
       # reading the generated markup afterwards would read minified output.

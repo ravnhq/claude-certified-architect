@@ -1,17 +1,17 @@
 # Claude Certified Associate – Foundations (CCAO-F) Study Guide
 
-This guide follows the **official Version 1.0 blueprint, effective July 2026**. It is for professionals who use Claude as a productivity tool for research, analysis, drafting, planning, and workflow improvement. The exam does **not** expect API development or advanced software engineering.
+This guide follows the **official Version 1.1 blueprint, effective December 7, 2026**. It is for professionals who use Claude as a productivity tool for research, analysis, drafting, planning, and workflow improvement. The exam does **not** expect API development or advanced software engineering.
 
-Use the [official exam guide](https://everpath-course-content.s3-accelerate.amazonaws.com/instructor%2F6nizmqk8tpzpfjvt6qmmav7rh%2Fpublic%2F1783542847%2FClaude+Certified+Associate+%E2%80%93+Foundations+Exam+Guide.pdf) as the authority. Product features and policies change, so verify current behavior in Anthropic's documentation before the exam.
+Use the [official exam guide](https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161305/Claude_Certified_Associate_-_Foundations_Exam_Guide_Updated_Dec_7.pdf) as the authority. Product features and policies change, so verify current behavior in Anthropic's documentation before the exam.
 
-> This is an independent study aid. The accompanying question bank comes from a public third-party practice site; it is not live exam content, and its answer keys have not been independently verified by Anthropic or Ravn.
+> This independent study aid combines adapted third-party practice material with original Ravn scenarios. Anthropic has not endorsed the questions or answer keys. The six domains below replace the previous seven. Troubleshooting now appears in prompt diagnosis, context management and configuration maintenance.
 
 ## Exam at a glance
 
 | Fact | Official value |
 |---|---:|
 | Exam code | CCAO-F |
-| Questions | 60 multiple-choice and multiple-response items |
+| Questions | 70 scenario-based multiple-choice items, including 60 scored and 10 unidentified unscored items |
 | Time | 120 minutes |
 | Delivery | Proctored online or at a test center |
 | Passing score | 720 on a 100–1,000 scale |
@@ -19,38 +19,37 @@ Use the [official exam guide](https://everpath-course-content.s3-accelerate.amaz
 | Validity | 12 months |
 | Prerequisites | None |
 
-The official score report gives pass/fail, a scaled score, and percentage performance by domain. Treat the cut score as a scaled result rather than assuming that exactly 72% raw is sufficient.
+Answer all 70 questions. Budget about 1 minute 43 seconds each, or 35 questions per hour. Your score report includes the outcome, scaled score and domain percentages. Anthropic equates different exam forms. The practice score is an approximation and cannot predict the raw number of answers needed to pass.
 
 ### Blueprint and practice-exam draw
 
-| Domain | Weight | Practice draw |
+| Domain | Weight | Scored practice items |
 |---|---:|---:|
-| 1. Prompting and Task Execution | 14% | 8 |
-| 2. Output Evaluation and Validation | 21% | 13 |
-| 3. Product and Model Selection | 12% | 7 |
-| 4. Workflow Integration and Solution Design | 16% | 10 |
-| 5. Configuration and Knowledge Management | 12% | 7 |
-| 6. Governance, Risk, and Responsible Use | 15% | 9 |
-| 7. Troubleshooting and Optimization | 10% | 6 |
+| 1. Task Definition and Prompting | 15% | 9 |
+| 2. Output Evaluation and Quality Control | 20% | 12 |
+| 3. Capability, Model, and Context Selection | 15% | 9 |
+| 4. Workflow Design and Integration | 18% | 11 |
+| 5. Configuration and Knowledge Management | 15% | 9 |
+| 6. Responsible Use, Data Protection, and Governance | 17% | 10 |
 | **Total** | **100%** | **60** |
 
-The practice draw uses largest-remainder apportionment. Domain 2 is the largest target: spend roughly one fifth of preparation time learning how to evaluate, verify, and refine outputs.
+The simulator rounds the weighted shares by largest remainder and mixes in ten additional questions for pacing. The official percentages are approximate. The 21 numbered skills below follow the guide’s order. Practice decisions across all four AI Fluency competencies. **Delegation** assigns responsibility, **Description** specifies the work, **Discernment** checks the result, and **Diligence** ensures accountability for how the result is used.
 
 ## The decision pattern the exam rewards
 
-Across all seven domains, the strongest answer usually does five things:
+Across the six domains, practice these five steps.
 
-1. starts from the user's outcome and constraints;
-2. chooses the lightest product, model, or process that can meet them;
-3. grounds important work in relevant evidence;
-4. puts human review before a consequential or irreversible action; and
-5. measures the result, diagnoses misses, and improves the smallest relevant layer.
+1. Start from the user's outcome and constraints.
+2. Choose the simplest product, model or process that can meet them.
+3. Ground important work in relevant evidence.
+4. Put human review before a consequential or irreversible action.
+5. Measure the result, diagnose misses and improve the step responsible.
 
 Be suspicious of answers that rely on confidence, make a capability claim without evidence, send sensitive data without checking policy, or add complexity before identifying the actual failure.
 
-# Domain 1 — Prompting and Task Execution (14%)
+# Domain 1 — Task Definition and Prompting (15%)
 
-## 1.1 Create effective prompts for business and technical tasks
+## 1.1 Prompt Construction
 
 An effective prompt is a compact work contract. State the task, relevant context, constraints, intended audience, output format, and success criteria. Delimit source material clearly, identify what may and may not be inferred, and request uncertainty or missing information explicitly.
 
@@ -58,19 +57,19 @@ Use examples when they demonstrate a shape or edge case more efficiently than pr
 
 **Practice:** turn a vague request such as “analyze this report” into a prompt that names the decision, evidence, audience, format, and validation rule.
 
-## 1.2 Apply task decomposition techniques to structure complex requests
+## 1.2 Task Decomposition and Sequencing
 
 Break complex work at natural verification points. A useful sequence is: understand requirements, gather or organize evidence, perform the analysis, draft the deliverable, then review against criteria. Check intermediate outputs before later stages depend on them.
 
 Decomposition is not ceremony. A simple rewrite rarely needs five stages; a research-backed recommendation usually does.
 
-## 1.3 Iterate prompts to improve output quality
+## 1.3 Prompt Diagnosis and Iteration
 
 Iteration is diagnosis, not repetition. Identify the exact defect—missing evidence, wrong audience, weak structure, excess length, inconsistent tone, or misunderstood constraint—then change the smallest relevant instruction or context and compare again using the same rubric.
 
 “Try again” supplies no new information. Specific feedback such as “retain the three verified findings, remove implementation detail, and put the decision in the first paragraph” does.
 
-## 1.4 Adapt prompting strategies based on task type
+### Choose a strategy for the task
 
 | Task | Prompt emphasis |
 |---|---|
@@ -88,19 +87,19 @@ Research needs traceability; brainstorming needs variety before convergence. Do 
 - Can I diagnose a weak result before revising the prompt?
 - Can I explain why research and brainstorming require different instructions?
 
-# Domain 2 — Output Evaluation and Validation (21%)
+# Domain 2 — Output Evaluation and Quality Control (20%)
 
-## 2.1 Evaluate Claude-generated outputs for accuracy and completeness
+## 2.1 Output Evaluation and Fitness for Purpose
 
-Evaluate against a rubric, not against how polished the answer sounds. Check factual accuracy, requirement coverage, relevance, internal consistency, audience fit, and the requested format. Reconcile totals, dates, names, and citations. A response that answers a nearby question fluently is still wrong.
+Evaluate against a rubric, not against how polished the answer sounds. Check factual accuracy, requirement coverage, relevance, internal consistency, audience fit, and the requested format. Reconcile totals, dates, names, and citations. Decide whether to accept the work, request a targeted revision, or have a qualified person correct it. A response that answers a nearby question fluently is still wrong.
 
-## 2.2 Identify hallucinations, inconsistencies, and biases
+## 2.2 Hallucination Detection and Verification
 
 A hallucination is a claim without adequate support. Warning signs include plausible but untraceable citations, invented quotations, precise numbers with no source, and details that exceed the supplied evidence. Inconsistencies may appear across sections or between prose and tables.
 
 Bias can enter through the prompt, source set, framing, examples, or what is omitted. Ask whose perspective is represented, who could be excluded, and whether a proxy variable changes the result unfairly.
 
-## 2.3 Apply fact-checking and validation techniques
+### Validate the evidence
 
 Match evidence to the claim:
 
@@ -112,19 +111,19 @@ Match evidence to the claim:
 
 Search snippets and Claude's citations are leads to inspect, not proof by themselves.
 
-## 2.4 Determine when human review or additional verification is required
+## 2.3 Review Depth and Escalation
 
 Require qualified review for regulated, safety-critical, financial, legal, medical, employment, privacy-sensitive, or otherwise consequential work. Review also belongs where ambiguity is real, evidence conflicts, or the action is difficult to reverse.
 
 Put the gate before publication, sending, payment, access change, or other side effect. A review after the action is an audit, not a safeguard.
 
-## 2.5 Edit, adapt, refine, and compare outputs for the intended audience
+## 2.4 Output Adaptation and Format Selection
 
 Separate factual correction from style adaptation. Preserve verified meaning while changing structure, tone, vocabulary, and detail. Compare alternatives against named criteria such as clarity, evidence, actionability, and audience fit.
 
 When summarizing for executives, retain uncertainty, impact, and the decision required. “Shorter” must not mean “less honest.”
 
-## 2.6 Organize and curate information and select appropriate output formats
+### Organize and curate information and select appropriate output formats
 
 Choose the format from the next action:
 
@@ -134,9 +133,7 @@ Choose the format from the next action:
 
 Anthropic describes artifacts as reusable deliverables that open beside the conversation and can include documents, code, diagrams, dashboards, and small tools. See [What are artifacts?](https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them).
 
-### Official sample-question lesson
-
-The guide asks how to handle a response citing a specific regulation subsection. The correct move is to verify the cited language in the official regulation. Confidence, plausibility, or asking Claude to repeat the claim is not validation.
+For exact calculations, ask for code-executed results and check the input range, units, exclusions, formula and a sample by hand. For an established document format, use a reviewed Skill and check the final exported file.
 
 ### Domain 2 checklist
 
@@ -146,62 +143,60 @@ The guide asks how to handle a response citing a specific regulation subsection.
 - Can I place human review before the consequential action?
 - Can I select inline, structured, or artifact output from the use case?
 
-# Domain 3 — Product and Model Selection (12%)
+# Domain 3 — Capability, Model, and Context Selection (15%)
 
-## 3.1 Select appropriate Claude product features
+## 3.1 Capability Selection
 
 - **Chat:** focused questions, drafting, analysis, and iterative dialogue.
-- **Projects:** recurring work that benefits from persistent project instructions and curated knowledge. Chats do not automatically share context unless information is placed in project knowledge. See [Create and manage projects](https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects).
-- **Research mode:** evidence-heavy, multi-source investigation where current sources and citations matter.
-- **Artifacts:** substantial deliverables intended for editing, reuse, or sharing.
+- **Projects** keep standing instructions and reference files together for recurring work.
+- **Research** follows related searches and returns sources. Enable web search first. For connected sources, start Research on the web or desktop. Mobile Research currently searches the web only. [Research guidance](https://support.claude.com/en/articles/11088861-use-research-on-claude)
+- **Connectors** reach current, authorized material. **Skills** package instructions, resources and sometimes scripts for repeatable work. [Skills overview](https://support.claude.com/en/articles/12512176-what-are-skills)
+- **Code execution** supports calculations and downloadable files. Inspect source selection and formulas, then verify totals. [File creation and analysis](https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude)
+- **Artifacts** support editing, previewing and reusing a substantial deliverable alongside the conversation.
 
-Choose the lightest surface that keeps the needed context and produces the right deliverable.
+## 3.2 Model and Effort Selection
 
-## 3.2 Differentiate between Claude model types
+Start with the quality threshold, deadline, cost and consequences of a miss. Compare available options on typical and difficult cases. Haiku suits fast routine classification, Sonnet balances speed and capability, and Opus is a candidate for complex synthesis. The [current model catalog](https://platform.claude.com/docs/en/about-claude/models/overview) also lists Fable for demanding reasoning. The catalog and your workspace may offer different choices.
 
-The blueprint uses the stable tier framing:
+Where effort controls are available, compare higher and lower effort on the same task. Measure the gain in quality against the extra time and cost. Increasing effort cannot supply a missing price list. The blueprint tests judgment and does not require memorizing model prices, window sizes or rate limits.
 
-- **Haiku:** fastest and lowest cost; good for simple, high-volume work inside a proven quality envelope.
-- **Sonnet:** balanced capability, speed, and cost; a strong default for most knowledge work.
-- **Opus:** highest capability for the hardest reasoning and quality-sensitive tasks, at greater cost and latency.
+## 3.3 Context and Memory Management
 
-Exact versions and availability change. Verify what the product currently offers instead of memorizing one model number.
+A [context limit](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work) constrains the material in one conversation. A usage limit applies across interactions over time. In long chats, automatic summarization can help continue a task. Record decisions in a dated source, summarize the essentials for a handoff and restart if stale details interfere.
 
-## 3.3 Align model selection with task requirements
+[Review memory](https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context) for obsolete facts. Edit or delete incorrect entries and check Project and account memory settings. Deleting a chat may leave a saved memory behind. Deleting a memory does not remove its text from earlier conversations.
 
-Define the quality threshold, latency need, request volume, and cost boundary. Test representative examples on the least expensive model likely to meet the bar. Escalate hard cases rather than routing every request to the largest model.
+| Need | Choice |
+|---|---|
+| Keep a transcript without using or adding memories | Turn memory off for a new regular chat before the first message. |
+| Keep a conversation out of history and memory | Use [incognito](https://support.claude.com/en/articles/12260368-use-incognito-chats) where available. Retention rules still apply. In the new Claude experience, incognito cannot run code or create files. |
+| Share approved instructions or reference material reliably | Put them in Project instructions or knowledge, and check access. |
 
-The official sample asks about high-volume short customer reply drafts. The expected choice is the faster, lower-cost model that meets the task's modest complexity.
+### Domain 3 checklist
 
-## 3.4 Manage context limitations and memory considerations
+- Can I choose a feature, model and effort level for the task, and explain the trade-offs?
+- Can I keep a transcript without saving new memories?
+- Can I tell a usage limit from a conversation running out of context?
 
-Every message, file, instruction, and retrieved result uses context. Restart when stale history creates confusion or the task changes. Summarize when continuity matters but full detail does not. Persist stable knowledge in a Project or another approved source of truth.
+# Domain 4 — Workflow Design and Integration (18%)
 
-Project knowledge can switch to retrieval when it grows large; retrieval finds relevant portions rather than loading everything at once. See [RAG for projects](https://support.claude.com/en/articles/11473015-retrieval-augmented-generation-rag-for-projects).
-
-Do not use chat history as the only record of an important decision.
-
-# Domain 4 — Workflow Integration and Solution Design (16%)
-
-## 4.1 Analyze requirements and use cases
+## 4.1 End-to-End Deliverable Workflows
 
 Map the current workflow before choosing a feature. Identify the outcome, users, inputs, decisions, constraints, risk, systems of record, review points, and success metrics. Separate work Claude can assist from decisions people must own.
 
-## 4.2 Support research, planning, and process optimization
+For a vendor recommendation, collect the signed requirements, research missing facts with citations, normalize costs using code and reconcile each total. Present the trade-offs, open questions, next steps and decision owner.
 
-Claude can synthesize evidence, expose dependencies, draft plans, and propose alternatives. People remain responsible for validating sources and choosing actions. Ask for assumptions, missing information, alternatives, and risks to avoid accepting a single polished path too early.
+## 4.2 Delegation and Workflow Redesign
 
-## 4.3 Support solution design, development, and iteration
+Map each step by stakes, reversibility, empathy and judgment. Claude can format a table from approved inputs. A person should check a supplier comparison against the offers before relying on it. Keep the final negotiation and commitment with the responsible buyer. When removing handoffs, preserve the checks those handoffs performed.
 
-Use an iterative loop: clarify requirements, generate candidate designs, test against constraints, prototype, collect feedback, and revise. Keep acceptance criteria visible throughout. A design that violates a hard data or policy constraint is not rescued by creativity.
+## 4.3 Repeatable Workflow Design
 
-## 4.4 Integrate Claude into existing workflows
+Document the approved sources, permissions, procedure, quality checks, exception rules and sign-off. Combine a Project for reference material, a connector for changing inputs and a reviewed Skill for repeated calculations or formatting. Have the next owner reproduce a prior month's report without help. Compare it with the accepted version and investigate any differences.
 
-Design the whole handoff, not just the prompt. Specify inputs, access, source provenance, error handling, review, approval, output destination, fallback, monitoring, and ownership. Augmentation keeps a person in an existing step; redesign changes the process. Either can be correct when justified by evidence.
+## 4.4 Capability Communication
 
-## 4.5 Communicate value and limitations to stakeholders
-
-State what was tested, on which cases, with what quality, time, cost, and residual risk. Explain required review and excluded use cases. Avoid claiming universal capability from a small pilot or presenting limitations as reasons to reject every use.
+Show stakeholders one successful case and one failure. Explain the baseline, sample, measured benefit, required review, residual risks and excluded uses. A pilot that reduces drafting time may still increase verification time. Measure the entire process.
 
 ### Domain 4 checklist
 
@@ -210,49 +205,51 @@ State what was tested, on which cases, with what quality, time, cost, and residu
 - Can I define success with quality, time, cost, and risk measures?
 - Can I explain a pilot without hype or false certainty?
 
-# Domain 5 — Configuration and Knowledge Management (12%)
+# Domain 5 — Configuration and Knowledge Management (15%)
 
-## 5.1 Configure Projects with instructions and knowledge sources
+## 5.1 Project Configuration
 
 Use project instructions for stable behavior specific to the work: audience, role, evidence rules, tone, formatting, and escalation. Put authoritative reference material in project knowledge with clear filenames and dates. Anything uploaded may be used across chats in that Project.
 
-Keep instructions concise and non-conflicting. A large knowledge base is not automatically a relevant one.
+Put repeatable procedures in approved Skills. Keep unrelated clients in separate Projects and inspect the account memory setting before assuming isolation. Where the shared memory controls are available, turn off **Use account memory** for a Project that needs separation. Check actual permissions before placing material in shared knowledge.
 
-## 5.2 Manage uploaded knowledge and connectors
+## 5.2 Connector and Knowledge Management
 
-Connect only approved sources and the minimum permissions required. Check provenance, freshness, ownership, and data classification before upload or connection. A connector expands the accessible surface; the prompt is not an access-control boundary.
+An uploaded snapshot fits a fixed annual report. For a changing handbook, connect the approved Google Doc and verify the revision. Large Projects can take hours to reflect edits. Check the connected account’s permissions and the actions allowed by the workspace. A prompt naming one folder does not limit the account’s permissions. [Google Workspace connectors](https://support.claude.com/en/articles/10166901-use-google-workspace-connectors)
 
-Prefer a narrow Drive folder over a broad workspace. Remove stale, duplicated, or superseded files.
+On paid plans, [retrieval for Projects](https://support.claude.com/en/articles/11473015-retrieval-augmented-generation-rag-for-projects) can bring relevant excerpts into context as knowledge grows. Remove duplicate and superseded sources so the wrong version is less likely to surface.
 
-## 5.3 Create effective system-level instructions
+## 5.3 Persistent-Instruction Design
 
-System or project instructions should express durable rules; task prompts should express the current job. Good instructions are specific, testable, ordered, and clear about uncertainty and escalation. Keep untrusted source content visibly separate from instructions.
+Put general preferences such as spelling in [account instructions](https://support.claude.com/en/articles/10185728-use-claude-s-personalization-features), client-specific requirements in Project instructions, and this week's deadline in the individual request. Test a normal case and an exception. Resolve conflicts and keep source text distinct from instructions.
 
-## 5.4 Maintain configurations, knowledge sources, and instructions
+## 5.4 Configuration Lifecycle and Degradation
 
-Assign an owner and a review cadence. Date sources, record changes, remove obsolete documents, and rerun representative tasks after meaningful updates. If a policy changes, updating one prompt while leaving the Project knowledge stale is not maintenance.
+Trace each symptom to a layer. A retired rate suggests a stale source. Another client's terminology suggests remembered context or mixed files. Rounding changes after a Skill release call for a comparison with the prior version. An inconsistent format may reflect conflicting instructions. Change one variable at a time, rerun known cases and notify users of affected outputs. Assign an owner and review date.
 
-# Domain 6 — Governance, Risk, and Responsible Use (15%)
+### Domain 5 checklist
 
-## 6.1 Identify appropriate and inappropriate use cases
+- Can I distinguish a standing instruction, a reference and a reusable procedure?
+- Can I verify the latest revision of connected material?
+- Can I test for drift in a Skill, instruction, knowledge source or memory independently?
 
-Assess impact, reversibility, supervision, and whether the output can be validated. Low-risk drafting with review is a strong fit. Unsupervised decisions about rights, access, employment, credit, health, or safety require much stronger controls and may be inappropriate.
+# Domain 6 — Responsible Use, Data Protection, and Governance (17%)
 
-## 6.2 Apply data sensitivity, regulatory, and privacy considerations
+## 6.1 Use-Case Appropriateness
 
-Follow purpose limitation and data minimization. Check classification, authorization, approved product, contractual terms, retention, residency, and applicable law. Consumer and commercial products can have different terms; use the policy that governs the actual account and workspace.
+Classify the proposal as appropriate, appropriate with safeguards, or inappropriate. Document the reason under the [Anthropic Usage Policy](https://www.anthropic.com/legal/aup) and internal rules. Before enabling a third-party Skill or connector, assess its publisher, scripts, data destinations and permissions.
 
-The official sample asks about customer names and account numbers that policy classifies as restricted. The correct action is to anonymize or remove identifiers before use, following policy—not to rely on a prompt asking Claude to ignore them.
+For example, having Claude recommend rejecting an applicant involves a high-risk employment decision. A qualified reviewer must be able to change the recommendation before use, and the person affected must be told that AI contributed. Asking Claude only to word a decision already made by a recruiter is different. Check the precise scope, exclusions and any additional organizational requirements.
 
-Anthropic's privacy documentation is product-specific and changes over time; begin with its [Privacy Center](https://privacy.claude.com/).
+## 6.2 Data Protection in Practice
 
-## 6.3 Follow organizational AI policies and governance standards
+Classify data, confirm authorization and minimize it **before upload**. Remove identifying text and inspect combinations of rare attributes. Check hidden sheets and free-text notes before analysis. If policy requires de-identification, review the transformed file in an approved environment before sharing. Incognito, project access and training settings do not authorize uploading prohibited data.
 
-Know the approved tools, data classes, reviewers, logging requirements, exception process, and incident path. Organizational policy outranks convenience and cannot be waived by a user instruction. Controls should produce evidence that they operated.
+Compare [consumer](https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training) and [commercial](https://privacy.claude.com/en/articles/7996868-is-my-data-used-for-model-training) terms. Commercial inputs and outputs are excluded from training by default. Explicit feedback can be treated differently. Raw Google connector data and text pasted into a conversation can also have different treatment.
 
-## 6.4 Understand ethical implications
+## 6.3 Policy, Ethics, and Diligence
 
-Ethical analysis includes fairness, transparency, autonomy, accessibility, affected stakeholders, and how benefits and harms are distributed. Ask who may be excluded, whether people know AI is involved, how they can challenge a result, and who remains accountable.
+If a clear approval rule is being missed, investigate training and enforcement. If the policy never addressed the tool, pause affected work and have the policy owner define the rule. Report potential exposures through the incident process. Check who may be excluded by biased inputs, what users are told and how people can challenge a decision.
 
 ### Domain 6 checklist
 
@@ -261,40 +258,13 @@ Ethical analysis includes fairness, transparency, autonomy, accessibility, affec
 - Do I know where policy, approvals, and incident procedures live?
 - Can I analyze fairness and transparency beyond minimum compliance?
 
-# Domain 7 — Troubleshooting and Optimization (10%)
+# Lessons from the official samples
 
-## 7.1 Diagnose underperforming prompts or poor outputs
+The December guide illustrates three decisions in Section 7.
 
-Reproduce the failure and classify it before editing anything. Common causes are:
-
-- unclear task or success criterion;
-- missing, stale, or low-quality context;
-- conflicting instructions;
-- unsuitable feature, model, or output format;
-- context overload or contamination from old history;
-- a task whose certainty or authority exceeds what Claude can provide.
-
-Change one meaningful variable, then verify against the original criteria.
-
-## 7.2 Adjust approach based on feedback and results
-
-Translate feedback into an observable requirement. Update the smallest relevant layer—task prompt, project instruction, knowledge source, workflow step, or model choice—and test across representative cases. A fix that only memorizes one example is overfitting.
-
-## 7.3 Optimize workflows for efficiency and effectiveness
-
-Measure the baseline before optimizing. Useful levers include removing redundant context, reusing stable Project configuration, selecting a cheaper model that passes the eval, batching similar work, standardizing output formats, and focusing human review where risk is highest.
-
-Optimize quality, time, cost, and operational effort together. Faster wrong work is not efficiency.
-
-# Official sample questions: what they test
-
-The official guide includes one sample each for Domains 2, 3, and 6:
-
-1. **Verify a cited regulation in the official source.** This tests validation, not prompt refinement.
-2. **Choose a faster, lower-cost model for high-volume simple drafts.** This tests task-model fit, not “largest model wins.”
-3. **Anonymize restricted customer data before use.** This tests policy-based minimization, not whether Claude can technically process the data.
-
-The pattern is consistent: choose the direct control that addresses the actual risk or requirement.
+1. **Domain 2** — Open original sources to check quoted language and figures. Remove or flag unsupported claims before external delivery.
+2. **Domain 5** — If both prices and client terminology drift, inspect knowledge and saved memories independently.
+3. **Domain 6** — Where only de-identified data is permitted, inspect narrative comments as well as obvious identifiers before uploading.
 
 # Four-week study plan
 
@@ -316,52 +286,36 @@ The pattern is consistent: choose the direct control that addresses the actual r
 
 - Study Domains 4 and 5.
 - Map one current business process end to end.
-- Configure a Project with curated sources, durable instructions, and representative tests.
+- Configure a Project with curated sources, durable instructions, an approved Skill and representative tests. Connect an authorized source and practice reviewing, correcting and deleting test memories.
 - Draft a stakeholder update containing measured value, limitations, and residual risk.
 
-## Week 4 — Troubleshooting and timed practice
+## Week 4 — Diagnose failures and rehearse
 
-- Study Domain 7 and revisit weak objectives.
-- Diagnose five deliberately weak prompts without immediately rewriting them.
-- Take two timed 60-question practice attempts on different days.
-- Review every distractor, then drill weak domains rather than repeating only full exams.
-
-# Exam-day strategy
-
-- Budget two minutes per item, but answer direct governance and product-fit questions faster to preserve time for scenarios.
-- For multiple-response items, select exactly the requested number; this practice exam scores them all-or-nothing.
-- Translate the scenario into task, constraint, risk, and required control before comparing options.
-- Prefer the answer that directly satisfies the stated requirement with the fewest unsupported assumptions.
-- Flag difficult items and return after completing the rest.
+- Reproduce a failed report and isolate the problem in the prompt, source, Skill version or memory. Re-run the same case after correcting it.
+- Complete 70 questions in 120 minutes. Read how many responses each item requests. The simulator scores multiple selections all-or-nothing.
+- Review every miss against the source. Practice one weak skill at a time before the next timed attempt.
 
 # Registration and retake policies
 
-The Version 1.0 guide states:
-
-- up to four attempts in a rolling 12-month period;
-- waits of 14, then 30, then 90 days after successive failures;
-- a fee for each attempt;
-- reschedule or cancel at least 24 hours before the appointment or forfeit the fee;
-- valid government photo ID matching the registration name;
-- accommodations requested before scheduling;
-- closed-book, proctored conditions and no copying or recording exam content;
-- a free, non-proctored renewal assessment when completed on time; otherwise retake the full exam;
-- appeals filed within 14 days.
-
-Confirm current rules in the official guide before registration.
+- Confirm eligibility and language in the [certification FAQ](https://anthropic-partners.skilljar.com/page/faq-certifications). Candidates need a recognized partner email and must be at least 18. Confirm English or Japanese availability for your appointment.
+- Register through [Partner Academy](https://anthropic-partners.skilljar.com/claude-certified-associate-foundations-certification), verify your name against an unexpired government photo ID, then continue to Pearson for scheduling and checkout. Obtain approval for accommodations before scheduling.
+- Cancel or reschedule at least **one hour** before an online OnVUE appointment or **48 hours** before a test-center appointment. Missing the deadline or appointment forfeits the fee.
+- Allow about 135 minutes including check-in and instructions. The exam is closed book. Translation tools and copying or sharing exam content are prohibited.
+- Up to four attempts per exam in a rolling year. Wait 14, 30 and 90 days after successive failures. A fee applies to each attempt.
+- Submit result appeals to Pearson within 14 days of the exam. Renew on time with a free, unproctored assessment unless Anthropic requires a full retest. A lapsed credential requires a full paid exam.
 
 # Practice bank and sources
 
-The local bank contains **758 unique public practice records** collected through the [CertSafari Associate browser interface](https://www.certsafari.com/anthropic/claude-certified-associate-foundations): all 30 objective quizzes plus the public sample pool. The source site advertises 757 questions; the export also contains one distinct public sample variant. All 30 official objectives are represented.
+The 822 items include 758 public records from [CertSafari](https://www.certsafari.com/anthropic/claude-certified-associate-foundations) remapped to the current blueprint with targeted corrections, 55 questions from [Amey Thakur’s Claude Certifications](https://github.com/Amey-Thakur/CLAUDE-CERTIFICATIONS) and nine original Ravn scenarios. All 21 skills are represented. Older IDs remain stable for saved practice history, so their prefixes can reflect earlier domains.
 
 Use the bank to rehearse reasoning and locate weak objectives. Do not treat a third-party answer key as authority; when an answer conflicts with the official guide, Anthropic documentation, or a primary source, follow the authoritative source and report the discrepancy.
 
 ## Primary references
 
-- [Official CCAO-F Exam Guide, Version 1.0](https://everpath-course-content.s3-accelerate.amazonaws.com/instructor%2F6nizmqk8tpzpfjvt6qmmav7rh%2Fpublic%2F1783542847%2FClaude+Certified+Associate+%E2%80%93+Foundations+Exam+Guide.pdf)
+- [Official CCAO-F Exam Guide, Version 1.1](https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161305/Claude_Certified_Associate_-_Foundations_Exam_Guide_Updated_Dec_7.pdf)
 - [Create and manage Claude Projects](https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects)
 - [RAG for Projects](https://support.claude.com/en/articles/11473015-retrieval-augmented-generation-rag-for-projects)
 - [Artifacts](https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them)
 - [Anthropic Privacy Center](https://privacy.claude.com/)
 
-**Last reviewed:** October 15, 2026.
+**Last reviewed:** December 31, 2026.

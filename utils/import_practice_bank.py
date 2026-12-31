@@ -1,54 +1,16 @@
 #!/usr/bin/env python3
-"""Rebuild the CCAR-P / CCDV-F / CCAO-F question banks, and the imported half of the
-CCAR-F bank, from the collected practice-bank corpus.
+"""Append new practice-bank captures without overwriting reviewed questions.
 
-Those two banks are no longer hand-written. Their items come from
-.corpus/practice-bank/<CODE>.json — the archive scripts/practice-bank-collection.md
-describes — folded into the schema the exam builders already read, so the page
-generator, the validators and the quiz engine are untouched by the switch. This
-script is the only writer of ccap/data/questions.json and ccdf/data/questions.json.
-
-What it has to reconcile between the two shapes:
-
-  * The practice bank ships every option as an "A) text" string and keys an item by
-    repeating the winning option strings verbatim, so the letter lives inside
-    the text. The bank keys by letter instead, so the prefix is stripped and
-    letters are reassigned in the order the practice bank presented them. Preserving
-    that order is deliberate: the exam engine never shuffles options, so an
-    explanation that names "option C" still points at the option it meant.
-  * Explanations open with a "Correct." / "Incorrect." verdict that the exam
-    page already renders as colour and position, so the words are stripped.
-  * A practice-bank stem is one blob; the bank splits scenario from ask because the
-    page styles the two differently. See split_stem().
-  * Roughly four in five multiple-response stems say "(Select all that apply.)"
-    rather than naming a number, which would render under a "Select 3 responses."
-    badge the stem never justifies. Those stems get the count appended and a
-    `stem_note` recording that the edit was ours, not the practice bank's.
-  * The bank keys every item to an official blueprint objective. The practice bank
-    states one itself: each captured page snapshot carries a "Subdomain X.Y:
-    <title>" label, where X is the domain and Y indexes that domain's objective
-    list in objectives.json. That is the authority here — it is the practice bank's own
-    classification of its own item, not a guess made downstream. The label's
-    title is checked against the objective it resolves to, so a blueprint
-    revision that reorders an objective list stops the import instead of
-    silently relabelling several hundred items.
-
-Hand-made tags under .corpus/practice-bank/tags/ are honoured as a cross-check when
-they are present: a tag that contradicts the snapshot is reported and ignored.
-The import does not need them and does not wait for them.
-
-Answers are as the practice bank marked them and have not been independently verified.
-
-Usage: python3 utils/import_practice_bank.py [ccaf|ccap|ccdf|ccaof|all] [--tags-dir DIR]
-
-Foundations differs in two ways: its objectives file is blueprint.json (the
-official task statements; objectives.json there holds the score-report list the
-bank browser groups by), and the output is imported_en.json, merged at load time
-with the hand-authored guide and mock items rather than replacing them.
+Existing questions are curated source files. A fingerprint is the stable link
+to the original capture, even if an item has moved to another objective or its
+answer has been corrected. Classify only unseen records and reject old labels
+that do not match the current guide. Originals and licensed additions have no
+capture and are kept intact.
 """
 from __future__ import annotations
 import argparse, glob, hashlib, json, os, re, sys
-from collections import Counter, defaultdict
+from collections import Counter
+from validate_bank import stated_select_counts
 
 UTILS_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT_DIR = os.path.dirname(UTILS_DIR)
@@ -56,18 +18,14 @@ CORPUS_DIR = os.path.join(ROOT_DIR, ".corpus", "practice-bank")
 TAGS_DIR = os.path.join(CORPUS_DIR, "tags")
 sys.path.insert(0, UTILS_DIR)
 
-# The exam code names the corpus file and the tag files; the id prefix and the
-# validator that gates the result are per track. The validator is imported for
-# its stem-count reader, so the count this script appends is read back by the
-# exact function that checks it.
 TRACKS = {
-    "ccaf": {"code": "CCAR-F", "prefix": "f", "validator": "validate_professional_bank",
+    "ccaf": {"code": "CCAR-F", "prefix": "f",
              "objectives": "blueprint.json", "out": "imported_en.json"},
-    "ccap": {"code": "CCAR-P", "prefix": "p", "validator": "validate_professional_bank",
+    "ccap": {"code": "CCAR-P", "prefix": "p",
              "objectives": "objectives.json", "out": "questions.json"},
-    "ccdf": {"code": "CCDV-F", "prefix": "d", "validator": "validate_developer_bank",
+    "ccdf": {"code": "CCDV-F", "prefix": "d",
              "objectives": "objectives.json", "out": "questions.json"},
-    "ccaof": {"code": "CCAO-F", "prefix": "a", "validator": "validate_associate_bank",
+    "ccaof": {"code": "CCAO-F", "prefix": "a",
               "objectives": "objectives.json", "out": "questions.json"},
 }
 
@@ -78,7 +36,7 @@ SUBDOMAIN = re.compile(r"Subdomain\s+(\d+)\.(\d+):\s*([^\"\n]+)")
 OPTION_PREFIX = re.compile(r"^[A-Z]\)\s*")
 # The verdict is written "Correct." in most records and "Correct" in a few
 # hundred; both are followed by the rationale proper.
-VERDICT_PREFIX = re.compile(r"^(Correct|Incorrect)\b[.:,]?\s+")
+VERDICT_PREFIX = re.compile(r"^(Correct|Incorrect)(?:[.:]\s+|\s+(?=[A-Z]))")
 SENTENCE_SPLIT = re.compile(r"(?<=[.?!])\s+")
 SELECT_ALL = re.compile(r"\s*\((?:select|choose) all that apply\.?\)\s*$", re.IGNORECASE)
 
@@ -224,8 +182,7 @@ def convert(rec: dict, label: dict, stated_counts) -> tuple[dict | None, list[st
         question, note = state_select_count(question, len(letters), stated_counts)
 
     item = {
-        # Filled in by import_track() once the bank is sorted; named here so the
-        # written file leads with the id the way the hand-authored bank did.
+        # Assigned after all new records pass validation.
         "id": "",
         "domain": label["domain"],
         # The practice bank's own subdomain id for the item, kept so a reader can trace
@@ -248,8 +205,6 @@ def convert(rec: dict, label: dict, stated_counts) -> tuple[dict | None, list[st
 def import_track(track_key: str, tags_dir: str) -> int:
     track = TRACKS[track_key]
     code, prefix = track["code"], track["prefix"]
-    validator = __import__(track["validator"])
-    stated_counts = validator.stated_select_counts
 
     data_dir = os.path.join(ROOT_DIR, track_key, "data")
     with open(os.path.join(CORPUS_DIR, f"{code}.json"), encoding="utf-8") as fh:
@@ -263,14 +218,16 @@ def import_track(track_key: str, tags_dir: str) -> int:
     tags = load_tags(code, tags_dir)
     errors, warnings = [], []
 
-    # A stem repeated with different options is one question the practice bank asks
-    # several ways. Marking the group lets the page present them as variants
-    # later; a stem that appears once carries no marker at all.
-    stems = Counter(" ".join(r["question"].lower().split()) for r in records)
-
-    items = []
+    out_path = os.path.join(data_dir, track["out"])
+    with open(out_path, encoding="utf-8") as fh:
+        items = json.load(fh)
+    known = {q["fingerprint"] for q in items if q.get("fingerprint")}
+    new = []
     for rec in records:
         fp = rec["fingerprint"]
+        if fp in known:
+            continue
+        known.add(fp)
         label, label_errors = classify(rec, objectives)
         errors.extend(label_errors)
         if label is None:
@@ -284,14 +241,11 @@ def import_track(track_key: str, tags_dir: str) -> int:
                 f"{str(tag.get('objective'))!r}, the practice bank's own subdomain "
                 f"{label['task_id']} says {label['objective']!r} — the label wins")
 
-        item, item_errors = convert(rec, label, stated_counts)
+        item, item_errors = convert(rec, label, stated_select_counts)
         errors.extend(item_errors)
         if item is None:
             continue
-        stem = " ".join(rec["question"].lower().split())
-        if stems[stem] > 1:
-            item["cluster"] = hashlib.sha256(stem.encode("utf-8")).hexdigest()[:8]
-        items.append(item)
+        new.append(item)
 
     if warnings:
         print(f"{track_key}: {len(warnings)} tag disagreement(s):")
@@ -308,21 +262,38 @@ def import_track(track_key: str, tags_dir: str) -> int:
             print(f"  ... and {len(errors) - 40} more")
         return 1
 
-    # Sorting by fingerprint rather than by corpus order keeps ids stable when
-    # the collector appends a newly seen question to the middle of the archive.
-    items.sort(key=lambda q: (q["domain"], q["fingerprint"]))
-    seq = defaultdict(int)
-    for item in items:
-        seq[item["domain"]] += 1
-        item["id"] = f"{prefix}{item['domain']}-{seq[item['domain']]:03d}"
+    if not new:
+        print(f"{track_key}: no new records ({len(items)} reviewed questions preserved)")
+        return 0
+    used = {q["id"] for q in items}
+    for item in sorted(new, key=lambda q: (q["domain"], q["fingerprint"])):
+        stem = f"{prefix}{item['domain']}-"
+        n = 1
+        while f"{stem}{n:03d}" in used:
+            n += 1
+        item["id"] = f"{stem}{n:03d}"
+        used.add(item["id"])
+        items.append(item)
 
-    out_path = os.path.join(data_dir, track["out"])
+    # Recompute both sides when a new option variant joins an existing stem.
+    # Use the reviewed wording, which may differ from the original capture.
+    def stem_key(q):
+        return " ".join(((q.get("situation") or "") + " " + q["question"]).lower().split())
+
+    stems = Counter(stem_key(q) for q in items)
+    for q in items:
+        stem = stem_key(q)
+        if stems[stem] > 1:
+            q["cluster"] = hashlib.sha256(stem.encode("utf-8")).hexdigest()[:8]
+        else:
+            q.pop("cluster", None)
+
     with open(out_path, "w", encoding="utf-8") as fh:
         json.dump(items, fh, indent=1, ensure_ascii=False)
 
     multi = sum(1 for q in items if isinstance(q["correct"], list))
     print(f"{track_key}: wrote {len(items)} items to {os.path.relpath(out_path, ROOT_DIR)}")
-    print(f"  per domain    {dict(sorted(seq.items()))}")
+    print(f"  per domain    {dict(sorted(Counter(q['domain'] for q in items).items()))}")
     print(f"  multi-response{multi:5d} ({multi / len(items) * 100:.1f}%)")
     print(f"  stem rewritten{sum(1 for q in items if 'stem_note' in q):5d} "
           f"(count appended to match the key)")

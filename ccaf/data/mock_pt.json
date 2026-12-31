@@ -494,7 +494,7 @@
     "source": "mock",
     "domain": null,
     "scenario": null,
-    "situation": "O agente coordenador tem `AgentDefinitions` configuradas para todos os quatro subagentes especializados, cada um com descrições, prompts e restrições de ferramentas apropriadas. Durante os testes, você percebe que o coordenador raciocina corretamente sobre quando delegar — ele gera mensagens como \"Vou pedir ao agente de busca na web que encontre fontes sobre este tópico\" — mas nenhuma execução de subagente jamais ocorre. O coordenador então prossegue como se a delegação tivesse acontecido e continua com informações incompletas. Os logs não mostram erros.",
+    "situation": "O agente coordenador tem `AgentDefinitions` configuradas para todos os quatro subagentes especializados, cada um com descrições, prompts e restrições de ferramentas apropriadas. Durante os testes, você percebe que o coordenador raciocina corretamente sobre quando delegar — ele gera mensagens como \"Vou pedir ao agente de busca na web que encontre fontes sobre este tópico\" — mas nenhuma execução de subagente jamais ocorre. O coordenador então prossegue como se a delegação tivesse acontecido e continua com informações incompletas. Os logs não mostram erros. O coordenador usa uma lista explícita de ferramentas disponíveis.",
     "question": "Qual é a causa mais provável?",
     "options": [
       {
@@ -511,9 +511,9 @@
       },
       {
         "letter": "C",
-        "text": "A configuração allowedTools do coordenador não inclui \"Task\", então, embora ele possa raciocinar sobre a delegação, não consegue invocar a ferramenta necessária para iniciar subagentes.",
+        "text": "As ferramentas do coordenador excluem a de delegação (`Agent`, chamada de `Task` na prova).",
         "correct": true,
-        "explanation": "Correto. Sem a ferramenta Task em allowedTools, o coordenador pode falar sobre delegar, mas não tem como realmente chamar um subagente — o que corresponde ao sintoma 'raciocina sobre isso, sem execução, sem erros'."
+        "explanation": "Uma descrição indica quando delegar. O coordenador precisa ter acesso à ferramenta de delegação. Confira a disponibilidade e as permissões separadamente."
       },
       {
         "letter": "D",
@@ -1176,9 +1176,9 @@
       },
       {
         "letter": "C",
-        "text": "Implementar um hook para interceptar as chamadas de ferramenta; quando o valor do processo de reembolso exceder US$ 500, bloqueá-lo e invocar o escalonamento humano.",
+        "text": "Negue reembolsos acima de US$ 500 com `PreToolUse`, encaminhe esses casos a uma pessoa e aplique o limite no serviço de reembolsos.",
         "correct": true,
-        "explanation": "Correto. Regras de nível de conformidade pertencem fora do modelo — um hook determinístico na chamada de ferramenta é garantido de disparar sempre, independentemente do comportamento do modelo."
+        "explanation": "O código pode impedir o pagamento e iniciar o encaminhamento mesmo se o modelo solicitar a ação. O serviço cobre caminhos fora do hook."
       },
       {
         "letter": "D",
@@ -1211,9 +1211,9 @@
       },
       {
         "letter": "C",
-        "text": "Explicar a cobrança, confirmar a elegibilidade do reembolso, reconhecer o problema do sistema que impede o processamento imediato e oferecer escalonamento ou nova tentativa mais tarde.",
+        "text": "Explique as cobranças e a elegibilidade, confira o estado da operação e ofereça encaminhamento se o reembolso continuar sem confirmação.",
         "correct": true,
-        "explanation": "Correto. Entregue o valor parcial que você pode (explicação + elegibilidade), seja honesto sobre a falha e deixe o cliente escolher entre escalonamento humano ou uma nova tentativa. Degradação graciosa clássica."
+        "explanation": "Um timeout pode deixar o pagamento incerto. Confira o estado antes de tentar novamente e reutilize a chave de idempotência para evitar duplicidade."
       },
       {
         "letter": "D",
@@ -1229,7 +1229,7 @@
     "source": "mock",
     "domain": null,
     "scenario": null,
-    "situation": "Um cliente escreve: \"Já estou indo e voltando com essa devolução há dias. Só quero falar com alguém que possa realmente me ajudar.\" O agente confirmou via `lookup_order` que a devolução é simples — dentro da política e elegível para processamento imediato.",
+    "situation": "Um cliente diz “Estou há dias tentando resolver isso. Dá para fazer a devolução hoje?”. O pedido permite a devolução imediata. O cliente não pediu atendimento humano.",
     "question": "O que o agente deve fazer?",
     "options": [
       {
@@ -1240,15 +1240,15 @@
       },
       {
         "letter": "B",
-        "text": "Chamar `escalate_to_human` imediatamente para atender ao pedido do cliente.",
+        "text": "Encaminhe automaticamente pela frustração do cliente.",
         "correct": false,
-        "explanation": "Enfileiramento desnecessário quando o problema está a uma chamada de ferramenta de distância. Frustra ainda mais o cliente ao adicionar espera a um caso já simples."
+        "explanation": "A frustração por si só não exige encaminhamento. Um pedido explícito de atendimento humano exige."
       },
       {
         "letter": "C",
         "text": "Processar o reembolso via `process_refund` para resolver o problema de fundo e, em seguida, informar que está concluído.",
         "correct": false,
-        "explanation": "Toma uma ação unilateral depois que o cliente pediu explicitamente para falar com alguém — passa por cima da preferência declarada por ele."
+        "explanation": "A elegibilidade por si só não autoriza o reembolso em nome do cliente."
       },
       {
         "letter": "D",
@@ -1375,8 +1375,8 @@
       {
         "letter": "A",
         "text": "Reconhecer a frustração e fazer uma pergunta direcionada para entender o problema específico antes de escalonar.",
-        "correct": true,
-        "explanation": "Correto. O cliente disse \"duas vezes\", mas você ainda não tem contexto. Uma pergunta focada e acolhedora lhe dá uma chance de resolução no primeiro contato, sem desconsiderar a frustração nem atrasar um possível repasse."
+        "correct": false,
+        "explanation": "O cliente já pediu atendimento humano. Outra pergunta de diagnóstico atrasa o encaminhamento."
       },
       {
         "letter": "B",
@@ -1386,18 +1386,18 @@
       },
       {
         "letter": "C",
-        "text": "Chamar `escalate_to_human` imediatamente com o histórico da conversa.",
-        "correct": false,
-        "explanation": "Escalonar sem nenhum contexto de ferramentas cria um repasse frio, no qual o humano também começa do zero."
+        "text": "Reconheça o pedido e chame `escalate_to_human` imediatamente com o contexto disponível.",
+        "correct": true,
+        "explanation": "Um pedido explícito exige encaminhamento imediato. Informe os dados conhecidos e o que falta sem investigar mais."
       },
       {
         "letter": "D",
         "text": "Primeiro chamar `get_customer` e `lookup_order` para reunir o contexto da conta e, em seguida, escalonar para um agente humano.",
         "correct": false,
-        "explanation": "Investigar sem perguntar adiciona latência e não respeita o pedido do cliente. Uma única pergunta acolhedora é mais rápida e mais respeitosa."
+        "explanation": "Consultas adicionais atrasam o encaminhamento solicitado."
       }
     ],
-    "correct": "A"
+    "correct": "C"
   },
   {
     "id": "m41",
@@ -1445,8 +1445,8 @@
       {
         "letter": "A",
         "text": "Extrair e persistir dados estruturados das questões (IDs de pedidos, valores, status) em uma camada de contexto separada.",
-        "correct": false,
-        "explanation": "Uma camada de contexto paralela adiciona trabalho de engenharia e não preserva naturalmente a narrativa conversacional que o cliente espera."
+        "correct": true,
+        "explanation": "Mantenha identificadores, valores, datas e estados de cada caso fora da janela deslizante. Recupere os dados pertinentes quando o cliente mudar de assunto."
       },
       {
         "letter": "B",
@@ -1457,8 +1457,8 @@
       {
         "letter": "C",
         "text": "Resumir os turnos anteriores em uma descrição narrativa, preservando o histórico completo de mensagens apenas para a questão ativa.",
-        "correct": true,
-        "explanation": "Correto. A sumarização progressiva comprime tópicos estáveis já resolvidos, mantendo a thread ativa na íntegra — o padrão clássico para conversas longas com múltiplas questões próximas do limite de contexto."
+        "correct": false,
+        "explanation": "Um resumo narrativo pode perder o valor ou estado exato do reembolso ao mudar de assunto."
       },
       {
         "letter": "D",
@@ -1467,7 +1467,7 @@
         "explanation": "Uma janela deslizante pura descarta silenciosamente a questão do reembolso (turnos 1-15) do contexto, que é exatamente o que o cliente está perguntando."
       }
     ],
-    "correct": "C"
+    "correct": "A"
   },
   {
     "id": "m43",
@@ -1864,9 +1864,9 @@
     "options": [
       {
         "letter": "A",
-        "text": "Adicionar um campo \"`calculated_total`\", em que o modelo soma os itens de linha extraídos, ao lado de um campo \"`stated_total`\". Sinalizar os registros para revisão humana quando os valores diferirem.",
+        "text": "Extraia os componentes e o total declarado. Recalcule o total em código com impostos e descontos e sinalize as discrepâncias para revisão.",
         "correct": true,
-        "explanation": "Correto. Capturar ambos os valores transforma a discrepância em um sinal de primeira classe — você detecta erros de OCR e erros de extração de forma uniforme e pode rotear apenas os 18% discrepantes para humanos."
+        "explanation": "O cálculo independente identifica discrepâncias e preserva os valores originais para revisão."
       },
       {
         "letter": "B",
@@ -1894,7 +1894,7 @@
     "source": "mock",
     "domain": null,
     "scenario": null,
-    "situation": "Seu pipeline usa uma ferramenta chamada `extract_metadata` com um esquema JSON para detalhes do artigo. Você também definiu as ferramentas `lookup_citations` e `verify_doi` para enriquecimento. Durante os testes, você nota que, quando os usuários incluem pedidos como \"extract the metadata and tell me how cited it is\", o Claude às vezes chama `lookup_citations` primeiro, o que falha porque ela precisa do DOI que `extract_metadata` forneceria.",
+    "situation": "Seu pipeline usa uma ferramenta chamada `extract_metadata` com um esquema JSON para detalhes do artigo. Você também definiu as ferramentas `lookup_citations` e `verify_doi` para enriquecimento. Durante os testes, você nota que, quando os usuários incluem pedidos como \"extract the metadata and tell me how cited it is\", o Claude às vezes chama `lookup_citations` primeiro, o que falha porque ela precisa do DOI que `extract_metadata` forneceria. O modelo escolhido aceita a seleção forçada de ferramentas.",
     "question": "Qual é a maneira mais eficaz de garantir que a extração estruturada de metadados aconteça primeiro?",
     "options": [
       {
@@ -1911,13 +1911,13 @@
       },
       {
         "letter": "C",
-        "text": "Definir `tool_choice` como {\"type\": \"tool\", \"name\": \"`extract_metadata`\"} e processar os pedidos de enriquecimento em turnos subsequentes, depois de receber os metadados extraídos.",
+        "text": "Definir `tool_choice` como {\"type\": \"tool\", \"name\": \"extract_metadata\"} e processar os pedidos de enriquecimento em turnos subsequentes, depois de receber os metadados extraídos.",
         "correct": true,
-        "explanation": "Correto. `tool_choice`=ferramenta-específica força de forma determinística `extract_metadata` no primeiro turno. Em seguida, você devolve o controle para 'auto' e deixa o modelo usar o enriquecimento de citações/DOI com os metadados em contexto."
+        "explanation": "Force a ferramenta apenas na primeira requisição, valide o resultado e habilite o enriquecimento. Se o modelo rejeitar a escolha forçada, separe as etapas no código."
       },
       {
         "letter": "D",
-        "text": "Definir `tool_choice` como {\"type\": \"tool\", \"name\": \"`extract_metadata`\"} para toda chamada de API no pipeline, garantindo que o Claude sempre extraia metadados antes que qualquer enriquecimento possa ocorrer.",
+        "text": "Definir `tool_choice` como {\"type\": \"tool\", \"name\": \"extract_metadata\"} para toda chamada de API no pipeline, garantindo que o Claude sempre extraia metadados antes que qualquer enriquecimento possa ocorrer.",
         "correct": false,
         "explanation": "Fixar `extract_metadata` em toda chamada impede que as ferramentas de enriquecimento sejam usadas."
       }
@@ -2016,15 +2016,15 @@
       },
       {
         "letter": "C",
-        "text": "Enviar batches a cada 4 horas contendo os documentos daquela janela",
+        "text": "Envie lotes a cada quatro horas e reserve uma alternativa para requisições expiradas.",
         "correct": true,
-        "explanation": "Correto. Espera máxima de 4 horas + SLO de batch de até 24 horas = pior caso de 28 horas, deixando uma folga de 2 horas abaixo do SLA de 30 horas para absorver a variação do batch e atingir 99,9%."
+        "explanation": "Quatro horas mais a janela de 24 deixam duas horas para recuperação. Monitore a expiração e avalie a alternativa diante da meta de 99,9%."
       },
       {
         "letter": "D",
         "text": "Usar a API em tempo real para todos os documentos em vez do processamento em batch",
         "correct": false,
-        "explanation": "Atende ao SLA trivialmente, mas joga fora a economia de 50% de custo que a questão pede para capturar."
+        "explanation": "O processamento síncrono perde o desconto por lote e não garante o SLA."
       }
     ],
     "correct": "C"

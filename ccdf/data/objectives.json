@@ -1,9 +1,9 @@
 {
-  "_source": "Claude Certified Developer – Foundations Exam Guide, Version 1.0, effective July 2026, exam code CCDV-F, Section 6 'Exam Content Outline (Blueprint)'. Objective text is the verbatim skill name the guide lists under 'Detailed objectives by domain'; the guide's per-skill percentages are not carried here, because only the domain weights drive the draw. Anthropic marks the guide as subject to change without notice.",
-  "_source_file": "reference/developer-foundations-exam-guide.pdf",
+  "_source": "Claude Certified Developer – Foundations Exam Guide v1.1, effective December 7, 2026. Section 4 gives exam details and Section 5 supplies domain weights and skill names. Task IDs follow skill order within each domain.",
+  "_source_file": "ccdf/sources/developer-foundations-exam-guide.pdf",
   "_exam": {
     "code": "CCDV-F",
-    "items": 53,
+    "items": 70,
     "minutes": 120,
     "pass_score": 720,
     "scale": [
@@ -11,81 +11,83 @@
       1000
     ],
     "fee_usd": 125,
-    "validity_months": 12
+    "validity_months": 12,
+    "scored_items": 60,
+    "unscored_items": 10
   },
   "domains": {
     "1": {
       "name": "Agents and Workflows",
-      "weight": 14.7,
+      "weight": 17,
       "objectives": [
-        "Agent Architecture",
-        "Agent Construction with Claude",
-        "Agent Patterns and Frameworks"
+        "Architecture and Runtime Selection",
+        "Agent SDK Construction and Hooks",
+        "Agent Pattern Diagnosis"
       ]
     },
     "2": {
       "name": "Applications and Integration",
-      "weight": 33.1,
+      "weight": 20,
       "objectives": [
-        "Understanding Requirements",
-        "Systems Life Cycle",
-        "Claude API Mechanics",
-        "Software Engineering Foundations",
-        "Claude Application Design",
-        "Configuration Management"
+        "Messages API Mechanics",
+        "Application Boundary and Surface Behavior",
+        "Configuration and SDLC Integration",
+        "Integration Resilience"
       ]
     },
     "3": {
       "name": "Claude Code",
-      "weight": 3.1,
+      "weight": 8,
       "objectives": [
-        "Claude Code Operation"
+        "Claude Code Operation",
+        "Claude Code Customization and Extension"
       ]
     },
     "4": {
       "name": "Eval, Testing, and Debugging",
-      "weight": 2.6,
+      "weight": 10,
       "objectives": [
-        "Debugging and Error Handling"
+        "Evaluation Design",
+        "Failure-Mode Diagnosis"
       ]
     },
     "5": {
       "name": "Model Selection and Optimization",
-      "weight": 16.8,
+      "weight": 12,
       "objectives": [
-        "LLM Fundamentals",
-        "Technical Fundamentals",
-        "Model Selection and Tradeoffs",
-        "Cost and Token Management"
+        "Generation Mechanics and Model Options",
+        "Model Tier Selection and Release Planning",
+        "Cost Diagnosis and Optimization"
       ]
     },
     "6": {
       "name": "Prompt and Context Engineering",
-      "weight": 11.0,
+      "weight": 15,
       "objectives": [
-        "Context Engineering",
-        "Prompt Engineering",
-        "Output Handling"
+        "Context Management for Long-Running Sessions",
+        "Prompt Revision",
+        "Structured Output and Defensive Parsing",
+        "Grounding and Source Citation"
       ]
     },
     "7": {
       "name": "Security and Safety",
-      "weight": 8.1,
+      "weight": 8,
       "objectives": [
-        "AI Application Security",
-        "Guardrails and Safe Deployment",
-        "Claude Hooks",
-        "Identity, Secrets, and Key Management"
+        "Prompt Injection and Jailbreak Defense",
+        "Deterministic Guardrails and Least Privilege",
+        "API Key and Credential Handling"
       ]
     },
     "8": {
-      "name": "Tools and MCPs",
-      "weight": 10.6,
+      "name": "Tools and MCP",
+      "weight": 10,
       "objectives": [
-        "Tool Implementation",
-        "MCP Server Development",
-        "Agentic Customization"
+        "Tool Design and Response Shaping",
+        "MCP Server Development and Integration",
+        "Capability Mechanism Selection"
       ]
     }
-  }
+  },
+  "_source_url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161303/Claude_Certified_Developer_-_Foundations_Exam_Guide_Updated_Dec_7.pdf"
 }

@@ -5,10 +5,11 @@
 Usage: python3 utils/build_cheatsheet.py
 
 Self-contained static pages using the Ravn design documented in DESIGN.md.
-Stats are kept in sync with the 136-question, 5-domain exam; domain names match
-utils/exam_data.py (DOMAIN_NAMES). The deploy workflow does not run this script —
-it copies the committed cheatsheet_*.html via scripts/build-pages.mjs — so re-run
-this only when editing the cheatsheet content, then commit the regenerated files."""
+Build this after build_exam_html.py to refresh the practice examples and counts.
+"""
+from collections import Counter
+from blueprint import expected_draw
+from exam_data import BLUEPRINT, DOMAIN_NAMES
 import re, os, json, html
 
 UTILS_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -31,6 +32,7 @@ def _load_exam(lang):
     for x in arr:
         corr = next((o for o in x["options"] if o.get("correct")), None)
         d[x["id"]] = {
+            "domain": int(x["domain"]),
             "scenario": x.get("scenario") or "",
             "situation": x.get("situation") or "",
             "prompt": x.get("question") or "",
@@ -56,22 +58,8 @@ PMAP_IDS = {}
 for _qid, _p in PRINCIPLE_MAP.items():
     PMAP_IDS.setdefault(int(_p), []).append(_qid)
 
-# domain weight (official blueprint) and count (items in this bank)
-WEIGHT = {1: 27, 2: 18, 3: 20, 4: 20, 5: 15}
-COUNT  = {1: 43, 2: 20, 3: 16, 4: 38, 5: 19}
-LETTERS = [("A", 39), ("B", 32), ("C", 36), ("D", 29)]
-
-DOMAIN_NAMES = {
-    "en": {1: "Agent Architecture and Orchestration", 2: "Tool Design and MCP Integration",
-           3: "Claude Code Configuration and Workflows", 4: "Prompt Engineering and Structured Output",
-           5: "Context Management and Reliability"},
-    "es": {1: "Arquitectura y Orquestación de Agentes", 2: "Diseño de Herramientas e Integración MCP",
-           3: "Configuración y Flujos de Claude Code", 4: "Ingeniería de Prompts y Salida Estructurada",
-           5: "Gestión de Contexto y Confiabilidad"},
-    "pt": {1: "Arquitetura e Orquestração de Agentes", 2: "Design de Ferramentas e Integração MCP",
-           3: "Configuração e Fluxos do Claude Code", 4: "Engenharia de Prompts e Saída Estruturada",
-           5: "Gerenciamento de Contexto e Confiabilidade"},
-}
+# Distinguish the common, hand-authored examples from a weighted full attempt.
+DRAW = expected_draw(BLUEPRINT["domains"], BLUEPRINT["_exam"]["scored_items"])
 
 # principle -> (domains, scenario-families)
 PMETA = [
@@ -81,7 +69,7 @@ PMETA = [
     (4,  [2],    ["research", "support"]),
     (5,  [4],    ["ci", "codegen", "support"]),
     (6,  [4],    ["ci", "support"]),
-    (7,  [5],    ["ci"]),
+    (7,  [4],    ["ci"]),
     (8,  [5],    ["codegen"]),
     (9,  [3],    ["codegen"]),
     (10, [4, 1], ["support"]),
@@ -95,67 +83,67 @@ UI = {
   "title": "English — Cheatsheet · Ravn",
   "study": "Study", "exam": "Exam",
   "eyebrow": "Claude Certified Architect · Study Cheatsheet",
-  "h1": 'Every question has <span class="key">one correct move</span> and three traps.',
-  "lede": "The exam tests the same twelve principles over and over. Learn the principle, not the wording — the scenario changes, the underlying idea does not.",
-  "s_q": "Questions", "s_d": "Domains", "s_p": "Principles",
+  "h1": "Solve the <span class=\"key\">scenario</span>",
+  "lede": "CCAR-F presents four of six scenarios. Identify the constraint in each question, then compare the options against it. These twelve study principles come from our practice examples.",
+  "s_q": "Examples", "s_d": "Domains", "s_p": "Principles",
   "lg1": "What the correct answer does", "lg2": "What the traps do", "lg3": "The domain it maps to",
   "sec1h": "The 12 principles",
   "sec1p": "Each card states the principle, what the correct answer does, the trap to avoid, and the domain(s) it maps to.",
   "sec2h": "How to read any question",
   "sec2p": "When two answers both look right, ask these five questions. The correct answer usually passes all five.",
-  "sec3h": "What's on the exam",
-  "sec3p": "How the 136 practice questions break down by domain, and why you shouldn't guess by the answer letter.",
-  "p1h": "Domains · weight = official blueprint; count = items in this bank",
-  "p2h": "Correct-answer letter (of 136)",
-  "note": "Fairly even — so don't guess by letter. A longer option that 'does the work AND preserves the information AND escalates appropriately' is often correct, but confirm it against the five questions above rather than choosing it for its length.",
-  "footer": "Based on the 136-question exam (<span class=\"mono\">exam_en.html</span>) and the official 5-domain blueprint.",
+  "sec3h": "Practice and exam weights",
+  "sec3p": "A full practice run draws 60 questions in 120 minutes. The simulator rounds the official weights to whole questions. The real exam can vary.",
+  "p1h": "Official weight · examples here · full draw",
+  "p2h": "Answer letters in these examples",
+  "note": "Letters and option length carry no scoring signal. The simulator approximates progress. Anthropic uses a scaled passing score of 720 on a 100–1,000 scale and publishes no raw conversion here.",
+  "footer": "Anthropic references",
   "badgeDo": "Correct", "badgeNo": "Trap",
   "scn": {"research": "Multi-agent", "ci": "CI/CD", "codegen": "Claude Code", "support": "Support"},
-  "q_label": "exam questions that test this", "q_correct": "Correct",
+  "q_label": "practice questions on this principle", "q_correct": "Correct",
 },
 "es": {
   "title": "Español — Hoja de Referencia · Ravn",
   "study": "Estudio", "exam": "Examen",
   "eyebrow": "Claude Certified Architect · Hoja de Referencia",
-  "h1": 'Mirá: cada pregunta tiene <span class="key">una sola jugada correcta</span> y tres trampas.',
-  "lede": "El examen te va a evaluar una y otra vez sobre los mismos doce principios. Aprendete el principio, no el enunciado: el escenario cambia, pero la idea de fondo es siempre la misma.",
-  "s_q": "Preguntas", "s_d": "Dominios", "s_p": "Principios",
+  "h1": "Resolvé el <span class=\"key\">escenario</span>",
+  "lede": "CCAR-F presenta cuatro de seis escenarios. Identificá la restricción de cada pregunta y compará las opciones. Estos doce principios surgen de nuestros ejemplos de práctica.",
+  "s_q": "Ejemplos", "s_d": "Dominios", "s_p": "Principios",
   "lg1": "Lo que hace la respuesta correcta", "lg2": "Lo que hacen las trampas", "lg3": "El dominio al que corresponde",
   "sec1h": "Los 12 principios que tenés que dominar",
   "sec1p": "Cada tarjeta te muestra el principio, lo que hace la respuesta correcta, la trampa que tenés que esquivar y los dominios en los que aparece.",
   "sec2h": "Cómo encarar cualquier pregunta",
   "sec2p": "Cuando dos respuestas te parecen buenas, hacete estas cinco preguntas. La correcta casi siempre pasa las cinco.",
-  "sec3h": "Qué hay en el examen",
-  "sec3p": "Mirá cómo se reparten las 136 preguntas de práctica por dominio, y por qué no te conviene adivinar por la letra de la respuesta.",
-  "p1h": "Dominios · peso = temario oficial; conteo = ítems de este banco",
-  "p2h": "Letra de la respuesta correcta (de 136)",
-  "note": "Está bastante parejo, así que no adivines por la letra. Una opción más larga que 'hace el trabajo Y conserva la información Y escala como corresponde' suele ser la correcta, pero confirmala con las cinco preguntas de arriba; no la elijas solo porque es la más larga.",
-  "footer": "Basado en el examen de 136 preguntas (<span class=\"mono\">exam_es.html</span>) y el temario oficial de 5 dominios.",
+  "sec3h": "Práctica y pesos del examen",
+  "sec3p": "El simulador sortea 60 preguntas en 120 minutos y redondea los pesos oficiales a preguntas enteras. El reparto real puede variar.",
+  "p1h": "Peso oficial · ejemplos aquí · simulacro completo",
+  "p2h": "Letras correctas en estos ejemplos",
+  "note": "Evitá elegir por letra o extensión. La práctica estima tu progreso. El umbral oficial de 720 en la escala de 100 a 1000 no equivale a un porcentaje fijo de aciertos.",
+  "footer": "Referencias de Anthropic",
   "badgeDo": "Correcta", "badgeNo": "Trampa",
   "scn": {"research": "Multiagente", "ci": "CI/CD", "codegen": "Claude Code", "support": "Soporte"},
-  "q_label": "preguntas del examen que lo evalúan", "q_correct": "Correcta",
+  "q_label": "preguntas de práctica sobre este principio", "q_correct": "Correcta",
 },
 "pt": {
   "title": "Português — Folha de Referência · Ravn",
   "study": "Estudo", "exam": "Exame",
   "eyebrow": "Claude Certified Architect · Folha de Referência",
-  "h1": 'Cada questão tem <span class="key">uma jogada correta</span> e três armadilhas.',
-  "lede": "O exame avalia repetidamente os mesmos doze princípios. Aprenda o princípio, não o enunciado: o cenário muda, a ideia de fundo não.",
-  "s_q": "Questões", "s_d": "Domínios", "s_p": "Princípios",
+  "h1": "Resolva o <span class=\"key\">cenário</span>",
+  "lede": "O CCAR-F apresenta quatro de seis cenários. Identifique a restrição de cada questão e compare as alternativas. Estes doze princípios vêm dos nossos exemplos de prática.",
+  "s_q": "Exemplos", "s_d": "Domínios", "s_p": "Princípios",
   "lg1": "O que a resposta correta faz", "lg2": "O que as armadilhas fazem", "lg3": "O domínio a que corresponde",
   "sec1h": "Os 12 princípios",
   "sec1p": "Cada cartão indica o princípio, o que a resposta correta faz, a armadilha a evitar e os domínios a que corresponde.",
   "sec2h": "Como ler qualquer questão",
   "sec2p": "Quando duas respostas parecem corretas, faça estas cinco perguntas. A correta costuma passar nas cinco.",
-  "sec3h": "O que cai no exame",
-  "sec3p": "Como as 136 questões de prática se distribuem por domínio, e por que não convém adivinhar pela letra da resposta.",
-  "p1h": "Domínios · peso = conteúdo oficial; contagem = itens deste banco",
-  "p2h": "Letra da resposta correta (de 136)",
-  "note": "Bastante equilibrado, então não adivinhe pela letra. Uma opção mais longa que 'faz o trabalho E preserva a informação E escala adequadamente' costuma ser correta, mas confirme-a com as cinco perguntas acima em vez de escolhê-la pelo tamanho.",
-  "footer": "Baseado no exame de 136 questões (<span class=\"mono\">exam_pt.html</span>) e no conteúdo oficial de 5 domínios.",
+  "sec3h": "Prática e pesos do exame",
+  "sec3p": "O simulado sorteia 60 questões em 120 minutos e arredonda os pesos oficiais para um número inteiro de questões. A distribuição real pode variar.",
+  "p1h": "Peso oficial · exemplos aqui · simulado completo",
+  "p2h": "Letras corretas nestes exemplos",
+  "note": "Evite escolher pela letra ou pelo tamanho. A prática estima seu progresso. O corte oficial de 720 na escala de 100 a 1.000 não equivale a uma porcentagem fixa de acertos.",
+  "footer": "Referências da Anthropic",
   "badgeDo": "Correta", "badgeNo": "Armadilha",
   "scn": {"research": "Multiagente", "ci": "CI/CD", "codegen": "Claude Code", "support": "Suporte"},
-  "q_label": "questões do exame que o avaliam", "q_correct": "Correta",
+  "q_label": "questões de prática sobre este princípio", "q_correct": "Correta",
 },
 }
 
@@ -166,7 +154,7 @@ PRIN = {
   "When two credible sources disagree, do not silently choose one. Complete your portion, record both values with their provenance, flag the contradiction explicitly, and escalate the decision to the orchestrating agent or a human reviewer.",
   "Quietly selecting one value, merging the figures without noting the conflict, halting the entire workflow, or inventing a resolution rule that was never defined."),
  ("Recover from transient failures yourself; escalate only when genuinely blocked",
-  "For recoverable issues such as a timeout or a rate limit, retry with backoff on your own. Escalate to the orchestrator only when you cannot proceed, and include what failed and what you already attempted.",
+  "Retry transient errors with backoff and a limit. After a timeout on a write, check whether it took effect before repeating it. Report any remaining gap and what you tried.",
   "Escalating every minor hiccup to the orchestrator, or suppressing the failure and continuing as if nothing happened."),
  ("Address the root cause, and scope each tool to least privilege",
   "If a tool repeatedly performs an unsafe action, constrain it to a narrower, safer capability rather than appending 'be careful' to the prompt. Grant each tool only the access it genuinely requires.",
@@ -175,19 +163,19 @@ PRIN = {
   "An agent chooses a tool from its name and description. If it keeps selecting the wrong one, clarify those labels so each tool is distinct and unambiguous before changing anything else.",
   "Blaming the model or re-architecting the system before simply disambiguating the tool definitions."),
  ("Demonstrate with examples; don't just restate the instructions",
-  "When instructions yield inconsistent output, add three to six concrete examples covering the tricky cases. Worked examples teach the desired behavior more reliably than additional prose rules.",
+  "When instructions yield inconsistent output, test three to five representative examples covering the tricky cases. Worked examples teach the desired behavior more reliably than additional prose rules.",
   "Rewriting the same instructions at greater length and hoping for a different result."),
  ("Define 'unacceptable' with precise, testable criteria",
   "Replace vague directives like 'flag bad comments' with an explicit rule, e.g. 'flag a comment only when it states the opposite of what the code does.' Make the boundary checkable.",
   "Leaving the criterion subjective and hoping the model infers it, or correcting the mistakes downstream."),
  ("Use the interactive API for urgent work and the Batch API for deferrable work",
-  "When a person is waiting (e.g., a pre-merge review), use the interactive, real-time path. For work that can finish later (e.g., overnight jobs), use the Batch API — slower but roughly half the cost.",
+  "Use a synchronous call for a blocking review. Message Batches halves standard token rates for work that can wait. Match results by <code>custom_id</code> and handle requests that expire after 24 hours.",
   "Making users wait on batch jobs to save money, or paying interactive rates for work nobody is waiting on."),
  ("Run high-volume, noisy work in an isolated context",
   "Large, verbose tasks consume the main context window and crowd out the primary objective. Execute them in a separate context (e.g., <code>context: fork</code>) and return only a concise summary.",
   "Performing the entire noisy task in the main context, diluting it until the original goal is lost."),
  ("Put each instruction in the configuration file built for it",
-  "Route guidance to the right place: <code>CLAUDE.md</code> for always-on rules, Skills for on-demand capabilities, <code>.claude/rules/</code> for file-type rules, <code>.claude/commands/</code> for shared team commands. Reference secrets securely — never hard-code them.",
+  "Keep project conventions in <code>CLAUDE.md</code>, scope rules by path in <code>.claude/rules/</code> and share workflows via <code>.claude/skills/</code>. Older command files still work. A skill’s <code>allowed-tools</code> preapproves calls. Use explicit restrictions for access control.",
   "Dumping everything into a single file, or writing a credential directly into the code."),
  ("Enforce mandatory steps in code, not in prose",
   "When a step is non-negotiable — e.g., verifying a customer's identity before issuing a refund — enforce it programmatically so it cannot be skipped, rather than relying on the model to remember.",
@@ -196,7 +184,7 @@ PRIN = {
   "For large or ambiguous tasks with multiple possible designs, investigate, weigh the options, and agree on an approach before implementation begins.",
   "Starting to code immediately, before it is clear which approach is best."),
  ("Decompose large requests, parallelize, and share context",
-  "When a request contains several independent parts, split them and process them concurrently against shared context, rather than handling them one slow step at a time and re-deriving the same information.",
+  "Run independent tasks concurrently. Pass each specialist the relevant context and require traceable results. A fork can inherit conversation history. Other subagents start fresh.",
   "Processing sequentially and repeatedly looking up the same information."),
 ],
 "es": [
@@ -204,7 +192,7 @@ PRIN = {
   "Mirá, cuando dos fuentes confiables se contradicen, no elijas una por tu cuenta y en silencio. Terminá tu parte, dejá registrados los dos valores con su origen, marcá clarito que se contradicen y pasale la decisión al agente orquestador o a un revisor humano.",
   "Elegir un valor en silencio, mezclar las cifras sin avisar del conflicto, frenar todo el flujo o inventar una regla de resolución que nunca se definió."),
  ("Recuperate solo de los fallos pasajeros; escalá solo cuando estés realmente trabado",
-  "Si el problema se puede recuperar —un timeout, un límite de tasa— reintentá con backoff por tu cuenta. Escalá al orquestador solo cuando de verdad no puedas seguir, y cuando lo hagas, contá qué falló y qué ya probaste.",
+  "Ante fallos pasajeros, espaciá y limitá los reintentos. Si vence el plazo de una escritura, verificá si se aplicó antes de repetirla. Informá qué queda pendiente y qué probaste.",
   "Escalar cada problemita al orquestador, o tapar el fallo y seguir como si nada."),
  ("Andá a la causa raíz y dale a cada herramienta el mínimo privilegio",
   "Si una herramienta hace algo inseguro una y otra vez, limitala a una capacidad más chica y segura en lugar de sumarle un 'tené cuidado' al prompt. Dale a cada herramienta solo el acceso que de verdad necesita.",
@@ -213,19 +201,19 @@ PRIN = {
   "El agente elige una herramienta por su nombre y su descripción. Si sigue agarrando la que no es, dejá esas etiquetas bien claras para que cada herramienta sea distinta e inconfundible antes de tocar cualquier otra cosa.",
   "Echarle la culpa al modelo o rehacer todo el sistema antes de simplemente diferenciar las definiciones de las herramientas."),
  ("Mostrá ejemplos; no te quedes en repetir las instrucciones",
-  "Si las instrucciones te dan resultados disparejos, sumá entre tres y seis ejemplos concretos que cubran los casos difíciles. Fijate que los ejemplos enseñan el comportamiento que querés mucho mejor que más reglas escritas.",
+  "Si las instrucciones te dan resultados disparejos, probá con tres a cinco ejemplos variados que cubran los casos difíciles. Fijate que los ejemplos enseñan el comportamiento que querés mucho mejor que más reglas escritas.",
   "Reescribir las mismas instrucciones con más palabras y esperar un resultado distinto."),
  ("Definí qué es 'inaceptable' con criterios precisos y verificables",
   "Cambiá las indicaciones vagas tipo 'marcá los comentarios malos' por una regla explícita; por ejemplo: 'marcá un comentario solo cuando diga lo contrario de lo que hace el código'. Hacé que el límite se pueda chequear.",
   "Dejar el criterio subjetivo esperando que el modelo lo adivine, o corregir los errores más adelante."),
  ("Usá la API interactiva para lo urgente y la API Batch para lo que puede esperar",
-  "Si hay una persona esperando —por ejemplo, una revisión antes del merge— usá la vía interactiva, en tiempo real. Para lo que puede salir más tarde —tareas nocturnas, digamos— usá la API Batch: es más lenta, pero te sale casi la mitad.",
+  "Usá una llamada sincrónica para una revisión bloqueante. Message Batches reduce a la mitad las tarifas estándar por token. Vinculá resultados por <code>custom_id</code> y gestioná las solicitudes que expiren a las 24 horas.",
   "Hacer esperar a la gente en tareas por lotes para ahorrar, o pagar tarifa interactiva por trabajo que nadie está esperando."),
  ("El trabajo pesado y ruidoso, hacelo en un contexto aparte",
   "Las tareas grandes y verbosas te llenan la ventana de contexto principal y te tapan el objetivo. Corrélas en un contexto separado (por ejemplo, <code>context: fork</code>) y traé de vuelta solo un resumen cortito.",
   "Hacer toda la tarea ruidosa en el contexto principal hasta diluirlo y perder de vista el objetivo original."),
  ("Poné cada instrucción en el archivo de configuración pensado para ella",
-  "Mandá cada indicación a su lugar: <code>CLAUDE.md</code> para reglas siempre activas, Skills para capacidades bajo demanda, <code>.claude/rules/</code> para reglas por tipo de archivo, y <code>.claude/commands/</code> para los comandos compartidos del equipo. A los secretos referencialos de forma segura; nunca los escribas en el código.",
+  "Usá <code>CLAUDE.md</code> para convenciones, <code>.claude/rules/</code> para reglas por ruta y <code>.claude/skills/</code> para flujos compartidos. Los comandos anteriores siguen funcionando. <code>allowed-tools</code> preautoriza llamadas. Definí restricciones explícitas para limitar el acceso.",
   "Meter todo en un solo archivo, o escribir una credencial directo en el código."),
  ("Los pasos obligatorios, hacelos cumplir en el código, no en el texto",
   "Cuando un paso es innegociable —por ejemplo, verificar la identidad del cliente antes de dar un reembolso— hacelo cumplir por código para que no se pueda saltear, en lugar de confiar en que el modelo se acuerde.",
@@ -234,7 +222,7 @@ PRIN = {
   "Para tareas grandes o ambiguas, con varios diseños posibles, primero investigá, compará las opciones y ponete de acuerdo en un enfoque antes de arrancar a implementar.",
   "Largarte a programar de una, antes de tener claro cuál es el mejor enfoque."),
  ("Partí los pedidos grandes, paralelizá y compartí el contexto",
-  "Cuando un pedido trae varias partes independientes, separalas y procesalas en paralelo sobre un contexto compartido, en vez de ir una por una y volver a deducir la misma información cada vez.",
+  "Procesá en paralelo las tareas independientes. Dale a cada especialista el contexto necesario y pedile fuentes. Un subagente de tipo <code>fork</code> hereda la conversación. Los demás empiezan sin ese historial.",
   "Ir de forma secuencial y buscar la misma información una y otra vez."),
 ],
 "pt": [
@@ -242,7 +230,7 @@ PRIN = {
   "Quando duas fontes confiáveis se contradizem, não escolha uma em silêncio. Conclua a sua parte, registre ambos os valores com sua procedência, sinalize explicitamente a contradição e escale a decisão ao agente orquestrador ou a um revisor humano.",
   "Escolher um valor em silêncio, combinar os números sem avisar do conflito, interromper todo o fluxo ou inventar uma regra de resolução que nunca foi definida."),
  ("Recupere-se sozinho de falhas transitórias; escale apenas quando estiver realmente bloqueado",
-  "Diante de problemas recuperáveis, como um tempo limite ou um limite de taxa, tente novamente com recuo por conta própria. Escale ao orquestrador apenas quando não conseguir prosseguir, e inclua o que falhou e o que já tentou.",
+  "Em falhas transitórias, aumente o intervalo entre tentativas e defina um limite. Se uma gravação exceder o prazo, confira o resultado antes de repeti-la. Informe o que faltou e o que tentou.",
   "Escalar cada incidente menor ao orquestrador, ou silenciar a falha e continuar como se nada tivesse acontecido."),
  ("Ataque a causa raiz e limite cada ferramenta ao menor privilégio",
   "Se uma ferramenta realiza repetidamente uma ação insegura, restrinja-a a uma capacidade mais estreita e segura em vez de acrescentar 'tenha cuidado' ao prompt. Conceda a cada ferramenta apenas o acesso de que realmente precisa.",
@@ -251,19 +239,19 @@ PRIN = {
   "Um agente escolhe uma ferramenta a partir de seu nome e descrição. Se continuar escolhendo a errada, esclareça esses rótulos para que cada ferramenta seja distinta e inequívoca antes de mudar qualquer outra coisa.",
   "Culpar o modelo ou redesenhar o sistema antes de simplesmente diferenciar as definições das ferramentas."),
  ("Demonstre com exemplos; não se limite a repetir as instruções",
-  "Quando as instruções produzem resultados inconsistentes, acrescente de três a seis exemplos concretos que cubram os casos difíceis. Exemplos resolvidos ensinam o comportamento desejado de forma mais confiável do que mais regras em texto.",
+  "Quando as instruções produzem resultados inconsistentes, teste de três a cinco exemplos variados que cubram os casos difíceis. Exemplos resolvidos ensinam o comportamento desejado de forma mais confiável do que mais regras em texto.",
   "Reescrever as mesmas instruções com mais palavras e esperar um resultado diferente."),
  ("Defina 'inaceitável' com critérios precisos e verificáveis",
   "Substitua orientações vagas como 'sinalize os comentários ruins' por uma regra explícita, p. ex. 'sinalize um comentário apenas quando ele afirmar o contrário do que o código faz'. Torne o limite verificável.",
   "Deixar o critério subjetivo esperando que o modelo o infira, ou corrigir os erros mais adiante."),
  ("Use a API interativa para o urgente e a API Batch para o que pode esperar",
-  "Quando uma pessoa está esperando (p. ex., uma revisão antes do merge), use a via interativa, em tempo real. Para trabalho que pode ser concluído depois (p. ex., tarefas noturnas), use a API Batch: mais lenta, mas a aproximadamente metade do custo.",
+  "Use uma chamada síncrona quando a revisão bloquear a entrega. Message Batches reduz pela metade as tarifas padrão por token. Relacione os resultados por <code>custom_id</code> e trate solicitações que expirarem após 24 horas.",
   "Fazer os usuários esperarem em tarefas em lote para economizar, ou pagar tarifa interativa por trabalho que ninguém espera."),
  ("Execute o trabalho volumoso e ruidoso em um contexto isolado",
   "Tarefas grandes e verbosas consomem a janela de contexto principal e expulsam o objetivo principal. Execute-as em um contexto separado (p. ex., <code>context: fork</code>) e devolva apenas um resumo conciso.",
   "Realizar toda a tarefa ruidosa no contexto principal até diluí-lo e perder o objetivo original."),
  ("Coloque cada instrução no arquivo de configuração feito para ela",
-  "Direcione cada orientação ao seu lugar: <code>CLAUDE.md</code> para regras sempre ativas, Skills para capacidades sob demanda, <code>.claude/rules/</code> para regras por tipo de arquivo, <code>.claude/commands/</code> para comandos compartilhados da equipe. Referencie segredos de forma segura; nunca os escreva no código.",
+  "Use <code>CLAUDE.md</code> para convenções, <code>.claude/rules/</code> para regras por caminho e <code>.claude/skills/</code> para fluxos compartilhados. Comandos antigos continuam funcionando. <code>allowed-tools</code> pré-autoriza chamadas. Defina restrições explícitas para limitar o acesso.",
   "Despejar tudo em um único arquivo, ou escrever uma credencial diretamente no código."),
  ("Garanta os passos obrigatórios no código, não no texto",
   "Quando um passo é inegociável — p. ex., verificar a identidade do cliente antes de emitir um reembolso — garanta-o por código para que não possa ser pulado, em vez de confiar que o modelo se lembre.",
@@ -272,7 +260,7 @@ PRIN = {
   "Para tarefas grandes ou ambíguas com vários designs possíveis, investigue, compare as opções e combine um enfoque antes de começar a implementar.",
   "Começar a programar de imediato, antes de saber qual enfoque é o melhor."),
  ("Decomponha as solicitações grandes, paralelize e compartilhe o contexto",
-  "Quando uma solicitação contém várias partes independentes, divida-as e processe-as em paralelo sobre um contexto compartilhado, em vez de resolvê-las passo a passo e deduzir novamente a mesma informação.",
+  "Execute tarefas independentes em paralelo. Passe o contexto necessário a cada especialista e peça fontes. Um subagente do tipo <code>fork</code> herda a conversa. Os demais começam sem esse histórico.",
   "Processar de forma sequencial e buscar repetidamente a mesma informação."),
 ],
 }
@@ -427,6 +415,7 @@ code { font-family: "JetBrains Mono", ui-monospace, Menlo, monospace; font-size:
 .lettr .V { font-family: "JetBrains Mono", ui-monospace, Menlo, monospace; font-size: 12px; color: var(--muted); margin-top: 4px; }
 .note { color: var(--muted); font-size: 13.5px; margin-top: 16px; }
 
+footer a { color: var(--accent); }
 footer { padding: 48px 0 64px; color: var(--subtle); font-size: 12px; letter-spacing: .06em; text-transform: uppercase;
   border-top: 1px solid var(--border); margin-top: 56px; }
 
@@ -509,18 +498,22 @@ def keys_html(lang):
 def domain_rows(lang):
     names = DOMAIN_NAMES[lang]
     rows = []
-    for d in range(1, 6):
+    counts = Counter(QDATA[lang][qid]["domain"] for qid in PRINCIPLE_MAP)
+    for key, domain in BLUEPRINT["domains"].items():
+        d = int(key)
+        weight = domain["weight"]
         rows.append(
             '<div class="bar-row"><div class="top"><span class="lab">D%d · %s</span>'
-            '<span class="ct">%d%% · %d q</span></div>'
+            '<span class="ct">%d%% · %d · %d</span></div>'
             '<div class="bar-track"><div class="bar-fill" style="width:%d%%"></div></div></div>'
-            % (d, names[d], WEIGHT[d], COUNT[d], WEIGHT[d]))
+            % (d, names[d], weight, counts[d], DRAW[key], weight))
     return "\n".join(rows)
 
 
-def letters_html():
+def letters_html(lang):
+    counts = Counter(QDATA[lang][qid]["letter"] for qid in PRINCIPLE_MAP)
     return "".join('<div><div class="L">%s</div><div class="V">%d</div></div>' % (L, v)
-                   for L, v in LETTERS)
+                   for L, v in sorted(counts.items()))
 
 
 def build(lang):
@@ -545,7 +538,7 @@ def build(lang):
     <h1>{h1}</h1>
     <p class="lede">{lede}</p>
     <div class="stats">
-      <div class="stat"><div class="n">136</div><div class="l">{s_q}</div></div>
+      <div class="stat"><div class="n">{examples}</div><div class="l">{s_q}</div></div>
       <div class="stat"><div class="n">5</div><div class="l">{s_d}</div></div>
       <div class="stat"><div class="n">12</div><div class="l">{s_p}</div></div>
     </div>
@@ -582,7 +575,11 @@ def build(lang):
   </div>
 </main>
 
-<footer class="wrap"><span>{footer}</span></footer>
+<footer class="wrap"><span>{footer}</span> · <a href="{guide_url}">CCAR-F</a>
+  · <a href="https://code.claude.com/docs/en/skills">Skills</a>
+  · <a href="https://code.claude.com/docs/en/agent-sdk/subagents">Agent SDK</a>
+  · <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices">Prompting</a>
+  · <a href="https://platform.claude.com/docs/en/build-with-claude/batch-processing">Message Batches</a></footer>
 
 <script>
 (function () {{
@@ -606,8 +603,9 @@ def build(lang):
         sec1h=u["sec1h"], sec1p=u["sec1p"], sec2h=u["sec2h"], sec2p=u["sec2p"],
         sec3h=u["sec3h"], sec3p=u["sec3p"], p1h=u["p1h"], p2h=u["p2h"],
         cards=cards_html(lang), keys=keys_html(lang),
-        domains=domain_rows(lang), letters=letters_html(),
-        note=u["note"], footer=u["footer"])
+        domains=domain_rows(lang), letters=letters_html(lang),
+        note=u["note"], footer=u["footer"], examples=len(PRINCIPLE_MAP),
+        guide_url=html.escape(BLUEPRINT["_source_url"]))
 
 
 for lang in ("en", "es", "pt"):

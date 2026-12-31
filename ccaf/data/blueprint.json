@@ -1,8 +1,23 @@
 {
-  "_source": "CCAR-F task statements as labelled on the collected practice items (Subdomain X.Y), matching the official Foundations exam guide numbering; used by utils/import_practice_bank.py to place imported items.",
+  "_source": "Claude Certified Architect – Foundations Exam Guide v1.2, effective December 2026. Section 4 gives domain weights and task statements.",
+  "_source_url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+  "_exam": {
+    "code": "CCAR-F",
+    "items": 60,
+    "scored_items": 60,
+    "unscored_items": 0,
+    "minutes": 120,
+    "pass_score": 720,
+    "scale": [
+      100,
+      1000
+    ],
+    "fee_usd": 125,
+    "validity_months": 12
+  },
   "domains": {
     "1": {
-      "name": "Agent Architecture and Orchestration",
+      "name": "Agentic Architecture and Orchestration",
       "objectives": [
         "Design and implement agentic loops for autonomous task execution",
         "Orchestrate multi-agent systems with coordinator-subagent patterns",
@@ -61,6 +76,5 @@
       ],
       "weight": 15
     }
-  },
-  "_weights_note": "Official CCAR-F domain weights, the same values utils/exam_data.py DOMAINS carries for the exam generators. Keep the two in sync."
+  }
 }

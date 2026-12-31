@@ -1,19 +1,7 @@
-#!/usr/bin/env python3
-"""Validate ccdf/data/questions.json against the official CCDV-F blueprint.
-
-Fails loudly on anything that would produce a wrong or unusable practice item:
-schema drift, an answer key that disagrees with the option flags, an objective
-string that is not in the official exam guide, or a stem whose stated number of
-answers disagrees with its key. Shape drift the imported practice-bank corpus does
-not control — an uncovered objective, an unusual multiple-response share — is
-reported as a warning instead.
-
-Mirrors utils/validate_professional_bank.py.
-
-Usage: python3 utils/validate_developer_bank.py [path]
-"""
+"""Validate practice questions against their current exam objectives and answer keys."""
 from __future__ import annotations
-import json, os, re, sys
+import re
+from blueprint import expected_draw
 from collections import Counter
 
 # Option letters are reassigned when the bank is rebalanced, so an explanation
@@ -56,31 +44,20 @@ def stated_select_counts(question: str) -> list[int]:
             counts.append(NUMBER_WORDS.get(word) or int(word))
     return counts
 
-UTILS_DIR = os.path.dirname(os.path.abspath(__file__))
-ROOT_DIR = os.path.dirname(UTILS_DIR)
-DATA_DIR = os.path.join(ROOT_DIR, "ccdf", "data")
-sys.path.insert(0, UTILS_DIR)
 
-from developer_blueprint import check_draw, draw_by_int_domain  # noqa: E402
-
-# Per-attempt draw, shared with the builder so the two cannot disagree. It is
-# also the bank's floor: a domain holding fewer items than its draw cannot fill
-# an attempt.
-DRAW = draw_by_int_domain()
-ID_PREFIX = "d"
-
-# Eight is what the practice-bank corpus needs; two imported items run to H.
 LETTERS = "ABCDEFGH"
 
 
-def main():
-    path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(DATA_DIR, "questions.json")
-    blueprint = json.load(open(os.path.join(DATA_DIR, "objectives.json"), encoding="utf-8"))
-    check_draw(blueprint)
-    official = {int(d): set(v["objectives"]) for d, v in blueprint["domains"].items()}
-
-    items = json.load(open(path, encoding="utf-8"))
+def validate(blueprint, items):
+    exam = blueprint["_exam"]
+    print(exam["code"])
+    domains = blueprint["domains"]
+    draw = expected_draw(domains, exam["scored_items"])
+    official = {int(d): v["objectives"] for d, v in domains.items()}
+    tasks = {f"{d}.{i}": (d, obj) for d, objs in official.items()
+             for i, obj in enumerate(objs, 1)}
     errors, warnings, seen_ids = [], [], set()
+    signatures = {}
 
     def err(item_id, msg):
         errors.append(f"{item_id}: {msg}")
@@ -95,13 +72,12 @@ def main():
         seen_ids.add(qid)
 
         dom = q.get("domain")
-        if dom not in official:
-            err(qid, f"domain {dom!r} is not 1-8")
-            continue
-        if not qid.startswith(f"{ID_PREFIX}{dom}-"):
-            err(qid, f"id does not carry its domain prefix {ID_PREFIX}{dom}-")
-        if q.get("objective") not in official[dom]:
-            err(qid, f"objective is not an official domain-{dom} objective: {q.get('objective')!r}")
+        # IDs persist across blueprint revisions. Their original domain can
+        # differ from the new one, so check the current task and its title.
+        if not re.fullmatch(r"[a-z0-9.-]+", qid):
+            err(qid, "invalid question id")
+        if tasks.get(q.get("task_id")) != (dom, q.get("objective")):
+            err(qid, f"task {q.get('task_id')} does not match domain {dom} and objective")
 
         # `situation` is optional: an imported item whose stem is a single
         # sentence is all ask and no scenario, and the page omits the block.
@@ -109,13 +85,21 @@ def main():
             err(qid, "empty question")
 
         opts = q.get("options") or []
+        # Catch identical items even when the answer order has changed.
+        stem = (q.get("situation") or "") + " " + (q.get("question") or "")
+        signature = (" ".join(stem.casefold().split()),
+                     tuple(sorted(" ".join(o["text"].casefold().split()) for o in opts)))
+        if signature in signatures:
+            err(qid, f"duplicate of {signatures[signature]}")
+        signatures[signature] = qid
         letters = [o.get("letter") for o in opts]
         if letters != list(LETTERS[:len(opts)]):
             err(qid, f"option letters must be sequential from A, got {letters}")
         for o in opts:
             if not (o.get("text") or "").strip():
                 err(qid, f"option {o.get('letter')} has empty text")
-            if not (o.get("explanation") or "").strip():
+            # Guide scenarios carry one rationale for the winning choice.
+            if (q.get("source") != "guide" or o.get("correct")) and not (o.get("explanation") or "").strip():
                 err(qid, f"option {o.get('letter')} has empty explanation")
             for m in CROSS_REF.finditer(o.get("explanation") or ""):
                 ref = m.group(1) or m.group(2)
@@ -127,7 +111,7 @@ def main():
                          f"{ref} by letter")
 
         correct = q.get("correct")
-        select = q.get("select")
+        select = q.get("select", 1 if q.get("source") in ("mock", "guide") else None)
         flagged = sorted(o["letter"] for o in opts if o.get("correct"))
         is_multi = isinstance(correct, list)
 
@@ -168,36 +152,19 @@ def main():
             if L not in letters:
                 err(qid, f"answer key letter {L} is not an option")
 
-    # The bank only has to be able to fill an attempt. Its size is now a
-    # property of the imported corpus, not a number this file gets to choose.
+    if len(items) < exam["items"]:
+        errors.append("not enough distinct questions for a full attempt")
     by_domain = Counter(q.get("domain") for q in items)
-    for dom in sorted(official):
-        if by_domain[dom] < DRAW[dom]:
-            errors.append(f"domain {dom}: bank ({by_domain[dom]}) smaller than the draw ({DRAW[dom]})")
-
-    # Coverage is a warning, not a gate: the imported corpus is whatever
-    # the practice bank publishes, and an objective nobody asked about is a study gap
-    # to fill, not a reason to refuse to build the page.
-    covered = Counter((q.get("domain"), q.get("objective")) for q in items)
-    for dom, objs in sorted(official.items()):
-        for obj in sorted(objs):
-            if covered[(dom, obj)] == 0:
-                warn(f"domain {dom}: no item covers objective {obj!r}")
+    for d, quota in draw.items():
+        if by_domain[int(d)] < quota:
+            errors.append(f"domain {d}: bank smaller than scored quota {quota}")
+    covered = {q.get("task_id") for q in items}
+    for task in sorted(tasks.keys() - covered):
+        errors.append(f"no question covers {task}")
 
     multi = sum(1 for q in items if isinstance(q.get("correct"), list))
-    share = multi / len(items) * 100 if items else 0
-    if not 10 <= share <= 35:
-        warn(f"multiple-response share {share:.1f}% is outside the usual 10-35% band")
-
-    single_letters = Counter(q["correct"] for q in items if isinstance(q.get("correct"), str))
-
-    print(f"items           {len(items)} (draw {sum(DRAW.values())} per attempt)")
-    print(f"per domain      {dict(sorted(by_domain.items()))}")
-    print(f"draw per attempt{dict(sorted(DRAW.items()))} = {sum(DRAW.values())}")
-    print(f"multi-response  {multi} ({share:.1f}%)")
-    print(f"answer letters  {dict(sorted(single_letters.items()))}")
-    print(f"objectives      {len(covered)} of {sum(len(v) for v in official.values())} covered")
-
+    print(f"{len(items)} questions, {multi} multi-response, {len(covered)}/{len(tasks)} objectives")
+    print(f"Scored draw: {draw}, plus {exam['unscored_items']} unscored")
     if warnings:
         print(f"\n{len(warnings)} warning(s):")
         for w in warnings:
@@ -210,7 +177,3 @@ def main():
         return 1
     print("\nOK — bank matches the official blueprint.")
     return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())
