@@ -86,6 +86,8 @@ function loadPage(file, { boot = true, store = new Map(), globals = {} } = {}) {
     ' selectCount, isMulti, T, DOMAINS, QUESTIONS, shuffleOrder, qById, restart, setFocus,' +
     ' examSize, GROUPS, gotoSub, gotoGroup, toggleBrowse, renderBrowse, filteredBank, browseBody, setBrowseDomain,' +
     ' onBrowseSearch, toggleMisses, updateMissesUI, missedIds, saveMisses, MISS_KEY,' +
+    ' parseReportRecord, serializeReportRecord, OWN_EXAM_CODE, REPORT_SUBDOMAINS,' +
+    ' reportWeight, reportQuotas, PER_DOMAIN, onReportStorageChange,' +
     ' setMode, newDraw, setLength, backToAnswers };', ctx);
   return { api: ctx.__api, el: id => ctx.document.getElementById(id), store, ctx };
 }
@@ -106,6 +108,7 @@ function checkPage(file) {
   const out = el('summaryContent').innerHTML;
 
   check('the review section renders', out.includes(api.T.review_wrong));
+  check('the study approximation is disclosed', out.includes(api.T.practice_note));
   check('an unanswered item is listed in the review pane',
     out.includes(drawn.find(q => !multi || q.id !== multi.id).id.toUpperCase()));
   check('an unanswered row says so instead of showing an empty dash',
@@ -250,6 +253,7 @@ function checkWideItems(file) {
 
   const renderOnly = q => {
     api.state.order = [q.id];
+    api.state.unscored = [];
     api.state.current = 0;
     api.state.answers = {};
     api.state.mode = 'study';
@@ -509,9 +513,15 @@ function checkTimer(file) {
     setInterval: () => { live.add(++next); return next; },
     clearInterval: h => { live.delete(h); },
   };
-  const { api } = loadPage(file, { globals });
+  const { api, el } = loadPage(file, { globals });
   api.setMode('exam');
-  check('a full-length exam attempt runs the clock', live.size === 1, `${live.size} running`);
+  check('a full-length exam attempt runs the clock', live.size === 1 && el('examTimer').textContent.includes('/ 120:00'));
+  api.setFocus('1');
+  check('a domain drill has no exam clock', live.size === 0 && el('examTimer').hidden);
+  api.setFocus('all');
+  api.setLength('quick');
+  check('a quick drill has no exam clock', live.size === 0 && el('examTimer').hidden);
+  api.setLength('full');
   api.showSummary();
   check('the summary stops the clock', live.size === 0, `${live.size} running`);
   api.backToAnswers();
@@ -520,6 +530,8 @@ function checkTimer(file) {
   api.restart();
   check('a new attempt from the summary restarts the clock', live.size === 1,
     `${live.size} running`);
+  check('the next attempt can be finished from both navigation layouts',
+    !el('finishBtn').hidden && !el('finishBtnSheet').hidden);
 }
 
 // The header controls are clickable before the bank arrives. setMode() saved
@@ -580,40 +592,130 @@ async function checkBootChain(file) {
   check('a failed download still shows the load-failed message', failedShown(failed.el));
 }
 
-// Every shipped page, so a UI string missing from one language cannot pass.
-checkPage('ccaf/dist/exam_en.html');
-checkPage('ccaf/dist/exam_es.html');
-checkPage('ccaf/dist/exam_pt.html');
-checkPage('ccap/dist/exam_en.html');
-checkPage('ccdf/dist/exam_en.html');
-checkPage('ccaof/dist/exam_en.html');
-checkDrill('ccaf/dist/exam_en.html');
-checkDrill('ccaf/dist/exam_es.html');
-checkDrill('ccaf/dist/exam_pt.html');
-checkDrill('ccap/dist/exam_en.html');
-checkDrill('ccdf/dist/exam_en.html');
-checkDrill('ccaof/dist/exam_en.html');
-checkWideItems('ccap/dist/exam_en.html');
-checkWideItems('ccdf/dist/exam_en.html');
-checkWideItems('ccaof/dist/exam_en.html');
-checkBrowse('ccaf/dist/bank_en.html');
-checkBrowse('ccaf/dist/bank_pt.html');
-checkBrowse('ccap/dist/bank_en.html');
-checkBrowse('ccdf/dist/bank_en.html');
-checkBrowse('ccaof/dist/bank_en.html');
-checkMissesUI('ccaf/dist/exam_es.html');
-checkMissesUI('ccap/dist/exam_en.html');
-checkMissesUI('ccdf/dist/exam_en.html');
-checkMissesUI('ccaof/dist/exam_en.html');
-for (const file of ['ccaf/dist/exam_en.html', 'ccaf/dist/exam_es.html',
-                    'ccaf/dist/exam_pt.html', 'ccap/dist/exam_en.html',
-                    'ccdf/dist/exam_en.html', 'ccaof/dist/exam_en.html']) {
-  checkShell(file);
+function checkUnscored(file) {
+  console.log(`\nHidden practice items (${file})`);
+  const first = loadPage(file);
+  first.api.setMode('exam');
+  const { api, el } = loadPage(file, { store: first.store });
+  const { order, unscored } = api.state;
+  check('reload keeps the exact positions and scoring selection',
+    order.length === 70 && unscored.length === 10 &&
+    JSON.stringify(order) === JSON.stringify(first.api.state.order) &&
+    JSON.stringify(unscored) === JSON.stringify(first.api.state.unscored));
+  const extra = api.qById(unscored[0]);
+  api.renderQuestion(order.indexOf(extra.id));
+  check('the question card does not identify a hidden item',
+    !el('qCard').innerHTML.includes(api.T.unscored));
+  for (const q of api.orderedQuestions()) {
+    if (!unscored.includes(q.id)) api.state.answers[q.id] = q.correct;
+  }
+  const wrong = extra.options.find(o => !o.correct).letter;
+  api.state.answers[extra.id] = api.isMulti(extra)
+    ? [wrong, ...extra.correct.slice(1)] : wrong;
+  api.showSummary();
+  const out = el('summaryContent').innerHTML;
+  check('completion covers all 70 items', out.includes('You answered 61 of 70 questions.'));
+  check('missing every unscored item still earns full credit',
+    out.includes("class='big'>1000<") && out.includes("class='score-card correct-c'><div class='big'>60<") &&
+    out.includes("class='score-card wrong-c'><div class='big'>0<"));
+  const domainTotals = [...out.matchAll(/class='ds-pct'>(\d+)\/(\d+) · (\d+)%/g)];
+  check('domain scores include only the 60 scored questions',
+    domainTotals.every(m => m[3] === '100') &&
+    domainTotals.reduce((sum, m) => sum + Number(m[2]), 0) === 60);
+  check('all ten unscored misses are reviewable and labelled',
+    unscored.every(id => out.includes(id.toUpperCase() + '<br>' + api.T.unscored)));
+  check('weak spots keep a wrong unscored response and skip blanks',
+    api.missedIds().length === 1 && api.missedIds()[0] === extra.id);
+  api.state.answers = {};
+  for (const id of unscored) api.state.answers[id] = api.qById(id).correct;
+  api.showSummary();
+  check('answering only the unscored items earns no credit',
+    el('summaryContent').innerHTML.includes("class='score-card total'><div class='big'>0<"));
 }
-checkTimer('ccaf/dist/exam_en.html');
-checkTimer('ccap/dist/exam_en.html');
-checkPreBoot('ccaf/dist/exam_en.html');
-checkPreBoot('ccap/dist/exam_en.html');
+
+function checkReport(file) {
+  const { api } = loadPage(file);
+  const code = api.OWN_EXAM_CODE;
+  const id = Object.keys(api.REPORT_SUBDOMAINS)[0];
+  const payload = { v: 3, examIdentity: { code }, scores: { [id]: 40 } };
+  const record = api.parseReportRecord(JSON.stringify(payload));
+  check('a new report round-trips using current IDs',
+    record?.scores[id] === 40 && JSON.parse(api.serializeReportRecord(record)).v === 3);
+  const v1 = api.parseReportRecord(JSON.stringify({ v: 1, scores: payload.scores }));
+  check('only Architect Foundations accepts a report without an exam code', !!v1 === (code === 'CCAR-F'));
+  const storage = new Map();
+  const localStorage = {
+    getItem: key => storage.get(key) ?? null,
+    setItem: (key, value) => storage.set(key, value),
+    removeItem: key => storage.delete(key),
+  };
+  const targeted = data => loadPage(file, { globals: {
+    URLSearchParams, atob,
+    window: { localStorage, location: {
+      search: '?targeted=1', hash: '#r=' + Buffer.from(JSON.stringify(data)).toString('base64url'),
+    } },
+  } });
+  const partial = targeted(payload).api;
+  const drill = partial.state;
+  check('a shared score report opens 60 targeted questions without unscored extras',
+    drill.focus === 'report' && drill.order.length === 60 && drill.unscored.length === 0);
+  const task = api.REPORT_SUBDOMAINS[id];
+  check('a partial score boosts its task without boosting unrelated tasks',
+    partial.reportWeight({ task_id: task }) > 1 && partial.reportWeight({ task_id: 'unrelated' }) === 1);
+  const base = api.PER_DOMAIN;
+  const scores = Object.fromEntries(Object.entries(api.REPORT_SUBDOMAINS)
+    .map(([key, task]) => [key, task.startsWith('1.') ? 0 : 100]));
+  const section = { ...payload, scores };
+  const practice = targeted(section).api;
+  const counts = {};
+  for (const q of practice.orderedQuestions()) counts[q.domain] = (counts[q.domain] || 0) + 1;
+  check('a weak section gets extra questions while preserving all domains and 60 distinct items',
+    counts[1] > base[1] && Object.keys(base).every(d => counts[d] > 0) &&
+    new Set(practice.state.order).size === 60, JSON.stringify(counts));
+  const capped = practice.reportQuotas(base, { ...base, 1: base[1] + 1 });
+  check('a small section bank redistributes seats instead of shortening the drill',
+    capped[1] === base[1] + 1 && Object.values(capped).reduce((a, b) => a + b, 0) === 60);
+  check('a section-weighted drill resumes in the same order',
+    JSON.stringify(targeted(section).api.state.order) === JSON.stringify(practice.state.order));
+  const key = 'ccaf-score-report-target';
+  const replacement = api.serializeReportRecord(record);
+  storage.set(key, replacement);
+  practice.onReportStorageChange({ key });
+  check('another tab can replace the shared report without the old link overwriting it',
+    practice.state.reportSignature === drill.reportSignature && storage.get(key) === replacement);
+  storage.delete(key);
+  storage.set(key + ':cleared', '1');
+  practice.onReportStorageChange({ key });
+  check('a shared exam cannot resurrect deleted report data',
+    !storage.has(key) && storage.has(key + ':cleared') && practice.state.reportSignature === null);
+  const invalid = targeted({ ...payload, scores: { obsolete: 10 } });
+  check('an obsolete shared link offers re-upload instead of using a different saved report',
+    invalid.el('qCard').innerHTML.includes(api.T.report_upload) && invalid.api.state.order.length === 0);
+  if (code === 'CCAO-F') {
+    const old = scores => api.parseReportRecord(JSON.stringify({ ...payload, v: 2, scores }));
+    check('legacy Associate objectives are remapped before targeting', old({ '7.1': 32 })?.scores['1.3'] === 32);
+    check('conflicting legacy scores are not merged silently', old({ '7.1': 32, '7.2': 85 }) === null);
+  }
+}
+
+// Every shipped page, so a UI string missing from one language cannot pass.
+for (const track of ['ccaf', 'ccap', 'ccdf', 'ccaof', 'ccdp']) {
+  for (const lang of track === 'ccaf' ? ['en', 'es', 'pt'] : ['en']) {
+    const file = `${track}/dist/exam_${lang}.html`;
+    checkPage(file);
+    checkDrill(file);
+    checkBrowse(file.replace('exam_', 'bank_'));
+    checkMissesUI(file);
+    checkReport(file);
+    checkTimer(file);
+    checkPreBoot(file);
+    checkShell(file);
+    if (track !== 'ccaf') {
+      checkUnscored(file);
+      checkWideItems(file);
+    }
+  }
+}
 await checkBootChain('ccaf/dist/exam_en.html');
 
 console.log(failures === 0 ? '\nAll render checks passed.' : `\n${failures} check(s) FAILED.`);

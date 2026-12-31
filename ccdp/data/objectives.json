@@ -1,0 +1,94 @@
+{
+  "_source": "Claude Certified Developer – Professional Exam Guide, version 1.0, effective November 2026. Section 4 gives exam details and section 5 gives domain weights and skill names. Objective numbers follow skill order within each domain.",
+  "_source_url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161300/Claude_Certified_Developer-Professional_Exam_Guide.pdf",
+  "_source_file": "ccdp/sources/developer-professional-exam-guide.pdf",
+  "_exam": {
+    "code": "CCDV-P",
+    "items": 70,
+    "scored_items": 60,
+    "unscored_items": 10,
+    "minutes": 120,
+    "pass_score": 720,
+    "scale": [
+      100,
+      1000
+    ],
+    "fee_usd": 175,
+    "validity_months": 12
+  },
+  "domains": {
+    "1": {
+      "name": "Advanced Agent Architecture and Orchestration",
+      "weight": 17,
+      "objectives": [
+        "Multi-Agent Orchestration",
+        "Durable Execution and State Management",
+        "Architecture Selection at Scale",
+        "Context and Memory Architecture"
+      ]
+    },
+    "2": {
+      "name": "Production Integration, Reliability, and Knowledge Grounding",
+      "weight": 20,
+      "objectives": [
+        "Reliability Engineering for Claude Services",
+        "Scale and Throughput Management",
+        "Production MCP and Change Management",
+        "Retrieval and Knowledge Grounding at Scale"
+      ]
+    },
+    "3": {
+      "name": "Observability and Production Monitoring",
+      "weight": 12,
+      "objectives": [
+        "Telemetry and Instrumentation",
+        "Production Monitoring and Alerting",
+        "Trace Analysis at Scale"
+      ]
+    },
+    "4": {
+      "name": "Advanced Debugging and Incident Response",
+      "weight": 10,
+      "objectives": [
+        "Complex Failure Diagnosis",
+        "Incident Response and Learning Loops"
+      ]
+    },
+    "5": {
+      "name": "Evaluation Engineering and Quality Assurance",
+      "weight": 12,
+      "objectives": [
+        "Evaluation System Design",
+        "LLM-as-Judge Engineering",
+        "Online Quality Measurement"
+      ]
+    },
+    "6": {
+      "name": "Cost and Latency Optimization at Scale",
+      "weight": 8,
+      "objectives": [
+        "Cost Architecture at Scale",
+        "Latency Engineering"
+      ]
+    },
+    "7": {
+      "name": "Runtime Guardrails and Production Security",
+      "weight": 11,
+      "objectives": [
+        "Runtime Guardrail Systems",
+        "Threat Defense and Adversarial Testing for Agentic Systems",
+        "Identity, Secrets, and Audit at Scale"
+      ]
+    },
+    "8": {
+      "name": "Agent Fleet Operations for Software Delivery",
+      "weight": 10,
+      "objectives": [
+        "Parallel Agent Orchestration for Engineering Work",
+        "Verification and AI Code Review Operations",
+        "Unattended and Event-Driven Agent Operations",
+        "Organization-Wide Coding Agent Configuration"
+      ]
+    }
+  }
+}

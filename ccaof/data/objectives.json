@@ -1,93 +1,115 @@
 {
-  "_source": "Claude Certified Associate – Foundations Exam Guide, Version 1.0, effective July 2026, exam code CCAO-F, Section 6 'Exam Content Outline (Blueprint)'. Objective text is transcribed from the official detailed objectives. Anthropic marks the guide as subject to change without notice.",
+  "_source": "Claude Certified Associate – Foundations Exam Guide, Version 1.1, effective December 7, 2026, Section 5. The numeric objective IDs follow the order of skills within each domain.",
+  "_source_url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161305/Claude_Certified_Associate_-_Foundations_Exam_Guide_Updated_Dec_7.pdf",
   "_source_file": "sources/associate-foundations-exam-guide.pdf",
-  "_report_sections": "report_section is the section title the Pearson VUE CCAO-F score report prints for that domain, taken from a candidate's December 2026 report. The report gives one percentage per section, not per objective, and printed no section for domain 7.",
+  "_legacy_tasks": {
+    "1.1": "1.1",
+    "1.2": "1.2",
+    "1.3": "1.3",
+    "1.4": "1.2",
+    "2.1": "2.1",
+    "2.2": "2.2",
+    "2.3": "2.2",
+    "2.4": "2.3",
+    "2.5": "2.4",
+    "2.6": "2.4",
+    "3.1": "3.1",
+    "3.2": "3.2",
+    "3.3": "3.2",
+    "3.4": "3.3",
+    "4.1": "4.1",
+    "4.2": "4.1",
+    "4.3": "4.3",
+    "4.4": "4.2",
+    "4.5": "4.4",
+    "5.1": "5.1",
+    "5.2": "5.2",
+    "5.3": "5.3",
+    "5.4": "5.4",
+    "6.1": "6.1",
+    "6.2": "6.2",
+    "6.3": "6.3",
+    "6.4": "6.3",
+    "7.1": "1.3",
+    "7.2": "1.3",
+    "7.3": "4.3"
+  },
   "_exam": {
     "code": "CCAO-F",
-    "items": 60,
+    "items": 70,
     "minutes": 120,
     "pass_score": 720,
-    "scale": [100, 1000],
+    "scale": [
+      100,
+      1000
+    ],
     "fee_usd": 99,
-    "validity_months": 12
+    "validity_months": 12,
+    "scored_items": 60,
+    "unscored_items": 10
   },
   "domains": {
     "1": {
-      "name": "Prompting and Task Execution",
+      "name": "Task Definition and Prompting",
       "report_section": "Task Definition and Prompting",
-      "weight": 14,
+      "weight": 15,
       "objectives": [
-        "Create effective prompts for business and technical tasks",
-        "Apply task decomposition techniques to structure complex requests",
-        "Iterate prompts to improve output quality",
-        "Adapt prompting strategies based on task type (analysis, research, drafting, brainstorming)"
+        "Prompt Construction",
+        "Task Decomposition and Sequencing",
+        "Prompt Diagnosis and Iteration"
       ]
     },
     "2": {
-      "name": "Output Evaluation and Validation",
+      "name": "Output Evaluation and Quality Control",
       "report_section": "Output Evaluation and Quality Control",
-      "weight": 21,
+      "weight": 20,
       "objectives": [
-        "Evaluate Claude-generated outputs for accuracy and completeness",
-        "Identify hallucinations, inconsistencies, and biases in responses",
-        "Apply fact-checking and validation techniques",
-        "Determine when human review or additional verification is required",
-        "Edit, adapt, refine, and compare outputs for the intended audience",
-        "Organize and curate information and select appropriate output formats (artifacts, inline, structured data)"
+        "Output Evaluation and Fitness for Purpose",
+        "Hallucination Detection and Verification",
+        "Review Depth and Escalation",
+        "Output Adaptation and Format Selection"
       ]
     },
     "3": {
-      "name": "Product and Model Selection",
+      "name": "Capability, Model, and Context Selection",
       "report_section": "Capability, Model, and Context Selection",
-      "weight": 12,
+      "weight": 15,
       "objectives": [
-        "Select appropriate Claude product features (Projects, research mode, chat, artifacts)",
-        "Differentiate between Claude model types (Haiku, Sonnet, Opus)",
-        "Align model selection with task requirements (cost, speed, quality)",
-        "Understand and manage context limitations and memory considerations (when to restart, summarize, or persist)"
+        "Capability Selection",
+        "Model and Effort Selection",
+        "Context and Memory Management"
       ]
     },
     "4": {
-      "name": "Workflow Integration and Solution Design",
+      "name": "Workflow Design and Integration",
       "report_section": "Workflow Design and Integration",
-      "weight": 16,
+      "weight": 18,
       "objectives": [
-        "Apply Claude to analyze requirements and use cases",
-        "Leverage Claude for research, planning, and process optimization",
-        "Use Claude to support solution design, development, and iteration",
-        "Integrate Claude into existing workflows to augment or redesign them",
-        "Communicate Claude's value and limitations to stakeholders"
+        "End-to-End Deliverable Workflows",
+        "Delegation and Workflow Redesign",
+        "Repeatable Workflow Design",
+        "Capability Communication"
       ]
     },
     "5": {
       "name": "Configuration and Knowledge Management",
       "report_section": "Configuration and Knowledge Management",
-      "weight": 12,
+      "weight": 15,
       "objectives": [
-        "Configure Claude Projects with instructions and knowledge sources",
-        "Manage uploaded knowledge and connectors (e.g., Google Drive, Gmail)",
-        "Create effective system-level instructions",
-        "Inform, maintain, and update Claude configurations, knowledge sources, and instructions"
+        "Project Configuration",
+        "Connector and Knowledge Management",
+        "Persistent-Instruction Design",
+        "Configuration Lifecycle and Degradation"
       ]
     },
     "6": {
-      "name": "Governance, Risk, and Responsible Use",
+      "name": "Responsible Use, Data Protection, and Governance",
       "report_section": "Responsible Use, Data Protection, and Governance",
-      "weight": 15,
+      "weight": 17,
       "objectives": [
-        "Identify appropriate and inappropriate use cases",
-        "Apply data sensitivity, regulatory, and privacy considerations",
-        "Follow organizational AI policies and governance standards",
-        "Understand the ethical implications of AI usage"
-      ]
-    },
-    "7": {
-      "name": "Troubleshooting and Optimization",
-      "weight": 10,
-      "objectives": [
-        "Identify, diagnose, and resolve issues with underperforming prompts or poor outputs",
-        "Adjust approach based on feedback and results",
-        "Optimize workflows for efficiency and effectiveness"
+        "Use-Case Appropriateness",
+        "Data Protection in Practice",
+        "Policy, Ethics, and Diligence"
       ]
     }
   }

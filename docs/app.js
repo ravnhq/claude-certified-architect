@@ -38,7 +38,7 @@
         if (!window.MiniSearch) throw new Error('Search library did not load');
         mini = window.MiniSearch.loadJSON(raw, {
           fields: ['heading', 'body'],
-          storeFields: ['heading', 'lang', 'url'],
+          storeFields: ['heading', 'lang', 'url', 'examCode'],
         });
         return mini;
       })().catch(error => {
@@ -61,7 +61,7 @@
     if (searchLang !== 'all') hits = hits.filter(h => h.lang === searchLang);
     hits = hits.slice(0, 20);
     results.innerHTML = hits.map(h =>
-      `<li><a href="${h.url}"><span class="lang-tag">${h.lang}</span>${h.heading}</a></li>`
+      `<li><a href="${h.url}"><span class="lang-tag">${h.examCode ? h.examCode + ' · ' : ''}${h.lang}</span>${h.heading}</a></li>`
     ).join('') || '<li style="padding:8px 16px;color:var(--muted)">No results</li>';
     status.textContent = hits.length === 1 ? '1 result' : `${hits.length} results`;
   }

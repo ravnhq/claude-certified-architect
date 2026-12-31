@@ -9,50 +9,63 @@ import MiniSearch from 'minisearch';
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const DOCS = path.join(ROOT, 'docs');
 
+// Keep deployed routes stable. All numerical facts and domain labels come
+// from the same blueprints that drive the practice exams.
+const TRACKS = [
+  {
+    dir: 'ccaf', slug: 'architect-foundations', output: 'en', name: 'Architect — Foundations',
+    summary: 'For practitioners building with Claude Code, the Agent SDK, the Claude API, and MCP.',
+    exercise: 'Walk through a support request. Decide when the agent should call a tool, pause for approval or hand off to a person.',
+  },
+  {
+    dir: 'ccap', slug: 'architect-professional', output: 'professional-en', name: 'Architect — Professional',
+    summary: 'For architects responsible for production architecture, evaluation, governance, and rollout.',
+    exercise: 'Defend an end-to-end design. Explain why you chose the integration, how you would evaluate it and when you would stop the rollout.',
+  },
+  {
+    dir: 'ccdf', slug: 'developer-foundations', output: 'developer-en', name: 'Developer — Foundations',
+    summary: 'For engineers building and shipping applications, agents, and workflows with Claude.',
+    exercise: 'Build a small agent, consume a streamed response and trace a failed tool call. Explain how batching and caching would affect cost.',
+  },
+  {
+    dir: 'ccdp', slug: 'developer-professional', output: 'developer-professional-en', name: 'Developer — Professional',
+    summary: 'For engineers running Claude systems at scale and managing reliability, quality, latency, cost, and safety.',
+    exercise: 'Trace a production latency spike across model, retrieval and tool calls. Decide which change to roll back and which metrics would confirm recovery.',
+  },
+  {
+    dir: 'ccaof', slug: 'associate-foundations', output: 'associate-en', name: 'Associate — Foundations',
+    summary: 'For professionals using Claude for research, analysis, drafting, planning, and workflow improvement.',
+    exercise: 'Choose a Claude workflow for a customer brief. Identify what data you may use, how to verify each claim and who should approve the result.',
+    registerNote: 'Does not count towards Claude Partner Network tier eligibility.',
+  },
+];
+
 const LANGS = [
-  { code: 'en', label: 'English',    guide: 'ccaf/guide_en.md',  test: 'ccaf/dist/exam_en.html', bank: 'ccaf/dist/bank_en.html' },
-  { code: 'es', label: 'Español',    guide: 'ccaf/guide_es.md',  test: 'ccaf/dist/exam_es.html', bank: 'ccaf/dist/bank_es.html' },
-  { code: 'pt', label: 'Português',  guide: 'ccaf/guide_pt.md',  test: 'ccaf/dist/exam_pt.html', bank: 'ccaf/dist/bank_pt.html' },
+  { code: 'en', label: 'English' },
+  { code: 'es', label: 'Español' },
+  { code: 'pt', label: 'Português' },
 ];
-
-const PROFESSIONAL_GUIDES = [
-  {
-    code: 'en',
-    label: 'English',
-    title: 'Professional - English',
-    guide: 'ccap/guide_en.md',
-    output: 'professional-en',
-    test: 'ccap/dist/exam_en.html',
-    bank: 'ccap/dist/bank_en.html',
-  },
-];
-
-const DEVELOPER_GUIDES = [
-  {
-    code: 'en',
-    label: 'English',
-    title: 'Developer - English',
-    guide: 'ccdf/guide_en.md',
-    output: 'developer-en',
-    test: 'ccdf/dist/exam_en.html',
-    bank: 'ccdf/dist/bank_en.html',
-  },
-];
-
-const ASSOCIATE_GUIDES = [
-  {
-    code: 'en',
-    label: 'English',
-    title: 'Associate - English',
-    guide: 'ccaof/guide_en.md',
-    output: 'associate-en',
-    test: 'ccaof/dist/exam_en.html',
-    bank: 'ccaof/dist/bank_en.html',
-  },
-];
-
-// Every track whose exam pages ship a fetched question bank.
-const EXAM_TRACKS = ['ccaf', 'ccap', 'ccdf', 'ccaof'];
+const GUIDES = [];
+for (const track of TRACKS) {
+  const { dir, output, slug, name } = track;
+  const foundation = dir === 'ccaf';
+  const file = foundation ? 'blueprint.json' : 'objectives.json';
+  track.blueprint = JSON.parse(await fs.readFile(path.join(ROOT, dir, 'data', file), 'utf8'));
+  const { _exam: exam, _source_url: source } = track.blueprint;
+  if (!source || exam.scored_items + exam.unscored_items !== exam.items) {
+    throw new Error(`${dir}: incomplete exam metadata`);
+  }
+  track.code = exam.code;
+  track.register = `https://anthropic-partners.skilljar.com/claude-certified-${slug}-certification`;
+  track.guides = (foundation ? LANGS : LANGS.slice(0, 1)).map(({ code, label }) => ({
+    code, label, dir, examCode: exam.code, title: `${name} · ${label}`,
+    output: foundation ? code : output,
+    guide: `${dir}/guide_${code}.md`,
+    test: `${dir}/dist/exam_${code}.html`,
+    bank: `${dir}/dist/bank_${code}.html`,
+  }));
+  GUIDES.push(...track.guides);
+}
 
 // Published exam page -> the bank JSON it fetches. Every page shell carries it,
 // so a link into an exam can warm that fetch before the click (app.js).
@@ -156,15 +169,16 @@ ${extraScripts}
 function siteFooter() {
   return `<footer class="site-footer">
   <p>© Ravn</p>
+  <p><a href="THIRD_PARTY_NOTICES.txt">Third-party notices</a></p>
   <p><a href="https://ravn.com/">ravn.com</a></p>
 </footer>`;
 }
 
 function header(_currentLang) {
   return `<header class="topbar">
-  <a class="brand" href="index.html" aria-label="Ravn — Claude Certified Architect">
+  <a class="brand" href="index.html" aria-label="Ravn — Claude certifications">
     ${RAVN_LOGO}
-    <span>Claude Certified Architect</span>
+    <span>Claude certifications</span>
   </a>
   <nav class="topbar-actions" aria-label="Page controls">
     <button type="button" id="search-toggle" class="icon-btn" aria-label="Search">⌕</button>
@@ -187,116 +201,23 @@ function header(_currentLang) {
 }
 
 function landing() {
-  const foundationCards = LANGS.map(l => `
-    <article class="card" data-lang="${l.code}">
-      <h2>${l.code.toUpperCase()}</h2>
-      <div class="lang-name">${l.label}</div>
-      <ul>
-        <li><a href="guides/${l.code}.html">Read the guide</a></li>
-        <li><a href="practical/${l.code}.html">Practice exam</a></li>
-        <li><a href="practical/bank-${l.code}.html">Question bank</a></li>
-        <li><a href="cheatsheet/${l.code}.html">Cheatsheet</a></li>
-        <li><a href="pdf/guide_${l.code}.pdf">PDF download</a></li>
-      </ul>
-    </article>`).join('');
-  const professionalCards = PROFESSIONAL_GUIDES.map(l => `
-    <article class="card" data-lang="${l.code}">
-      <h2>${l.code.toUpperCase()}</h2>
-      <div class="lang-name">${l.label}</div>
-      <p class="card-summary">Seven-domain guidance for production architecture, integration, evaluation, governance, and lifecycle leadership.</p>
-      <ul>
-        <li><a href="guides/${l.output}.html">Read the study guide</a></li>
-        <li><a href="practical/${l.output}.html">Practice exam (63 questions)</a></li>
-        <li><a href="practical/bank-${l.output}.html">Question bank</a></li>
-        <li><a href="https://anthropic-partners.skilljar.com/claude-certified-architect-professional-certification">Official registration</a></li>
-      </ul>
-    </article>`).join('');
-  const developerCards = DEVELOPER_GUIDES.map(l => `
-    <article class="card" data-lang="${l.code}">
-      <h2>${l.code.toUpperCase()}</h2>
-      <div class="lang-name">${l.label}</div>
-      <p class="card-summary">Build, integrate, and ship production applications, agents, and workflows on Claude at a foundational level.</p>
-      <ul>
-        <li><a href="guides/${l.output}.html">Read the study guide</a></li>
-        <li><a href="https://anthropic-partners.skilljar.com/claude-certified-developer-foundations-certification">Official registration</a></li>
-      </ul>
-    </article>`).join('');
+  function resources(track) {
+    const row = (label, prefix) => ({
+      label,
+      langs: track.guides.map(g => [g.code.toUpperCase(), `${prefix}${g.output}.html`]),
+    });
+    return [
+      row('Study guide', 'guides/'),
+      row('Practice exam', 'practical/'),
+      row('Question bank', 'practical/bank-'),
+      ...(track.dir === 'ccaf' ? [
+        row('Cheatsheet', 'cheatsheet/'),
+        { label: 'PDF', langs: LANGS.map(l => [l.code.toUpperCase(), `pdf/guide_${l.code}.pdf`]) },
+      ] : []),
+      { label: 'Preflight checklist', langs: [['EN', `preflight/${track.slug}.html`]] },
+    ];
+  }
 
-  // Track chooser — a one-glance self-selection grid placed above the
-  // per-track sections. All four render as peers in one grid; the section
-  // heading carries the Architect progression and the separate roles of
-  // Developer and Associate in prose, which the old two-group layout could only
-  // say by making the lone Developer card twice the width of its siblings.
-  // One card shape for all tracks. Each resource row names the resource
-  // once and lists the languages it exists in, so a tri-language track and a
-  // single-language track render from the same template without a separate
-  // "pick your language" section repeating the same links.
-  const TRACKS = [
-    {
-      code: 'CCAR-F',
-      name: 'Architect — Foundations',
-      summary: 'For practitioners building with Claude Code, the Agent SDK, the Claude API, and MCP.',
-      items: '60',
-      langs: 'EN · ES · PT',
-      resources: [
-        { label: 'Study guide', langs: [['EN', 'guides/en.html'], ['ES', 'guides/es.html'], ['PT', 'guides/pt.html']] },
-        { label: 'Practice exam', langs: [['EN', 'practical/en.html'], ['ES', 'practical/es.html'], ['PT', 'practical/pt.html']] },
-        { label: 'Question bank', langs: [['EN', 'practical/bank-en.html'], ['ES', 'practical/bank-es.html'], ['PT', 'practical/bank-pt.html']] },
-        { label: 'Cheatsheet', langs: [['EN', 'cheatsheet/en.html'], ['ES', 'cheatsheet/es.html'], ['PT', 'cheatsheet/pt.html']] },
-        { label: 'PDF', langs: [['EN', 'pdf/guide_en.pdf'], ['ES', 'pdf/guide_es.pdf'], ['PT', 'pdf/guide_pt.pdf']] },
-        { label: 'Preflight checklist', langs: [['EN', 'preflight/architect-foundations.html']] },
-      ],
-      register: 'https://anthropic-partners.skilljar.com/claude-certified-architect-foundations-certification',
-    },
-    {
-      code: 'CCAR-P',
-      name: 'Architect — Professional',
-      summary: 'For architects owning production architecture, evaluation, governance, and lifecycle.',
-      items: '63',
-      langs: 'EN',
-      resources: [
-        { label: 'Study guide', langs: [['EN', 'guides/professional-en.html']] },
-        { label: 'Practice exam', langs: [['EN', 'practical/professional-en.html']] },
-        { label: 'Question bank', langs: [['EN', 'practical/bank-professional-en.html']] },
-        { label: 'Preflight checklist', langs: [['EN', 'preflight/architect-professional.html']] },
-      ],
-      register: 'https://anthropic-partners.skilljar.com/claude-certified-architect-professional-certification',
-    },
-    {
-      code: 'CCDV-F',
-      name: 'Developer — Foundations',
-      summary: 'For engineers building and shipping production applications, agents, and workflows.',
-      items: '53',
-      langs: 'EN',
-      resources: [
-        { label: 'Study guide', langs: [['EN', 'guides/developer-en.html']] },
-        { label: 'Practice exam', langs: [['EN', 'practical/developer-en.html']] },
-        { label: 'Question bank', langs: [['EN', 'practical/bank-developer-en.html']] },
-        { label: 'Preflight checklist', langs: [['EN', 'preflight/developer-foundations.html']] },
-      ],
-      register: 'https://anthropic-partners.skilljar.com/claude-certified-developer-foundations-certification',
-    },
-    {
-      code: 'CCAO-F',
-      name: 'Associate — Foundations',
-      summary: 'For professionals using Claude for research, analysis, drafting, planning, and workflow improvement.',
-      items: '60',
-      langs: 'EN',
-      resources: [
-        { label: 'Study guide', langs: [['EN', 'guides/associate-en.html']] },
-        { label: 'Practice exam', langs: [['EN', 'practical/associate-en.html']] },
-        { label: 'Question bank', langs: [['EN', 'practical/bank-associate-en.html']] },
-      ],
-      register: 'https://anthropic-partners.skilljar.com/claude-certified-associate-foundations-certification',
-      // The certification FAQ lists Associate as the one exam that does not
-      // count towards Partner Network eligibility; say so before the fee.
-      registerNote: 'Does not count towards Claude Partner Network eligibility.',
-    },
-  ];
-
-  // Every track ships these three, so they stay visible on every card and give
-  // the three cards an identical resource block. Matched by label rather than
-  // by position, so reordering a track's resources cannot silently demote one.
   const CORE_RESOURCES = ['Study guide', 'Practice exam', 'Question bank'];
 
   // A row with one language has one destination, so the whole row is the link
@@ -312,18 +233,19 @@ function landing() {
   // materials, and keeps the rest one disclosure away, so a track with six
   // materials and a track with four stay the same height in the grid.
   const trackCard = tr => {
+    const materials = resources(tr);
     const core = CORE_RESOURCES
-      .map(label => tr.resources.find(r => r.label === label))
+      .map(label => materials.find(r => r.label === label))
       .filter(Boolean);
-    const rest = tr.resources.filter(r => !CORE_RESOURCES.includes(r.label));
+    const rest = materials.filter(r => !CORE_RESOURCES.includes(r.label));
     return `
     <article class="card chooser-card">
-      <h2 class="chooser-name"><a class="chooser-primary" href="${tr.resources[0].langs[0][1]}">${tr.name}</a></h2>
+      <h2 class="chooser-name"><a class="chooser-primary" href="${materials[0].langs[0][1]}">${tr.name}</a></h2>
       <p class="card-summary">${tr.summary}</p>
       <dl class="chooser-facts">
         <div class="chooser-fact"><dt class="chooser-fact-k">Exam</dt><dd class="chooser-fact-v">${tr.code}</dd></div>
-        <div class="chooser-fact"><dt class="chooser-fact-k">Items</dt><dd class="chooser-fact-v">${tr.items}</dd></div>
-        <div class="chooser-fact"><dt class="chooser-fact-k">Languages</dt><dd class="chooser-fact-v">${tr.langs}</dd></div>
+        <div class="chooser-fact"><dt class="chooser-fact-k">Items</dt><dd class="chooser-fact-v">${tr.blueprint._exam.items}</dd></div>
+        <div class="chooser-fact"><dt class="chooser-fact-k">Study languages</dt><dd class="chooser-fact-v">${tr.guides.map(g => g.code.toUpperCase()).join(' · ')}</dd></div>
       </dl>
       <ul class="chooser-res chooser-res-core">${resourceRows(core)}
       </ul>${rest.length ? `
@@ -346,8 +268,8 @@ function landing() {
   <section class="track-chooser" aria-labelledby="chooser-title">
     <div class="track-heading">
       <p class="track-label">Choose your track</p>
-      <h2 id="chooser-title">Four exams, three roles</h2>
-      <p>Architect runs Foundations then Professional, so the second builds on the first. Developer and Associate Foundations sit alongside them — different jobs, not further levels: Developer builds on the Claude platform, Associate uses Claude for everyday work without writing code against the API.</p>
+      <h2 id="chooser-title">Five exams, three roles</h2>
+      <p>Choose Architect for solution design, Developer for building and operating systems, or Associate for everyday work with Claude. Both Professional exams are open without a Foundations credential.</p>
     </div>
     <div class="cards chooser-cards">${TRACKS.map(trackCard).join('')}</div>
   </section>
@@ -355,7 +277,7 @@ function landing() {
     <div>
       <p class="track-label">After the exam</p>
       <h2 id="report-entry-title">Turn your score report into a study plan.</h2>
-      <p>Upload the PDF Pearson VUE sends you and get the readings and practice questions that target your weakest objectives — the report never leaves your device.</p>
+      <p>Upload your Pearson VUE score report PDF and get the readings and practice questions that target your weakest objectives — the report never leaves your device.</p>
     </div>
     <a class="chooser-link" href="score-report.html">Upload a score report</a>
   </section>
@@ -397,15 +319,14 @@ function guideHeadingSlug(value) {
 }
 
 // The report reader serves every exam. Foundations keeps its own shape
-// (report objectives keyed A1–J5 mapped to official subdomains); the two
+// (report objectives keyed A1–J5 mapped to official subdomains); the other
 // blueprint exams share buildBlueprintExamData below, where the report
 // objective ids are the blueprint task ids themselves.
-async function buildFoundationsReportData() {
+async function buildFoundationsReportData({ blueprint, questions }) {
   const meta = JSON.parse(await fs.readFile(path.join(ROOT, 'ccaf', 'data', 'objectives.json'), 'utf8'));
   // Domain weights decide how much of the exam a weak objective actually costs,
   // which is what orders the study plan. Foundations keeps them in its blueprint;
   // utils/exam_data.py carries the same numbers for the exam generators.
-  const blueprint = JSON.parse(await fs.readFile(path.join(ROOT, 'ccaf', 'data', 'blueprint.json'), 'utf8'));
   const guidance = JSON.parse(await fs.readFile(path.join(ROOT, 'ccaf', 'data', 'objective_guidance.json'), 'utf8'));
   for (const id of Object.keys(meta.objectives)) {
     if (!['explanation', 'example', 'guidance'].every(field => typeof guidance[id]?.[field] === 'string' && guidance[id][field].trim())) {
@@ -413,13 +334,17 @@ async function buildFoundationsReportData() {
     }
   }
   const guide = await fs.readFile(path.join(ROOT, 'ccaf', 'guide_en.md'), 'utf8');
+  // Theory chapters reuse the same numbers as the task statements. Never
+  // link a report to a theory heading that happens to share its number.
   const headings = new Map();
+  let domain;
   guide.split(/\r?\n/).forEach(line => {
+    if (line.startsWith('# ')) domain = line.match(/^# Domain (\d+)\b/)?.[1];
+    if (!domain) return;
     const match = line.match(/^## (\d+\.\d+) (.+)$/);
-    if (match) headings.set(match[1], { title: match[2], href: `guides/en.html#${guideHeadingSlug(`${match[1]} ${match[2]}`)}` });
+    if (match?.[1].startsWith(domain + '.')) headings.set(match[1], { title: match[2], href: `guides/en.html#${guideHeadingSlug(`${match[1]} ${match[2]}`)}` });
   });
 
-  const questions = await readExamBank('ccaf', 'exam_en.html');
   const questionCounts = {};
   Object.entries(meta.objective_subdomains).forEach(([id, subdomain]) => {
     questionCounts[id] = questions.filter(question => String(question.task_id || '') === String(subdomain)).length;
@@ -428,7 +353,8 @@ async function buildFoundationsReportData() {
   const readings = {};
   Object.entries(meta.objective_subdomains).forEach(([id, subdomain]) => {
     const heading = headings.get(subdomain);
-    if (heading) readings[id] = { label: `${subdomain} · ${heading.title.replace(/`/g, '')}`, href: heading.href };
+    if (!heading) throw new Error(`CCAR-F: missing domain notes for ${subdomain}`);
+    readings[id] = { label: `${subdomain} · ${heading.title.replace(/`/g, '')}`, href: heading.href };
   });
 
   // A report objective sits under the official task statement it was folded
@@ -444,9 +370,10 @@ async function buildFoundationsReportData() {
   return {
     code: 'CCAR-F',
     name: 'Claude Certified Architect Foundations',
-    practice: { href: 'practical/en.html', questions: 60, bank: { href: 'practical/bank-en.html' } },
+    practice: { href: 'practical/en.html', questions: blueprint._exam.scored_items, bank: { href: 'practical/bank-en.html' } },
     themes: meta.themes,
     domains,
+    sections: Object.fromEntries(Object.entries(domains).map(([id, d]) => [id, [d.name]])),
     objectiveDomains,
     objectives: meta.objectives,
     objectiveThemes: Object.fromEntries(Object.keys(meta.objectives).map(id => [id, id.slice(0, 1)])),
@@ -472,16 +399,13 @@ function guideDomainHeadings(markdown) {
   return headings;
 }
 
-async function buildBlueprintExamData({ code, name, objectivesFile, guidanceFile, bankFile, guideFile, guideHref, practiceHref, bankHref }) {
-  const [metaRaw, guidanceRaw, bankRaw, guide] = await Promise.all([
-    fs.readFile(path.join(ROOT, objectivesFile), 'utf8'),
-    fs.readFile(path.join(ROOT, guidanceFile), 'utf8'),
-    fs.readFile(path.join(ROOT, bankFile), 'utf8'),
-    fs.readFile(path.join(ROOT, guideFile), 'utf8'),
+async function buildBlueprintExamData({ dir, output, code, name, blueprint: meta, questions: bank }) {
+  const guideHref = `guides/${output}.html`;
+  const [guidanceRaw, guide] = await Promise.all([
+    fs.readFile(path.join(ROOT, dir, 'data', 'objective_guidance.json'), 'utf8'),
+    fs.readFile(path.join(ROOT, dir, 'guide_en.md'), 'utf8'),
   ]);
-  const meta = JSON.parse(metaRaw);
   const guidance = JSON.parse(guidanceRaw);
-  const bank = JSON.parse(bankRaw);
 
   const themes = {};
   const domains = {};
@@ -498,7 +422,7 @@ async function buildBlueprintExamData({ code, name, objectivesFile, guidanceFile
     });
   });
 
-  // The report matcher needs the official blueprint wording, and the bank
+  // The report matcher needs consistent objective wording, and the bank
   // deep links need every objective to carry questions — enforce both here.
   const bankObjective = new Map();
   bank.forEach(question => {
@@ -530,6 +454,9 @@ async function buildBlueprintExamData({ code, name, objectivesFile, guidanceFile
   Object.keys(themes).forEach(d => {
     const heading = headings.get(d);
     if (!heading) throw new Error(`${code}: guide has no domain heading for ${d}`);
+    if (Number(heading.match(/([\d.]+)%/)[1]) !== domains[d].weight) {
+      throw new Error(`${code}: guide weight differs from the blueprint for domain ${d}`);
+    }
     themeReadings[d] = [{ label: themes[d], href: `${guideHref}#${slug(heading)}` }];
   });
 
@@ -548,8 +475,9 @@ async function buildBlueprintExamData({ code, name, objectivesFile, guidanceFile
 
   return {
     code,
-    name,
-    practice: { href: practiceHref, questions: meta._exam.items, bank: { href: bankHref } },
+    name: `Claude Certified ${name.replace(' — ', ' ')}`,
+    practice: { href: `practical/${output}.html`, questions: meta._exam.scored_items, bank: { href: `practical/bank-${output}.html` } },
+    legacyTasks: meta._legacy_tasks,
     themes,
     objectives,
     objectiveThemes,
@@ -557,7 +485,7 @@ async function buildBlueprintExamData({ code, name, objectivesFile, guidanceFile
     objectiveDomains,
     objectiveSubdomains,
     sections,
-    aliases: {},
+    aliases: Object.fromEntries(Object.entries(meta._report_skills || {}).map(([id, title]) => [id, [title]])),
     readings: {},
     themeReadings,
     guidance,
@@ -567,41 +495,12 @@ async function buildBlueprintExamData({ code, name, objectivesFile, guidanceFile
 
 async function buildScoreReportData() {
   const exams = {};
-  exams['CCAR-F'] = await buildFoundationsReportData();
-  exams['CCAR-P'] = await buildBlueprintExamData({
-    code: 'CCAR-P',
-    name: 'Claude Certified Architect Professional',
-    objectivesFile: path.join('ccap', 'data', 'objectives.json'),
-    guidanceFile: path.join('ccap', 'data', 'objective_guidance.json'),
-    bankFile: path.join('ccap', 'data', 'questions.json'),
-    guideFile: path.join('ccap', 'guide_en.md'),
-    guideHref: 'guides/professional-en.html',
-    practiceHref: 'practical/professional-en.html',
-    bankHref: 'practical/bank-professional-en.html',
-  });
-  exams['CCDV-F'] = await buildBlueprintExamData({
-    code: 'CCDV-F',
-    name: 'Claude Certified Developer Foundations',
-    objectivesFile: path.join('ccdf', 'data', 'objectives.json'),
-    guidanceFile: path.join('ccdf', 'data', 'objective_guidance.json'),
-    bankFile: path.join('ccdf', 'data', 'questions.json'),
-    guideFile: path.join('ccdf', 'guide_en.md'),
-    guideHref: 'guides/developer-en.html',
-    practiceHref: 'practical/developer-en.html',
-    bankHref: 'practical/bank-developer-en.html',
-  });
-  exams['CCAO-F'] = await buildBlueprintExamData({
-    code: 'CCAO-F',
-    name: 'Claude Certified Associate Foundations',
-    objectivesFile: path.join('ccaof', 'data', 'objectives.json'),
-    guidanceFile: path.join('ccaof', 'data', 'objective_guidance.json'),
-    bankFile: path.join('ccaof', 'data', 'questions.json'),
-    guideFile: path.join('ccaof', 'guide_en.md'),
-    guideHref: 'guides/associate-en.html',
-    practiceHref: 'practical/associate-en.html',
-    bankHref: 'practical/bank-associate-en.html',
-  });
-  return { version: 2, exams };
+  for (const track of TRACKS) {
+    exams[track.code] = track.dir === 'ccaf'
+      ? await buildFoundationsReportData(track)
+      : await buildBlueprintExamData(track);
+  }
+  return { version: 3, exams };
 }
 
 function scoreReportPage() {
@@ -609,7 +508,7 @@ function scoreReportPage() {
   <div id="report-intro">
     <section class="report-hero">
       <h1>Turn your score report into a study plan.</h1>
-      <p class="report-lede">Upload the PDF Pearson VUE sent you and get the guide readings and practice questions for your weakest objectives.</p>
+      <p class="report-lede">Upload your Pearson VUE score report PDF and get the guide readings and practice questions for your weakest objectives.</p>
     </section>
     <section class="report-upload" aria-label="Upload your report">
       <label class="file-picker" for="report-file"><span>Upload score report</span><input id="report-file" type="file" accept="application/pdf,.pdf"></label>
@@ -624,10 +523,7 @@ function scoreReportPage() {
     <label class="report-objective-field" for="exam-select">Exam
       <select id="exam-select">
         <option value="">Choose an exam</option>
-        <option value="CCAR-F">Architect Foundations (CCAR-F)</option>
-        <option value="CCAR-P">Architect Professional (CCAR-P)</option>
-        <option value="CCDV-F">Developer Foundations (CCDV-F)</option>
-        <option value="CCAO-F">Associate Foundations (CCAO-F)</option>
+        ${TRACKS.map(t => `<option value="${t.code}">${t.name.replace(' — ', ' ')} (${t.code})</option>`).join('\n        ')}
       </select>
     </label>
     <div class="report-actions"><button id="confirm-exam" class="report-primary" type="button" disabled>Continue</button></div>
@@ -674,371 +570,149 @@ function scoreReportPage() {
 
 // ---------- preflight checklist ----------
 
-// One entry per certification track. Each drives a standalone checklist page:
-// its own facts, blueprint, items, resources, and localStorage key, rendered
-// through the shared preflight() below. `files` lists every filename the page
-// is written to — Foundations also answers to the original `en.html`, which
-// the README and the landing page have always linked.
-const PREFLIGHT_TRACKS = [
-  {
-    slug: 'architect-foundations',
-    files: ['architect-foundations.html', 'en.html'],
-    storageKey: 'ccaf-preflight:state',
-    title: 'Preflight checklist — Claude Certified Architect – Foundations · Ravn',
-    eyebrow: 'Architect &mdash; Foundations &middot; CCAR-F',
+// Preserve the meaning and position of the original saved checklist ticks.
+function checklist(track) {
+  const { code, dir, output, name, slug, register, exercise, blueprint } = track;
+  const { _exam: exam, _source_url: guide, domains } = blueprint;
+  const isArchitectFoundations = dir === 'ccaf';
+  const format = isArchitectFoundations
+    ? 'The real exam presents four of six scenarios with multiple-choice questions. Practice draws by domain and does not reproduce those scenario blocks.'
+    : `Follow each item’s instructions on how many responses to select. Only ${exam.scored_items} count toward your score. The ${exam.unscored_items} unscored items are unmarked, so answer every question.`;
+  const course = 'https://anthropic-partners.skilljar.com/page/claude-certification-exam-prep-courses';
+  const faq = 'https://anthropic-partners.skilljar.com/page/faq-certifications';
+  const study = `guides/${output}.html`;
+  const practice = `practical/${output}.html`;
+  const bank = `practical/bank-${output}.html`;
+  const prep = {
+    label: 'Reviewed the prep courses',
+    detail: `Compare the ${extLink(course, 'Partner Academy courses')} with your weakest domains. The courses are optional.`,
+  };
+  const read = {
+    label: 'Read the exam guide end-to-end',
+    detail: `Use the ${extLink(guide, 'official exam guide')} for scope and sample questions. Review the decisions behind each answer in the <a href="${study}">Ravn study guide</a>.`,
+  };
+  const explain = {
+    label: `Can name and explain all ${Object.keys(domains).length} domains`,
+    detail: 'Without notes, give an example of a decision in each domain. Check the blueprint above for gaps.',
+  };
+  const drill = {
+    label: 'Drilled the question bank by domain',
+    detail: `Filter the <a href="${bank}">question bank</a> by domain. For each missed item, explain which detail rules out your choice. Check disputed answers against Anthropic’s guidance.`,
+  };
+  const timed = {
+    label: 'Sat a full-length attempt under time',
+    detail: `Complete ${exam.items} questions in ${exam.minutes} minutes in the <a href="${practice}">practice exam</a>. Review misses by domain. A practice score cannot predict your official scaled result.`,
+  };
+  const handsOn = { label: 'Worked through a real use case', detail: exercise };
+  const eligibility = {
+    label: 'Eligibility confirmed',
+    detail: `You must be at least 18 and use a recognized Claude Partner Network company email. Check your region and payment eligibility in the ${extLink(faq, 'certification FAQ')}.`,
+  };
+  const firstSix = isArchitectFoundations
+    ? [prep, {
+        label: 'Reviewed subagents and MCP',
+        detail: `Practice delegating a task and connecting a tool. See ${extLink('https://anthropic-partners.skilljar.com/introduction-to-subagents', 'Introduction to subagents')} and ${extLink('https://anthropic-partners.skilljar.com/model-context-protocol-advanced-topics', 'MCP Advanced Topics')}.`,
+      }, read, explain, drill, timed]
+    : dir === 'ccap' ? [prep, read, explain, timed, eligibility, handsOn]
+      : [prep, read, explain, drill, timed, handsOn];
+  const items = [
+    ...firstSix,
+    {
+      label: 'Registered and slot booked',
+      detail: `${extLink(register, 'Register in Partner Academy')} and continue to Pearson via single sign-on to choose the language, schedule and pay. Cancel or reschedule at least 48 hours before a test center appointment or one hour before OnVUE. A late change or no-show forfeits the fee.`,
+    },
+    {
+      label: 'Test setup confirmed',
+      detail: `For OnVUE, run the ${extLink('https://www.pearsonvue.com/us/en/anthropic/onvue.html', 'Pearson system test')} on your exam machine and network. For a test center, check the address and arrival instructions.`,
+    },
+    {
+      label: 'ID and workspace ready',
+      detail: 'Check that your registration name matches your valid government photo ID. For OnVUE, prepare a quiet room with a clear desk and one monitor.',
+    },
+    {
+      label: 'Ready for exam day',
+      detail: 'Allow about 135 minutes including check-in, instructions and the survey. The exam is closed book. Browser translation is prohibited.',
+    },
+  ];
+  const numbering = (item, index) => ({ ...item, n: String(index + 1).padStart(2, '0') });
+  const otherTracks = TRACKS.filter(t => t !== track)
+    .map(t => `<a href="preflight/${t.slug}.html">${t.name}</a>`).join(' · ');
+  return {
+    files: isArchitectFoundations ? ['architect-foundations.html', 'en.html'] : [`${slug}.html`],
+    storageKey: `${isArchitectFoundations ? 'ccaf' : code.replace('-', '').toLowerCase()}-preflight:state`,
+    title: `Preflight checklist — Claude Certified ${name} · Ravn`,
+    eyebrow: `${name} &middot; ${code}`,
     heading: 'Ten checks before <span class="accent">you book the slot.</span>',
-    lede: 'You sit this as an Anthropic partner: register through Partner Academy, and your tier&rsquo;s discount comes off at checkout. Retakes wait 14, then 30, then 90 days &mdash; four attempts a year, $125 list each. Tick what is true and see what is left.',
-    scope: 'This checklist is for <strong>Architect &mdash; Foundations</strong> only. <a href="preflight/architect-professional.html">Architect &mdash; Professional</a> and <a href="preflight/developer-foundations.html">Developer &mdash; Foundations</a> are separate exams with their own blueprints, so the domains and prep courses below do not carry over.',
-    note: 'Multiple-choice <em>and</em> multiple-response. 4 scenarios drawn from a bank of 6. Delivered by Pearson VUE — OnVUE at home or a test centre.',
+    lede: `You must be 18 or older and register with a recognized partner company email. Check the ${extLink(faq, 'certification FAQ')} for regional eligibility and discounts. Each exam allows four attempts per rolling 12 months. After a failure, wait 14, 30, then 90 days.`,
+    scope: `Other checklists &middot; ${otherTracks}`,
+    note: `${format} Pearson VUE offers online proctoring and test centers. Confirm English or Japanese availability when booking.`,
     facts: [
-      { k: 'Code', v: 'CCAR-F' },
-      { k: 'Questions', v: '60' },
-      { k: 'Time', v: '120 min' },
-      { k: 'Pass', v: '720 / 1000' },
-      { k: 'Fee', v: '$125' },
-      { k: 'Valid', v: '12 months' },
+      { k: 'Code', v: code },
+      { k: 'Questions', v: exam.items },
+      { k: 'Time', v: `${exam.minutes} min` },
+      { k: 'Pass', v: `${exam.pass_score} / ${exam.scale[1]}` },
+      { k: 'List fee', v: `$${exam.fee_usd}` },
+      { k: 'Valid', v: `${exam.validity_months} months` },
     ],
-    domains: [
-      { n: '01', name: 'Agentic Architecture &amp; Orchestration', weight: 27 },
-      { n: '02', name: 'Tool Design &amp; MCP Integration', weight: 18 },
-      { n: '03', name: 'Claude Code Configuration &amp; Workflows', weight: 20 },
-      { n: '04', name: 'Prompt Engineering &amp; Structured Output', weight: 20 },
-      { n: '05', name: 'Context Management &amp; Reliability', weight: 15 },
-    ],
-    items: [
-      {
-        n: '01',
-        label: 'Prep courses that carry weight',
-        detail: `Seven exist, none required. Highest yield: <strong>Claude Code in Action</strong> (Domain 3), <strong>Intro to MCP</strong> (Domain 2), <strong>Building with the Claude API</strong> (Domains 2 and 4). Skim the rest. ${extLink('https://anthropic-partners.skilljar.com/page/claude-certified-architect-foundations-prep-courses', 'Courses')}`,
-      },
-      {
-        n: '02',
-        label: 'Bonus courses done',
-        detail: `Off the prep page, on the blueprint: ${extLink('https://anthropic-partners.skilljar.com/introduction-to-subagents', 'Introduction to subagents')} (Domain 1) and ${extLink('https://anthropic-partners.skilljar.com/model-context-protocol-advanced-topics', 'MCP: Advanced Topics')} (Domain 2).`,
-      },
-      {
-        n: '03',
-        label: 'Read the exam guide end-to-end',
-        detail: `v1.0, July 2026. Source of truth. Not skimmed. ${extLink('https://anthropic-partners.skilljar.com/claude-certified-architect-foundations-certification', 'Official guide')} · <a href="guides/en.html">Ravn study guide</a>`,
-      },
-      {
-        n: '04',
-        label: 'Can name and explain all 5 domains',
-        detail: 'Without notes. Use the blueprint above to self-check.',
-      },
-      {
-        n: '05',
-        label: 'Drilled the question bank by domain',
-        detail: `Work the <a href="practical/bank-en.html">question bank</a> a domain at a time and read the explanation on every miss. Anthropic&rsquo;s self-service practice exam is retired; what is left officially is the guide&rsquo;s own samples and the graded quiz ending each prep course. ${extLink('https://anthropic-partners.skilljar.com/claude-certified-architect-foundations-certification', 'Get the guide')}`,
-      },
-      {
-        n: '06',
-        label: 'Sat a full-length attempt under time',
-        detail: 'Sixty questions in 120 minutes on the <a href="practical/en.html">Ravn practice exam</a>, drawn fresh each attempt so repeats stay useful — then review by failure type rather than by topic. Community banks drill recall; only a full-length run calibrates your pacing.',
-      },
-      {
-        n: '07',
-        label: 'Registered and slot booked',
-        detail: `Check out in Partner Academy with your partner-company email so the tier discount applies, then schedule in Pearson VUE using the credentials it emails you. Reschedule 24h+ ahead or forfeit the fee. ${extLink('https://anthropic-partners.skilljar.com/claude-certified-architect-foundations-certification', 'Register')}`,
-      },
-      {
-        n: '08',
-        label: 'OnVUE system test passed',
-        detail: `On the actual machine and network you will use. Webcam, mic, and OnVUE domains reachable. ${extLink('https://www.pearsonvue.com/us/en/anthropic.html', 'Pearson VUE')}`,
-      },
-      {
-        n: '09',
-        label: 'Workspace ready',
-        detail: 'Government photo ID matching your registration name. Quiet room, no second monitor, phone away.',
-      },
-      {
-        n: '10',
-        label: 'You would expect to pass right now',
-        detail: 'Not hope. Expect.',
-      },
-    ],
+    domains: Object.values(domains).map(d => ({ name: headingText(d.name), weight: d.weight })).map(numbering),
+    items: items.map(numbering),
     resources: [
       {
         group: 'Ravn materials',
         items: [
-          { name: 'Study guide', href: 'guides/en.html', note: 'The full Foundations guide, about a 2-hour read. Also in <a href="guides/es.html">Spanish</a> and <a href="guides/pt.html">Portuguese</a>, and as a print-ready PDF in <a href="pdf/guide_en.pdf">EN</a>, <a href="pdf/guide_es.pdf">ES</a> and <a href="pdf/guide_pt.pdf">PT</a>.', internal: true },
-          { name: 'Practice exam', href: 'practical/en.html', note: '60 questions drawn <strong>fresh on every attempt</strong> from a bank of 600+ in English, scored per domain to 1000 — full length on purpose, because the real exam is 60 questions in 120 minutes. A domain selector drills a single domain&rsquo;s whole bank instead. Also in <a href="practical/es.html">Spanish</a> and <a href="practical/pt.html">Portuguese</a>, which draw from 136 questions each.', internal: true },
-          { name: 'Question bank', href: 'practical/bank-en.html', note: 'The same 600+ questions as a browsable list, filtered by domain and searched by text, with the explanation on every item. Also in <a href="practical/bank-es.html">Spanish</a> and <a href="practical/bank-pt.html">Portuguese</a>.', internal: true },
-          { name: 'Cheatsheet', href: 'cheatsheet/en.html', note: 'One-page recap of the five domains. Also in <a href="cheatsheet/es.html">Spanish</a> and <a href="cheatsheet/pt.html">Portuguese</a>.', internal: true },
-        ],
-      },
-      {
-        group: 'Before you trust a question bank',
-        items: [
-          {
-            name: 'Drill them for recall; settle arguments against the official guide',
-            href: 'https://anthropic-partners.skilljar.com/claude-certified-architect-foundations-certification',
-            note: 'Some community banks encode reasoning that contradicts Anthropic&rsquo;s own guidance. Where a bank and the official guide disagree, the guide wins — it is what the exam is written against.',
-          },
-        ],
-      },
-      {
-        group: 'Drill after you have read the guide',
-        items: [
-          {
-            name: 'claudecertificationguide.com — diagnostic',
-            href: 'https://claudecertificationguide.com/learn/diagnostic',
-            note: 'Short. Use it to gauge where you stand before spending time on full-length mocks.',
-          },
-          {
-            name: 'claudecertificationguide.com — mock exam',
-            href: 'https://claudecertificationguide.com/mock-exam',
-            note: 'Full-length, and its questions rotate between attempts, so it stays useful after the first run.',
-          },
-          {
-            name: 'krog.app',
-            href: 'https://krog.app/exam/6a1a0c49ca96069990f7e8bc',
-            note: '113 questions organised by the five domains, built by a Ravn engineer.',
-          },
-        ],
-      },
-      {
-        group: 'Video',
-        items: [
-          {
-            name: 'CCAF study playlist',
-            href: 'https://www.youtube.com/playlist?list=PLmiDJB5zE0KGwFtDCSqHfQG7SV6VeQ_31',
-            note: 'Community-curated audiovisual material.',
-          },
-        ],
-      },
-    ],
-  },
-  {
-    slug: 'architect-professional',
-    files: ['architect-professional.html'],
-    storageKey: 'ccarp-preflight:state',
-    title: 'Preflight checklist — Claude Certified Architect – Professional · Ravn',
-    eyebrow: 'Architect &mdash; Professional &middot; CCAR-P',
-    heading: 'Ten checks before <span class="accent">you book the slot.</span>',
-    lede: 'You sit this as an Anthropic partner: register through Partner Academy, and your tier&rsquo;s discount comes off at checkout. Retakes wait 14, then 30, then 90 days &mdash; four attempts a year, $175 list each. Tick what is true and see what is left.',
-    scope: 'This checklist is for <strong>Architect &mdash; Professional</strong> only. <a href="preflight/architect-foundations.html">Architect &mdash; Foundations</a> and <a href="preflight/developer-foundations.html">Developer &mdash; Foundations</a> are separate exams with their own blueprints, so the domains and prep courses below do not carry over.',
-    note: 'Multiple-choice <em>and</em> multiple-response; every item states how many responses to select. Closed book, English only. Delivered by Pearson VUE — online proctored or at a test centre.',
-    facts: [
-      { k: 'Code', v: 'CCAR-P' },
-      { k: 'Questions', v: '63' },
-      { k: 'Time', v: '120 min' },
-      { k: 'Pass', v: '720 / 1000' },
-      { k: 'Fee', v: '$175' },
-      { k: 'Valid', v: '12 months' },
-    ],
-    domains: [
-      { n: '01', name: 'Solution Design &amp; Architecture', weight: 17 },
-      { n: '02', name: 'Claude Models, Prompting &amp; Context Engineering', weight: 13 },
-      { n: '03', name: 'Integration', weight: 19 },
-      { n: '04', name: 'Evaluation, Testing &amp; Optimization', weight: 16 },
-      { n: '05', name: 'Governance, Safety &amp; Risk Management', weight: 14 },
-      { n: '06', name: 'Stakeholder Communication &amp; Lifecycle Management', weight: 14 },
-      { n: '07', name: 'Developer Productivity &amp; Operational Enablement', weight: 7 },
-    ],
-    items: [
-      {
-        n: '01',
-        label: 'Official prep path finished',
-        detail: `Five courses, about 12 hours. Not required, and the only material written against the Professional blueprint. ${extLink('https://anthropic-partners.skilljar.com/path/claude-certified-architect-professional', 'Prep path')}`,
-      },
-      {
-        n: '02',
-        label: 'Read the exam guide end-to-end',
-        detail: `Effective July 2026. Source of truth. Not skimmed. ${extLink('https://anthropic-partners.skilljar.com/claude-certified-architect-professional-certification', 'Official guide')} · <a href="guides/professional-en.html">Ravn study guide</a>`,
-      },
-      {
-        n: '03',
-        label: 'Can name and explain all 7 domains',
-        detail: 'Without notes. Integration and Solution Design carry 36% between them — budget your study by the weights above, not by what you enjoy.',
-      },
-      {
-        n: '04',
-        label: 'Worked the Ravn practice exam',
-        detail: 'Under the 120-minute limit, then reviewed by failure type rather than topic, repairing weak domains in the <a href="practical/bank-professional-en.html">question bank</a>. The community mocks listed for Foundations target CCAR-F, so they do not calibrate this exam. <a href="practical/professional-en.html">Practice exam</a>',
-      },
-      {
-        n: '05',
-        label: 'Eligibility confirmed',
-        detail: 'Registration requires a recognised Claude Partner Network company email. Personal addresses are rejected, and adding a domain takes 7&ndash;10 days — start this before you plan a date.',
-      },
-      {
-        n: '06',
-        label: 'Can defend an end-to-end design out loud',
-        detail: 'From a short business brief: the pattern you chose, the integration surface, how you would evaluate it, the controls, and the rollout — plus the trade-off each decision cost you.',
-      },
-      {
-        n: '07',
-        label: 'Registered and slot booked',
-        detail: `Check out in Partner Academy with your partner-company email so the tier discount applies, then schedule in Pearson VUE using the credentials it emails you. Reschedule 24h+ ahead or forfeit the fee. ${extLink('https://anthropic-partners.skilljar.com/claude-certified-architect-professional-certification', 'Register')}`,
-      },
-      {
-        n: '08',
-        label: 'OnVUE system test passed',
-        detail: `On the actual machine and network you will use. Webcam, mic, and OnVUE domains reachable. Corporate networks often block them — a test centre is the safer fallback. ${extLink('https://www.pearsonvue.com/us/en/anthropic.html', 'Pearson VUE')}`,
-      },
-      {
-        n: '09',
-        label: 'Workspace ready',
-        detail: 'Government photo ID matching your registration name. Quiet room, no second monitor, phone away. Allow about 135 minutes on site for a 120-minute exam.',
-      },
-      {
-        n: '10',
-        label: 'You would expect to pass right now',
-        detail: 'Not hope. Expect.',
-      },
-    ],
-    resources: [
-      {
-        group: 'Ravn materials',
-        items: [
-          { name: 'Study guide', href: 'guides/professional-en.html', note: 'The full Professional guide, English only.', internal: true },
-          { name: 'Practice exam', href: 'practical/professional-en.html', note: '63 questions drawn fresh on every attempt from a bank of 421, scored to 1000.', internal: true },
-          { name: 'Question bank', href: 'practical/bank-professional-en.html', note: 'All 421 questions as a browsable list, filtered by domain and searched by text, with the explanation on every item.', internal: true },
+          { name: 'Study guide', href: study, note: isArchitectFoundations
+            ? 'Also in <a href="guides/es.html">Spanish</a> and <a href="guides/pt.html">Portuguese</a>. Download a PDF in <a href="pdf/guide_en.pdf">EN</a>, <a href="pdf/guide_es.pdf">ES</a> or <a href="pdf/guide_pt.pdf">PT</a>.'
+            : `Study the ${Object.keys(domains).length} domains and the decisions each one tests.`, internal: true },
+          { name: 'Practice exam', href: practice, note: `${exam.items} questions per full attempt. Practice scoring is approximate.` + (isArchitectFoundations
+            ? ' Also in <a href="practical/es.html">Spanish</a> and <a href="practical/pt.html">Portuguese</a>.' : ''), internal: true },
+          { name: 'Question bank', href: bank, note: `Browse ${track.questions.length} English questions by domain and read the explanations for each choice.` + (isArchitectFoundations
+            ? ' Also in <a href="practical/bank-es.html">Spanish</a> and <a href="practical/bank-pt.html">Portuguese</a>.' : ''), internal: true },
+          ...(isArchitectFoundations ? [{ name: 'Cheatsheet', href: 'cheatsheet/en.html', note: 'Five domains at a glance. Also in <a href="cheatsheet/es.html">Spanish</a> and <a href="cheatsheet/pt.html">Portuguese</a>.', internal: true }] : []),
         ],
       },
       {
         group: 'Official preparation',
         items: [
-          {
-            name: 'Professional prep path',
-            href: 'https://anthropic-partners.skilljar.com/path/claude-certified-architect-professional',
-            note: 'Five courses, about 12 hours. Optional, and the only Professional-specific course material.',
-          },
-          {
-            name: 'Certification and registration page',
-            href: 'https://anthropic-partners.skilljar.com/claude-certified-architect-professional-certification',
-            note: 'The exam guide and the checkout that unlocks Pearson VUE scheduling.',
-          },
-          {
-            name: 'Certification FAQ',
-            href: 'https://anthropic-partners.skilljar.com/page/faq-certifications',
-            note: 'Eligibility, retakes, validity, proctoring, and badging.',
-          },
-          {
-            name: 'Computer and network setup',
-            href: 'https://anthropic-partners.skilljar.com/page/computer-and-network-setup',
-            note: 'Read this before you book online proctoring.',
-          },
+          { name: 'Exam guide', href: guide, note: 'Review the blueprint and sample questions.' },
+          { name: 'Partner Academy', href: course, note: 'Check which courses are available for your track.' },
+          { name: 'Registration', href: register, note: 'Sign in with your partner email and continue to Pearson.' },
+          { name: 'Certification FAQ', href: faq, note: 'Check eligibility, pricing, delivery, retakes and renewal.' },
+          { name: 'Computer and network setup', href: 'https://anthropic-partners.skilljar.com/page/computer-and-network-setup', note: 'Read this before booking an online exam.' },
         ],
+      },
+      ...(isArchitectFoundations ? COMMUNITY_RESOURCES : []),
+    ],
+  };
+}
+
+const COMMUNITY_RESOURCES = [
+  {
+    group: 'Drill after you have read the guide',
+    items: [
+      {
+        name: 'claudecertificationguide.com — diagnostic',
+        href: 'https://claudecertificationguide.com/learn/diagnostic',
+        note: 'Short. Use it to gauge where you stand before spending time on full-length mocks.',
+      },
+      {
+        name: 'claudecertificationguide.com — mock exam',
+        href: 'https://claudecertificationguide.com/mock-exam',
+        note: 'Full-length, and its questions rotate between attempts, so it stays useful after the first run.',
+      },
+      {
+        name: 'krog.app',
+        href: 'https://krog.app/exam/6a1a0c49ca96069990f7e8bc',
+        note: 'Community practice across the five domains.',
       },
     ],
   },
   {
-    slug: 'developer-foundations',
-    files: ['developer-foundations.html'],
-    storageKey: 'ccdvf-preflight:state',
-    title: 'Preflight checklist — Claude Certified Developer – Foundations · Ravn',
-    eyebrow: 'Developer &mdash; Foundations &middot; CCDV-F',
-    heading: 'Ten checks before <span class="accent">you book the slot.</span>',
-    lede: 'You sit this as an Anthropic partner: register through Partner Academy, and your tier&rsquo;s discount comes off at checkout. Retakes wait 14, then 30, then 90 days &mdash; four attempts a year, $125 list each. Tick what is true and see what is left.',
-    scope: 'This checklist is for <strong>Developer &mdash; Foundations</strong> only. <a href="preflight/architect-foundations.html">Architect &mdash; Foundations</a> and <a href="preflight/architect-professional.html">Architect &mdash; Professional</a> are separate exams with their own blueprints, so the domains and prep courses below do not carry over.',
-    note: 'Multiple-choice <em>and</em> multiple-response; every item states how many responses to select. Closed book, English only. Delivered by Pearson VUE — online proctored or at a test centre.',
-    facts: [
-      { k: 'Code', v: 'CCDV-F' },
-      { k: 'Questions', v: '53' },
-      { k: 'Time', v: '120 min' },
-      { k: 'Pass', v: '720 / 1000' },
-      { k: 'Fee', v: '$125' },
-      { k: 'Valid', v: '12 months' },
-    ],
-    domains: [
-      // Quoted so a whole-number weight keeps the blueprint's decimal — 11.0,
-      // not 11 — next to the seven fractional rows.
-      { n: '01', name: 'Agents and Workflows', weight: '14.7' },
-      { n: '02', name: 'Applications and Integration', weight: '33.1' },
-      { n: '03', name: 'Claude Code', weight: '3.1' },
-      { n: '04', name: 'Eval, Testing and Debugging', weight: '2.6' },
-      { n: '05', name: 'Model Selection and Optimization', weight: '16.8' },
-      { n: '06', name: 'Prompt and Context Engineering', weight: '11.0' },
-      { n: '07', name: 'Security and Safety', weight: '8.1' },
-      { n: '08', name: 'Tools and MCPs', weight: '10.6' },
-    ],
+    group: 'Video',
     items: [
       {
-        n: '01',
-        label: 'Official prep path finished',
-        detail: `Five modules, about 12 hours 40 minutes. Not required, and the only material written against the Developer blueprint. ${extLink('https://anthropic-partners.skilljar.com/path/claude-certified-developer-foundations', 'Prep path')}`,
-      },
-      {
-        n: '02',
-        label: 'Read the exam guide end-to-end',
-        detail: `v1.0, effective July 2026. Source of truth. Not skimmed. ${extLink('https://anthropic-partners.skilljar.com/claude-certified-developer-foundations-certification', 'Official guide')} · <a href="guides/developer-en.html">Ravn study guide</a>`,
-      },
-      {
-        n: '03',
-        label: 'Can name and explain all 8 domains',
-        detail: 'Without notes. Applications and Integration alone is a third of the exam, while Claude Code and Eval together are under 6% — study to the weights above, not to the course hours.',
-      },
-      {
-        n: '04',
-        label: 'Drilled the question bank by domain',
-        detail: 'Work the <a href="practical/bank-developer-en.html">question bank</a> a domain at a time and read the explanation on every miss. Officially there are three sample items with full rationale in Section 8 of the exam guide — read those in the source, since the answer key is the clearest signal available about how items are built.',
-      },
-      {
-        n: '05',
-        label: 'Practice material worked through',
-        detail: 'Draw a full 53-question set from the <a href="practical/developer-en.html">Developer practice exam</a> under time. The CCAR-F exam is a different blueprint — do not substitute it. No cheatsheet ships for this track yet.',
-      },
-      {
-        n: '06',
-        label: 'Built it, not just read it',
-        detail: 'One reference application you wrote yourself: the agent loop, a tool schema, a consumed stream, batch and caching, and a trace you read to find a failing step.',
-      },
-      {
-        n: '07',
-        label: 'Registered and slot booked',
-        detail: `Check out in Partner Academy with your partner-company email so the tier discount applies, then schedule in Pearson VUE using the credentials it emails you. Reschedule 24h+ ahead or forfeit the fee — a no-show forfeits it too. ${extLink('https://anthropic-partners.skilljar.com/claude-certified-developer-foundations-certification', 'Register')}`,
-      },
-      {
-        n: '08',
-        label: 'OnVUE system test passed',
-        detail: `On the actual machine and network you will use. Webcam, mic, and OnVUE domains reachable. Corporate networks often block them — a test centre is the safer fallback. ${extLink('https://www.pearsonvue.com/us/en/anthropic.html', 'Pearson VUE')}`,
-      },
-      {
-        n: '09',
-        label: 'Workspace ready',
-        detail: 'Government photo ID matching your registration name, exactly. Quiet room, no second monitor, phone away. You must accept the non-disclosure agreement before the exam starts; declining ends the session with no refund.',
-      },
-      {
-        n: '10',
-        label: 'You would expect to pass right now',
-        detail: 'Not hope. Expect.',
-      },
-    ],
-    resources: [
-      {
-        group: 'Ravn materials',
-        items: [
-          { name: 'Study guide', href: 'guides/developer-en.html', note: 'The full Developer guide, English only.', internal: true },
-          { name: 'Practice exam', href: 'practical/developer-en.html', note: '53 questions drawn fresh on every attempt from a bank of 475, weighted to the eight domains and scored to 1000.', internal: true },
-          { name: 'Question bank', href: 'practical/bank-developer-en.html', note: 'All 475 questions as a browsable list, filtered by domain and searched by text, with the explanation on every item.', internal: true },
-        ],
-      },
-      {
-        group: 'Official preparation',
-        items: [
-          {
-            name: 'Developer prep path',
-            href: 'https://anthropic-partners.skilljar.com/path/claude-certified-developer-foundations',
-            note: 'Five modules, about 12 hours 40 minutes. Organised by topic, not by domain.',
-          },
-          {
-            name: 'Certification and registration page',
-            href: 'https://anthropic-partners.skilljar.com/claude-certified-developer-foundations-certification',
-            note: 'The exam guide and the checkout that unlocks Pearson VUE scheduling.',
-          },
-          {
-            name: 'Certification FAQ',
-            href: 'https://anthropic-partners.skilljar.com/page/faq-certifications',
-            note: 'Eligibility, retakes, validity, proctoring, and badging.',
-          },
-          {
-            name: 'Computer and network setup',
-            href: 'https://anthropic-partners.skilljar.com/page/computer-and-network-setup',
-            note: 'Read this before you book online proctoring.',
-          },
-        ],
+        name: 'CCAF study playlist',
+        href: 'https://www.youtube.com/playlist?list=PLmiDJB5zE0KGwFtDCSqHfQG7SV6VeQ_31',
+        note: 'Community-curated audiovisual material.',
       },
     ],
   },
@@ -1256,7 +930,7 @@ ${preflightScript(track)}`;
 async function buildPreflight() {
   const out = path.join(DOCS, 'preflight');
   await ensureDir(out);
-  for (const track of PREFLIGHT_TRACKS) {
+  for (const track of TRACKS.map(checklist)) {
     const html = pageShell({
       title: track.title,
       lang: 'en',
@@ -1271,18 +945,8 @@ async function buildPreflight() {
 
 async function buildGuides() {
   const searchDocs = [];
-  const guides = [
-    ...LANGS.map(l => ({ ...l, output: l.code })),
-    ...PROFESSIONAL_GUIDES,
-    ...DEVELOPER_GUIDES,
-    ...ASSOCIATE_GUIDES,
-  ];
-  for (const l of guides) {
+  for (const l of GUIDES) {
     const src = path.join(ROOT, l.guide);
-    if (!(await exists(src))) {
-      console.warn(`skip ${l.code}: ${l.guide} not found`);
-      continue;
-    }
     const md = await fs.readFile(src, 'utf8');
     const ui = GUIDE_UI[l.code] || GUIDE_UI.en;
 
@@ -1301,7 +965,8 @@ async function buildGuides() {
         searchDocs.push({
           id: `${l.output}#${++id}`,
           lang: l.code,
-          heading: currentHeading,
+          heading: headingText(currentHeading),
+          examCode: l.examCode,
           body: buffer.slice(0, 400),
           url: `guides/${l.output}.html#${currentHeadingId}`,
         });
@@ -1325,7 +990,8 @@ async function buildGuides() {
     headingSlug = createSlugger();
     anchorLabel = ui.anchor;
     pageHref = `guides/${l.output}.html`;
-    const html = marked.parse(md);
+    // The global base URL would otherwise send Markdown #links to the home page.
+    const html = marked.parse(md).replaceAll('href="#', `href="${pageHref}#`);
     const out = path.join(DOCS, 'guides', `${l.output}.html`);
     await ensureDir(path.dirname(out));
     // A guide reader has exactly one matching practice exam, so its bank is
@@ -1333,7 +999,7 @@ async function buildGuides() {
     // exam page has nothing left to download and never shows its skeleton.
     const ownBank = bankHrefs[`practical/${l.output}.html`];
     await fs.writeFile(out, pageShell({
-      title: `${l.title || l.label} — Claude Certified Architect · Ravn`,
+      title: `Claude Certified ${l.title} · Ravn`,
       lang: l.code,
       baseHref: RAVN_BASE_HREF,
       extraHead: ownBank ? `<link rel="prefetch" as="fetch" href="${ownBank}">
@@ -1342,7 +1008,7 @@ async function buildGuides() {
     }));
   }
 
-  const mini = new MiniSearch({ fields: ['heading', 'body'], storeFields: ['heading', 'lang', 'url'] });
+  const mini = new MiniSearch({ fields: ['heading', 'body'], storeFields: ['heading', 'lang', 'url', 'examCode'] });
   mini.addAll(searchDocs);
   await fs.writeFile(path.join(DOCS, 'search-index.json'), JSON.stringify(mini.toJSON()));
 }
@@ -1405,18 +1071,17 @@ async function copyScoreReport() {
   const data = await buildScoreReportData();
   // The theme readings deep-link into the generated guide pages; a slug
   // drift would silently produce dead links, so verify them post-build.
-  const guidePages = {
-    'CCAR-P': 'guides/professional-en.html',
-    'CCDV-F': 'guides/developer-en.html',
-    'CCAO-F': 'guides/associate-en.html',
-  };
-  for (const [code, page] of Object.entries(guidePages)) {
+  for (const { code, output } of TRACKS) {
+    const page = `guides/${output}.html`;
     const html = await fs.readFile(path.join(DOCS, page), 'utf8');
-    Object.values(data.exams[code].themeReadings).flat().forEach(reading => {
+    const { readings, themeReadings } = data.exams[code];
+    [...Object.values(readings), ...Object.values(themeReadings).flat()].forEach(reading => {
       if (!html.includes(`id="${reading.href.split('#')[1]}"`)) throw new Error(`${code}: guide is missing the anchor ${reading.href}`);
     });
   }
-  await fs.copyFile(path.join(ROOT, 'scripts', 'score-report.js'), path.join(DOCS, 'score-report.js'));
+  const scripts = await Promise.all(['report-migration.js', 'score-report.js'].map(file =>
+    fs.readFile(path.join(ROOT, 'scripts', file), 'utf8')));
+  await fs.writeFile(path.join(DOCS, 'score-report.js'), scripts.join('\n'));
   await fs.writeFile(path.join(DOCS, 'score-report-data.json'), JSON.stringify(data));
   await fs.writeFile(path.join(DOCS, 'score-report.html'), pageShell({
     title: 'Score Report · Ravn',
@@ -1434,7 +1099,7 @@ async function copyExamBanks() {
   const out = path.join(DOCS, 'practical', 'data');
   await ensureDir(out);
   const kept = new Set();
-  for (const track of EXAM_TRACKS) {
+  for (const { dir: track } of TRACKS) {
     const manifest = await bankManifest(track);
     for (const rel of new Set(Object.values(manifest))) {
       const name = path.basename(rel);
@@ -1451,16 +1116,9 @@ async function copyExamBanks() {
 }
 
 async function collectBankHrefs() {
-  const pages = [
-    ...LANGS.map(l => ({ ...l, output: l.code })),
-    ...PROFESSIONAL_GUIDES,
-    ...DEVELOPER_GUIDES,
-    ...ASSOCIATE_GUIDES,
-  ];
   const map = {};
-  for (const l of pages) {
-    const track = l.test.split('/')[0];
-    const manifest = await bankManifest(track);
+  for (const l of GUIDES) {
+    const manifest = await bankManifest(l.dir);
     const exam = manifest[path.basename(l.test)];
     const bank = l.bank && manifest[path.basename(l.bank)];
     if (exam) map[`practical/${l.output}.html`] = `practical/data/${path.basename(exam)}`;
@@ -1472,59 +1130,9 @@ async function collectBankHrefs() {
 async function copyPracticalTests() {
   const out = path.join(DOCS, 'practical');
   await ensureDir(out);
-  for (const l of LANGS) {
-    const src = path.join(ROOT, l.test);
-    if (l.bank && await exists(path.join(ROOT, l.bank))) {
-      await fs.copyFile(path.join(ROOT, l.bank), path.join(out, `bank-${l.code}.html`));
-    }
-    const dest = path.join(out, `${l.code}.html`);
-    if (await exists(src)) {
-      await fs.copyFile(src, dest);
-    } else {
-      const body = `${header(l.code)}<main class="placeholder">
-        <h1>Practical exam — ${l.label}</h1>
-        <p>This practical test has not been generated yet.</p>
-        <p><a href="index.html">← back to home</a></p>
-      </main>`;
-      await fs.writeFile(dest, pageShell({
-        title: `${l.label} — Practical exam (pending) · Ravn`,
-        lang: l.code,
-        baseHref: RAVN_BASE_HREF,
-        body,
-      }));
-    }
-  }
-}
-
-// Single-language exams are keyed on `output`
-// (professional-en.html, developer-en.html, associate-en.html), never on `code` — their entries
-// use code 'en', which would overwrite the Foundations English exam that
-// copyPracticalTests() just wrote.
-async function copyProfessionalExams() {
-  const out = path.join(DOCS, 'practical');
-  await ensureDir(out);
-  for (const l of [...PROFESSIONAL_GUIDES, ...DEVELOPER_GUIDES, ...ASSOCIATE_GUIDES]) {
-    if (!l.test) continue;
-    const src = path.join(ROOT, l.test);
-    if (l.bank && await exists(path.join(ROOT, l.bank))) {
-      await fs.copyFile(path.join(ROOT, l.bank), path.join(out, `bank-${l.output}.html`));
-    }
-    const dest = path.join(out, `${l.output}.html`);
-    if (await exists(src)) {
-      await fs.copyFile(src, dest);
-    } else {
-      const body = `${header(l.code)}<main class="placeholder">
-        <h1>${l.title || l.label} practice exam</h1>
-        <p>This practice exam has not been generated yet.</p>
-        <p><a href="index.html">← back to home</a></p>
-      </main>`;
-      await fs.writeFile(dest, pageShell({
-        title: `${l.label} — Professional practice exam (pending) · Ravn`,
-        lang: l.code,
-        baseHref: RAVN_BASE_HREF,
-        body,
-      }));
-    }
+  for (const l of GUIDES) {
+    await fs.copyFile(path.join(ROOT, l.bank), path.join(out, `bank-${l.output}.html`));
+    await fs.copyFile(path.join(ROOT, l.test), path.join(out, `${l.output}.html`));
   }
 }
 
@@ -1564,7 +1172,8 @@ async function copyPdfs() {
 
 async function writeIndex() {
   await fs.writeFile(path.join(DOCS, 'index.html'), pageShell({
-    title: 'Claude Certified Architect · Ravn',
+    title: 'Claude certification study guides and practice exams · Ravn',
+    extraHead: '<meta name="description" content="Prepare for Claude Certified Architect, Developer and Associate exams with free study guides, weighted practice exams, question banks and score report review.">',
     lang: 'en',
     baseHref: RAVN_BASE_HREF,
     body: `${header('en')}${landing()}`,
@@ -1577,13 +1186,14 @@ async function main() {
   const appSource = await fs.readFile(path.join(DOCS, 'app.js'));
   const appVersion = createHash('sha256').update(appSource).digest('hex').slice(0, 12);
   appHref = `app.js?v=${appVersion}`;
+  for (const track of TRACKS) track.questions = await readExamBank(track.dir, 'exam_en.html');
   await collectBankHrefs();
   await copyBrowserDependencies();
+  await fs.copyFile(path.join(ROOT, 'THIRD_PARTY_NOTICES.txt'), path.join(DOCS, 'THIRD_PARTY_NOTICES.txt'));
   await writeIndex();
   await buildGuides();
   await copyScoreReport();
   await copyPracticalTests();
-  await copyProfessionalExams();
   await copyExamBanks();
   await copyCheatsheets();
   await buildPreflight();

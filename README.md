@@ -1,351 +1,95 @@
-# Claude Certified Architect · Ravn Edition
+# Claude certification study guides · Ravn Edition
 
-Ravn-curated study materials for Claude certifications, in English, Spanish, and Portuguese.
+[Open the study site](https://ravnhq.github.io/claude-certified-architect/) to choose a guide, search the questions or take a timed practice exam. Each track has a readiness checklist, a question bank with explanations and a study plan you can personalize with a Pearson score report.
 
-**Read online: <https://ravnhq.github.io/claude-certified-architect/>**
+## Choose a track
 
-The site has a language switcher (EN / ES / PT), full-text search, and a dark mode.
+| Guide | Best fit | Practice | English bank | Exam fee |
+|---|---|---:|---:|---:|
+| [Architect Foundations](ccaf/guide_en.md) · CCAR-F | Building with the Claude API, Agent SDK, Claude Code and MCP | [60 items](https://ravnhq.github.io/claude-certified-architect/practical/en.html) | [799](https://ravnhq.github.io/claude-certified-architect/practical/bank-en.html) | $125 |
+| [Architect Professional](ccap/guide_en.md) · CCAR-P | Evaluating, designing and governing production systems | [70 items](https://ravnhq.github.io/claude-certified-architect/practical/professional-en.html) | [596](https://ravnhq.github.io/claude-certified-architect/practical/bank-professional-en.html) | $175 |
+| [Developer Foundations](ccdf/guide_en.md) · CCDV-F | Implementing and debugging applications, workflows and agents | [70 items](https://ravnhq.github.io/claude-certified-architect/practical/developer-en.html) | [673](https://ravnhq.github.io/claude-certified-architect/practical/bank-developer-en.html) | $125 |
+| [Developer Professional](ccdp/guide_en.md) · CCDV-P | Operating agents at scale, diagnosing incidents and measuring quality | [70 items](https://ravnhq.github.io/claude-certified-architect/practical/developer-professional-en.html) | [270](https://ravnhq.github.io/claude-certified-architect/practical/bank-developer-professional-en.html) | $175 |
+| [Associate Foundations](ccaof/guide_en.md) · CCAO-F | Applying Claude to everyday work, verifying outputs and managing data | [70 items](https://ravnhq.github.io/claude-certified-architect/practical/associate-en.html) | [822](https://ravnhq.github.io/claude-certified-architect/practical/bank-associate-en.html) | $99 |
 
-Before you book a Foundations slot, work through the
-[preflight checklist](https://ravnhq.github.io/claude-certified-architect/preflight/en.html):
-ten readiness checks, the exam blueprint, and a list of practice material. Your ticks stay in
-the browser.
+Architect Foundations also includes [34 hands-on exercises](ccaf/exercises/README.md), an [offline lab](ccaf/exercises/practice-lab.html) and study translations. The Spanish and Portuguese banks each cover the same 136 guide and mock questions. The four other tracks are in English.
 
-## Choose your track
-
-| Track | Exam code | Best fit | What this repo gives you |
-|---|---|---|---|
-| **Architect – Foundations** | CCAR-F | Practitioners building with Claude Code, the Claude Agent SDK, the Claude API, and MCP | Study guide, practice exam, and cheatsheet in EN / ES / PT, plus the preflight checklist |
-| **Architect – Professional** | CCAR-P | Architects responsible for production AI architecture, evaluation, governance, and lifecycle decisions | English study guide and a 63-question practice exam |
-| **Developer – Foundations** | CCDV-F | Engineers building and shipping production applications, agents, and workflows on the Claude platform | English study guide and a 53-question practice exam |
-| **Associate – Foundations** | CCAO-F | Professionals using Claude for research, analysis, drafting, planning, and workflow improvement | English study guide, 60-question practice exam, and 758-question bank |
-
-The four exams use different blueprints. Architect Foundations has five domains, Developer eight,
-Professional seven, and Associate seven. Foundations material does not represent Professional coverage, and the
-reverse is equally true; the same holds between every pair of tracks.
-
-> **Professional, Developer, and Associate material is English only.** Anthropic delivers those exams and
-> their prep content in English and prohibits browser translation during proctored testing, so
-> ES/PT tracks would train against wording the exams never use. The Foundations material stays
-> tri-language.
-
-## Exam facts
-
-Exam-structure figures below come from the official exam guides, which are the authoritative
-source and which Anthropic marks subject to change. Delivery and language rules (Pearson VUE,
-English only) come from the official [certification FAQ](https://anthropic-partners.skilljar.com/page/faq-certifications),
-not the guides.
-
-| | Architect – Foundations | Architect – Professional | Developer – Foundations | Associate – Foundations |
+| Architect Foundations | Guide | Printable PDF | Practice | Cheatsheet |
 |---|---|---|---|---|
-| Exam code | CCAR-F | CCAR-P | CCDV-F | CCAO-F |
-| Items | 60 | 63 | 53 | 60 |
-| Time | 120 minutes | 120 minutes | 120 minutes | 120 minutes |
-| Passing score | 720 on a 100–1,000 scale | 720 on a 100–1,000 scale | 720 on a 100–1,000 scale | 720 on a 100–1,000 scale |
-| List fee | $125 USD | $175 USD | $125 USD | $99 USD |
-| Validity | 12 months | 12 months | 12 months | 12 months |
-| Prerequisites | None | None | None | None |
-| Delivery | Proctored by Pearson VUE, English only | Proctored by Pearson VUE, English only | Proctored by Pearson VUE, English only | Proctored online or at a test center |
+| English | [Guide](ccaf/guide_en.md) | [PDF](https://ravnhq.github.io/claude-certified-architect/pdf/guide_en.pdf) | [Exam](https://ravnhq.github.io/claude-certified-architect/practical/en.html) | [Cheatsheet](https://ravnhq.github.io/claude-certified-architect/cheatsheet/en.html) |
+| Español | [Guía](ccaf/guide_es.md) | [PDF](https://ravnhq.github.io/claude-certified-architect/pdf/guide_es.pdf) | [Examen](https://ravnhq.github.io/claude-certified-architect/practical/es.html) | [Resumen](https://ravnhq.github.io/claude-certified-architect/cheatsheet/es.html) |
+| Português | [Guia](ccaf/guide_pt.md) | [PDF](https://ravnhq.github.io/claude-certified-architect/pdf/guide_pt.pdf) | [Simulado](https://ravnhq.github.io/claude-certified-architect/practical/pt.html) | [Resumo](https://ravnhq.github.io/claude-certified-architect/cheatsheet/pt.html) |
 
-**No course is required to sit any of the exams.** The credential is awarded on exam performance
-alone. Anthropic publishes free prep courses, and they help, but they are not a gate.
+## Before you book
 
-**On the fee.** $125 and $175 are the list prices in the exam guides. The amount at checkout
-reflects any discount for your partner tier, so what you pay may be lower — per the FAQ,
-Registered-tier partners pay full price, Select/Preferred/Global Premier partners get 50% off,
-and through August 31, 2026 Global Premier partners pay nothing. Foundations cost $99 until the
-price rose to $125 on June 30, 2026; registrations before that date paid the lower price.
+Reviewed December 31, 2026. Check [Anthropic’s certification FAQ](https://anthropic-partners.skilljar.com/page/faq-certifications) for policy changes and [Partner Academy](https://anthropic-partners.skilljar.com/page/partner-certifications) for registration and prep courses.
 
-### Policies worth knowing before you register
+- Candidates must be at least 18, work at a Claude Partner Network organization and register with a recognized company email. Check regional and payment eligibility. Associate does not count toward partner tier eligibility.
+- No course or earlier certification is required. The list fees above are in USD per attempt. Confirm your name against your valid government photo ID, continue to Pearson through single sign-on and check the final price after any partner discount.
+- Choose online proctoring through OnVUE or a test center. Confirm English or Japanese availability for the appointment. Exams are closed book and browser translation is prohibited.
+- Allow about **135 minutes** for the appointment, including **120 minutes** of testing. To change or cancel, allow at least **48 hours for a test center** or **one hour for OnVUE**. A late change or no-show forfeits the fee.
+- Each exam allows four attempts per rolling 12 months. After a failure, wait 14 days, then 30, then 90. Credentials last 12 months. On-time renewal uses a free, non-proctored assessment. A lapsed credential requires a full exam at full fee.
 
-- Up to **4 attempts** per exam in a rolling 12-month period. The fee applies to each attempt.
-- Retake waits after a failure: **14 days**, then **30**, then **90**.
-- Reschedule or cancel **more than 24 hours ahead**. Inside 24 hours, or a no-show, forfeits the fee.
-- Bring a valid, unexpired **government photo ID** whose name matches your registration exactly.
-- Renewal is **free and non-proctored** if you renew on time. Let the credential lapse and you
-  retake the full exam at full fee.
+## What the simulator measures
 
-## Official access
+Anthropic’s guides give approximate weights for scored content. The simulator converts these weights to whole questions using largest remainders, with ties going to the earlier domain. The counts below are our practice allocations in guide order. Open each linked PDF for the published scope and sample questions.
 
-- Certification is restricted to members of the Anthropic Partner Network and requires
-  registration with a verified partner-company email. See [Claude Partner Network](https://claude.com/partners).
-- **Claude Certified Associate – Foundations** costs $99 and is aimed at productivity-tool users;
-  unlike the architect and developer tracks, it does not expect API development knowledge.
-  It is the one certification that does **not** count toward Claude Partner Network eligibility;
-  the other three do.
-- Register through the [Anthropic Partner Academy](https://anthropic-partners.skilljar.com/page/partner-certifications),
-  then schedule with Pearson VUE using the credentials they email you.
-- Official guides, all marked subject to change:
-  [Foundations](https://anthropic-partners.skilljar.com/claude-certified-architect-foundations-certification) ·
-  [Professional](https://everpath-course-content.s3-accelerate.amazonaws.com/instructor%2F6nizmqk8tpzpfjvt6qmmav7rh%2Fpublic%2F1783542810%2FClaude+Certified+Architect+%E2%80%93+Professional+Exam+Guide.pdf) ·
-  [Developer](https://anthropic-partners.skilljar.com/claude-certified-developer-foundations-certification) ·
-  [Associate](https://everpath-course-content.s3-accelerate.amazonaws.com/instructor%2F6nizmqk8tpzpfjvt6qmmav7rh%2Fpublic%2F1783542847%2FClaude+Certified+Associate+%E2%80%93+Foundations+Exam+Guide.pdf)
-- See also the [certification FAQ](https://anthropic-partners.skilljar.com/page/faq-certifications).
+| Official exam guide | Skills | Domain weights (%) | Scored practice questions |
+|---|---:|---|---|
+| [CCAR-F v1.2 · December 2026](https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf) | 30 | 27 / 18 / 20 / 20 / 15 | 16 / 11 / 12 / 12 / 9 |
+| [CCAR-P v1.1 · December 7](https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf) | 39 | 18 / 13 / 21 / 17 / 16 / 7 / 8 | 11 / 8 / 13 / 10 / 9 / 4 / 5 |
+| [CCDV-F v1.1 · December 7](https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161303/Claude_Certified_Developer_-_Foundations_Exam_Guide_Updated_Dec_7.pdf) | 24 | 17 / 20 / 8 / 10 / 12 / 15 / 8 / 10 | 10 / 12 / 5 / 6 / 7 / 9 / 5 / 6 |
+| [CCDV-P v1.0 · November 2026](https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161300/Claude_Certified_Developer-Professional_Exam_Guide.pdf) | 25 | 17 / 20 / 12 / 10 / 12 / 8 / 11 / 10 | 10 / 12 / 7 / 6 / 7 / 5 / 7 / 6 |
+| [CCAO-F v1.1 · December 7](https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161305/Claude_Certified_Associate_-_Foundations_Exam_Guide_Updated_Dec_7.pdf) | 21 | 15 / 20 / 15 / 18 / 15 / 17 | 9 / 12 / 9 / 11 / 9 / 10 |
 
-### Prep courses
+The December guides supersede the July blueprints. In particular, Associate now has six domains and covers troubleshooting across the skills. Developer Foundations gives Applications and Integration 20%. Architect Professional gives Integration the largest share at 21%.
 
-Anthropic publishes **seven free prep courses** for Foundations and a **five-course path** for
-Professional. None are required. Ranked by how much of the Foundations blueprint they actually
-cover: **Claude Code in Action** (Domain 3, 20%), **Introduction to Model Context Protocol**
-(Domain 2, 18%), and **Building with the Claude API** (Domains 2 and 4). Claude with Amazon
-Bedrock and Claude on Google Cloud are long and only partly on-blueprint; Claude 101 and AI
-Fluency are orientation rather than exam preparation.
+**Architect Foundations** draws 60 questions across domains. The real exam presents four of six scenarios. The simulator mixes scenarios to cover all five domains. **The other four exams** mix 60 scored questions with ten unidentified unscored questions. Answer all 70. The halfway point is question 35 at 60 minutes.
 
-- [Foundations prep courses](https://anthropic-partners.skilljar.com/page/claude-certified-architect-foundations-prep-courses)
-- [Professional prep path](https://anthropic-partners.skilljar.com/path/claude-certified-architect-professional) — 5 courses, about 12 hours
+Use **Study** for immediate explanations and **Exam** to defer feedback until the end. Multiple-response practice items require the full correct set. The practice score multiplies accuracy by 1,000 and uses 720 as a study target. Anthropic equates exam forms on a 100–1,000 scale with a passing score of 720. A practice percentage cannot predict that result. Use quick drills, individual domains and past mistakes for review.
 
-## Foundations study guides
+### Personalize practice
 
-| Language | Markdown | PDF |
-|---|---|---|
-| English | [`ccaf/guide_en.md`](./ccaf/guide_en.md) | [Download](https://ravnhq.github.io/claude-certified-architect/pdf/guide_en.pdf) |
-| Spanish | [`ccaf/guide_es.md`](./ccaf/guide_es.md) | [Download](https://ravnhq.github.io/claude-certified-architect/pdf/guide_es.pdf) |
-| Portuguese | [`ccaf/guide_pt.md`](./ccaf/guide_pt.md) | [Download](https://ravnhq.github.io/claude-certified-architect/pdf/guide_pt.pdf) |
+[Open the score-report reader](https://ravnhq.github.io/claude-certified-architect/score-report.html) and select a Pearson PDF. Review any ambiguous matches, open the recommended readings, then start a 60-question drill weighted toward weaker areas. The reader supports all five exams. Where a report provides section percentages, they apply to the skills in that section.
 
-PDFs are generated fresh on every deploy from the current markdown sources.
+The PDF stays on your device. Your browser saves matched scores and practice progress. Use **Report details → Delete saved study data** to clear the plan and targeted practice. A shared study link includes your scores. Older plans with ambiguous task mappings require a fresh report.
 
-## Foundations practice exam
+## Practice sources
 
-A self-paced HTML quiz that runs entirely in your browser. Each attempt draws **12 random
-questions per domain — 60 in total**. The English bank holds 607 items: the 76 scenario
-questions from the guide, 60 domain-style questions from the mock bank, and 471 imported
-practice items tagged to the official task statements. Spanish and Portuguese draw from the
-136 hand-authored items. The score is scaled to 1,000 with a passing cut of **720**, mirroring
-the real scale.
+The English banks contain **3,160 questions**. The 899 additions in this update include 130 original scenarios and 769 adaptations from two MIT-licensed collections.
 
-Features: a fresh 60-question draw each attempt, questions randomized within each domain, a
-**study** mode that reveals answers as you go with a rationale for every option, an **exam** mode
-that reveals at the end, per-domain breakdown against the pass threshold, and progress saved in
-`localStorage` so a refresh keeps your place. **Restart** draws a new set. A domain selector
-drills a single domain's whole bank instead, scored raw with no pass/fail verdict.
+- [Rabut’s Claude Code Training](https://github.com/rabut001/claude-code-training/tree/6013ac6d65c4ff34f91f2be4a610724aec17b085/data/questions) contributed 187 Architect Foundations, 167 Architect Professional and 180 questions for each Developer track. We used the original English editions aligned to the current guides and excluded 13 dropdown items. Answer positions were redistributed with their explanations.
+- [Amey Thakur’s Associate practice questions](https://github.com/Amey-Thakur/CLAUDE-CERTIFICATIONS/blob/e921bd2084dfcf1b6f77cb0ef95cb0975ed332df/associate-foundations/practice-questions.md) contributed 55 adapted cases with individual option explanations. See [credits and MIT notices](THIRD_PARTY_NOTICES.txt).
+- The earlier banks include 136 Architect Foundations study questions and 2,125 imported CertSafari practice records. Historical fingerprints and question IDs stay stable when items move between objectives.
 
-- [`ccaf/dist/exam_en.html`](./ccaf/dist/exam_en.html) · [`ccaf/dist/exam_es.html`](./ccaf/dist/exam_es.html) · [`ccaf/dist/exam_pt.html`](./ccaf/dist/exam_pt.html)
-
-## Foundations cheatsheet
-
-A one-page reference distilling the exam into **12 recurring principles** — each with the correct
-approach and the trap to avoid — **5 questions to ask when two answers look equally good**, and a
-breakdown of the 136 hand-authored questions by domain, with weights and answer-letter distribution.
-
-- [`ccaf/dist/cheatsheet_en.html`](./ccaf/dist/cheatsheet_en.html) · [`ccaf/dist/cheatsheet_es.html`](./ccaf/dist/cheatsheet_es.html) · [`ccaf/dist/cheatsheet_pt.html`](./ccaf/dist/cheatsheet_pt.html)
-
-## Associate study guide and practice exam
-
-[`ccaof/guide_en.md`](./ccaof/guide_en.md) · [read online](https://ravnhq.github.io/claude-certified-architect/guides/associate-en.html)
-
-The guide covers all **30 official objectives** across prompting, output validation, product and
-model selection, workflow integration, configuration and knowledge management, governance, and
-troubleshooting. It includes the official exam facts and policies, sample-question lessons, a
-four-week plan, and current official Anthropic product references.
-
-Each practice attempt draws **60 questions** in the official proportions: **8 / 13 / 7 / 10 /
-7 / 9 / 6** by domain. The local bank contains **758 unique public practice records**, covering
-all 30 objectives. CertSafari advertises 757 questions; the export also contains one distinct
-public sample variant. Multiple-response items are scored
-all-or-nothing.
-
-- [`ccaof/dist/exam_en.html`](./ccaof/dist/exam_en.html)
-- [`ccaof/dist/bank_en.html`](./ccaof/dist/bank_en.html)
-
-> **Third-party practice content, not live exam content.** The questions and answer keys were
-> collected from CertSafari's public browser experience and have not been independently verified
-> by Anthropic or Ravn. Use the official guide and primary sources when they conflict.
-
-## Developer study guide
-
-[`ccdf/guide_en.md`](./ccdf/guide_en.md) · [read online](https://ravnhq.github.io/claude-certified-architect/guides/developer-en.html)
-
-Covers the **eight-domain Developer – Foundations blueprint (CCDV-F)**: agents and workflows, applications and integration, Claude Code, eval and debugging, model selection and optimization, prompt and context engineering, security and safety, and tools and MCPs. It turns the official objectives into a practical preparation plan with the exam and policy details and the decision rules the blueprint rewards — without reproducing or predicting live exam content.
-
-## Developer practice exam
-
-Draws **53 questions per attempt**, weighted to the official domain percentages:
-
-| Domain | Weight | Drawn |
-|---|---:|---:|
-| 1. Agents and Workflows | 14.7% | 8 |
-| 2. Applications and Integration | 33.1% | 17 |
-| 3. Claude Code | 3.1% | 2 |
-| 4. Eval, Testing, and Debugging | 2.6% | 1 |
-| 5. Model Selection and Optimization | 16.8% | 9 |
-| 6. Prompt and Context Engineering | 11.0% | 6 |
-| 7. Security and Safety | 8.1% | 4 |
-| 8. Tools and MCPs | 10.6% | 6 |
-| **Total** | **100%** | **53** |
-
-The bank behind that draw is several times the size of one
-attempt, so repeat attempts overlap little. Every item is tagged to one of the 25 official
-objectives and records which one. About 20% are **multiple-response** items, scored
-all-or-nothing and stating how many responses to select. Scoring uses the real **720** cut with
-a per-domain breakdown, on the same engine as the other two tracks. A domain selector drills a
-single domain's whole bank instead, scored raw with no pass/fail verdict.
-
-- [`ccdf/dist/exam_en.html`](./ccdf/dist/exam_en.html)
-
-> **Not real exam content.** These items rehearse the reasoning the blueprint rewards; they do
-> not predict or reproduce the live item bank.
-
-## Professional study guide
-
-[`ccap/guide_en.md`](./ccap/guide_en.md) · [read online](https://ravnhq.github.io/claude-certified-architect/guides/professional-en.html)
-
-Reproduces all **38 official objectives** across the seven domains, with the exam and policy
-details, the official prep path, a breakdown of the three official sample questions, and the
-official source list. Each domain section covers the decision rules and failure modes the
-blueprint rewards, not just the objective titles.
-
-## Professional practice exam
-
-Draws **63 questions per attempt**, weighted to the official domain percentages:
-
-| Domain | Weight | Drawn |
-|---|---:|---:|
-| 1. Solution Design & Architecture | 17% | 11 |
-| 2. Claude Models, Prompting & Context Engineering | 13% | 8 |
-| 3. Integration | 19% | 12 |
-| 4. Evaluation, Testing & Optimization | 16% | 10 |
-| 5. Governance, Safety & Risk Management | 14% | 9 |
-| 6. Stakeholder Communication & Lifecycle Management | 14% | 9 |
-| 7. Developer Productivity & Operational Enablement | 7% | 4 |
-| **Total** | **100%** | **63** |
-
-The bank behind that draw is several times the size of one
-attempt, so repeat attempts overlap little. Every item is tagged to one of the 38 official
-objectives and records which one. About a quarter are **multiple-response** items, scored
-all-or-nothing and stating how many responses to select. Scoring uses the real **720** cut with
-a per-domain breakdown. A domain selector drills a single domain's whole bank instead, scored
-raw with no pass/fail verdict.
-
-- [`ccap/dist/exam_en.html`](./ccap/dist/exam_en.html)
-
-> **Not real exam content.** These items rehearse the reasoning the blueprint rewards; they do
-> not predict or reproduce the live item bank.
-
-## How to use
-
-1. Choose your track.
-2. **Foundations** — pick a language, work the scenarios, then alternate practice exam and
-   cheatsheet. Run the preflight checklist before you book.
-3. **Developer** — read the guide, map your experience against the 25 objectives, then drill the
-   practice exam. The domain weighting is deliberately uneven (Applications and Integration is a
-   third of the exam), so check the per-domain breakdown before booking.
-4. **Professional** — read the official guide first, map your experience against the 38
-   objectives, build one end-to-end reference system, then rehearse trade-offs under time
-   pressure. Use exam mode for the timed run and study mode to read the rationale on every miss.
-5. **Associate** — work through the 30 objective sections, practice output verification and
-   governance decisions, then alternate timed 60-question attempts with objective-level drills.
-
-### Review a score report
-
-Upload a score-report PDF to get a personalized study guide and practice exam automatically.
-The report stays on your device. If the exam cannot be identified, choose it; if any scores
-need correction, the page asks only for those corrections. Report details remain available
-below the guide. Each topic card expands into an objective-specific explanation, example,
-and practical guidance. All four exams are supported: Architect Foundations (CCAR-F),
-Architect Professional (CCAR-P), Developer Foundations (CCDV-F), and Associate Foundations
-(CCAO-F). The Associate report prints one percentage per section rather than per objective;
-each section score is applied to every objective in its domain (section titles are mapped in
-`ccaof/data/objectives.json` as `report_section`).
-
-Objective scores and personalized exam progress are saved in this browser on this device,
-so the guide and attempt can be resumed after closing the tab. The PDF and candidate details
-are not saved. Use **Report details → Delete saved study data** to clear the personalized
-guide and attempt. Clearing browser data also removes them; they do not sync across devices.
-
-The practice exam draws from the existing bank, favors weaker topics, and retains coverage
-across every domain in the selected blueprint. Results show practice accuracy and explanations, not an official
-score prediction.
-
-## Design
-
-[DESIGN.md](./DESIGN.md) documents the current Ravn identity, extracted with Firecrawl
-and checked against the live site. The shared fonts live in `docs/assets/` and every page
-links `docs/assets/fonts.css`; edit generator styles and regenerate every exam, bank, and
-cheatsheet after design changes.
+These are independent practice materials. Anthropic has not endorsed them or verified their answers. Automated checks cover structure, keys and objective coverage. They cannot establish the factual accuracy of every rationale. Use the official guides for exam scope and the product documentation linked in each guide for current behavior.
 
 ## Build and test
 
 ```bash
-npm install --no-save marked@13.0.3 minisearch@7.2.0 pdfjs-dist@4.10.38 md-to-pdf html-minifier-terser@7.2.0   # pinned build dependencies
-
-python3 utils/build_exam_html.py               # → ccaf/dist/exam_{en,es,pt}.html + data/*.json
-python3 utils/build_exam_html.py en es         # specific languages
-python3 utils/import_practice_bank.py          # corpus + tags → ccap,ccdf,ccaof data/questions.json
-python3 utils/build_professional_exam.py       # → ccap/dist/exam_en.html
-python3 utils/build_developer_exam.py          # → ccdf/dist/exam_en.html
-python3 utils/build_associate_exam.py          # → ccaof/dist/exam_en.html
-python3 utils/build_cheatsheet.py              # → ccaf/dist/cheatsheet_{en,es,pt}.html
-node scripts/build-pages.mjs                   # → docs/ site
-node scripts/minify-docs.mjs                   # minify docs/ in place — always last
-node scripts/serve-docs.mjs                    # serve docs/ gzipped, under its <base href>
-
-python3 utils/validate_professional_bank.py    # CCAR-P bank vs. official blueprint
-python3 utils/validate_developer_bank.py       # CCDV-F bank vs. official blueprint
-python3 utils/validate_associate_bank.py       # CCAO-F bank vs. official blueprint
-node utils/test_exam_engine.mjs                # engine checks (Foundations + Professional pages)
-node utils/test_exam_render.mjs                # render checks
+npm install --no-save marked@13.0.3 minisearch@7.2.0 pdfjs-dist@4.10.38 md-to-pdf html-minifier-terser@7.2.0
+python3 utils/build_exam_html.py
+python3 utils/build_tracks.py
+python3 utils/build_cheatsheet.py
+node utils/test_exam_engine.mjs
+node utils/test_exam_render.mjs
+node scripts/build-pages.mjs
+node utils/test_score_report.mjs
+node scripts/minify-docs.mjs
+node scripts/serve-docs.mjs
 ```
 
-Each validator fails on a bad answer key, an objective absent from the official guide, a stem
-that states a different number of answers than its key, or a domain whose bank is smaller than
-its draw. An objective no item covers is reported as a warning, since the CCAR-P, CCDV-F, and CCAO-F
-banks are imported rather than commissioned.
+[Pages](.github/workflows/pages.yml) builds all exams and cheatsheets on every deployment. It also prints the three Architect Foundations guides into `pdf/` before the site build. The server mounts the site at `/claude-certified-architect/`. See [DESIGN.md](DESIGN.md) for the shared typography and component rules.
 
-An exam page does not carry its questions: `render_page` writes them to
-`<track>/dist/data/<store-key>-<hash>.json` and the page fetches that at boot, so a practice
-page and its `bank-` twin — which share a hash — download one copy between them instead of
-475 KB each. `<track>/dist/banks.json` records which file each page uses; `build-pages.mjs`
-and `build_cheatsheet.py` read the questions from there rather than from the generated markup.
+## Maintaining the banks
 
-The Foundations, Professional, and Associate exams and the site regenerate on every deploy. The Developer
-exam and the cheatsheet ship their committed HTML — re-run their generators only when editing
-their content, and keep the cheatsheet stats in sync with `ccaf/data/domains.json` and
-`utils/exam_data.py` (`DOMAIN_NAMES`).
+Each track keeps its guide alongside `sources/` for the official PDF, `data/` for reviewed questions and objectives, and `dist/` for generated pages. Edit the sources and regenerate. Each exam and its bank share one content-hashed JSON file listed in `dist/banks.json`.
 
-## Repository layout
-
-Each exam owns a top-level directory with the same internal shape:
-
-| | CCAF (CCAR-F) | CCAP (CCAR-P) | CCDF (CCDV-F) | CCAOF (CCAO-F) |
-|---|---|---|---|---|
-| Study guide | `ccaf/guide_{en,es,pt}.md` | `ccap/guide_en.md` | `ccdf/guide_en.md` | `ccaof/guide_en.md` |
-| Question data | `ccaf/data/` | `ccap/data/` | `ccdf/data/` | `ccaof/data/` |
-| Source material | `ccaf/sources/` | `.corpus/practice-bank/` | `ccdf/sources/`, `.corpus/practice-bank/` | `ccaof/sources/`, `.corpus/practice-bank/` |
-| Exercises | `ccaf/exercises/` | — | — | — |
-| Generated HTML | `ccaf/dist/` | `ccap/dist/` | `ccdf/dist/` | `ccaof/dist/` |
-
-`data/` holds the question banks and blueprint transcriptions; `sources/` holds third-party
-inputs like the official exam-guide PDFs; `dist/` holds generated exam and cheatsheet HTML —
-edit sources, not `dist/`. Shared tooling stays in `utils/` (importer, builders, validators,
-engine tests) and `scripts/` (site build and the practice-bank collector).
-
-The Foundations bank in `ccaf/data/questions.json` is Ravn-authored and edited by hand. The
-CCAR-P, CCDV-F, and CCAO-F banks are not: their `data/questions.json` files are
-generated by `utils/import_practice_bank.py` from the practice-bank corpus under `.corpus/practice-bank/`,
-so an edit made directly to either file is lost on the next import. The same script writes
-`ccaf/data/imported_en.json`, the imported half of the English Foundations bank, placed by
-`ccaf/data/blueprint.json` and grouped in the bank browser through `ccaf/data/objectives.json`. Each item's domain and
-objective come from the `Subdomain X.Y` label the practice bank itself puts on the question, read out of
-the captured page snapshot and checked against `objectives.json` before it is trusted.
-
-A few files are not what they look like: `ccaf/sources/mock-exam.txt` is the source for the
-60-question mock bank, and the preflight checklist has no markdown source — its content
-lives in `scripts/build-pages.mjs` (`PREFLIGHT_TRACKS`, one entry per exam) and
-`docs/preflight/` is overwritten on every build.
-
-## Contributing
-
-- Translation fixes and clarifications are welcome. Keep the heading structure aligned across
-  `ccaf/guide_en.md`, `ccaf/guide_es.md`, and `ccaf/guide_pt.md` so question extraction stays consistent.
-- Run the validators and both test scripts before opening a PR.
-- **Do not commit material from the Partner Academy courses.** That content is partner-gated.
-  Guide prose and the Foundations practice items are Ravn-authored; keep it that way. The
-  practice-bank archive under `.corpus/practice-bank/` is the tracked third-party exception — see
-  `scripts/practice-bank-collection.md` — and it is the source of the CCAR-P, CCDV-F, and CCAO-F banks,
-  which are regenerated from it by `utils/import_practice_bank.py` rather than edited by hand.
-- PDFs regenerate automatically on merge to `main` as part of the Pages deploy.
+- Architect Foundations extracts 76 scenarios from each translated guide and reads 60 items from each `mock_<lang>.json`. Keep question order and keys aligned. The shared `objective_map.json` assigns each item to one blueprint task, which also determines the domain. `objectives.json` maps score-report wording to those tasks. English adds `imported_en.json`.
+- The other four tracks use `data/questions.json`, `objectives.json` and `objective_guidance.json`. Run `python3 utils/build_tracks.py --check` to validate them without writing pages.
+- After a [practice archive refresh](scripts/practice-bank-collection.md), run `python3 utils/import_practice_bank.py all` to append unseen records. The importer retains reviewed questions and fails when new labels conflict with the blueprint. Keep historical captures separate from corrections. The Developer Professional bank has no legacy capture.
+- Keep Partner Academy course content, real exam items and personal score reports out of Git. Run the checks above before opening a PR.
 
 ## License
 
-© Ravn. Originating study materials by Paul Larionov, used and adapted under the terms of the
-upstream license.
+© Ravn. Originating study materials by Paul Larionov, used and adapted under the terms of the upstream license. Additional practice material retains the [third-party license notices](THIRD_PARTY_NOTICES.txt).

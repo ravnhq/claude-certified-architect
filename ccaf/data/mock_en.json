@@ -494,7 +494,7 @@
     "source": "mock",
     "domain": null,
     "scenario": null,
-    "situation": "The coordinator agent has `AgentDefinitions` configured for all four specialized subagents, each with appropriate descriptions, prompts, and tool restrictions. During testing, you notice the coordinator correctly reasons about when to delegate—it generates messages like \"I'll ask the web search agent to find sources on this topic\"—but no subagent execution ever occurs. The coordinator then proceeds as if the delegation happened and continues with incomplete information. Logs show no errors.",
+    "situation": "The coordinator agent has `AgentDefinitions` configured for all four specialized subagents, each with appropriate descriptions, prompts, and tool restrictions. During testing, you notice the coordinator correctly reasons about when to delegate—it generates messages like \"I'll ask the web search agent to find sources on this topic\"—but no subagent execution ever occurs. The coordinator then proceeds as if the delegation happened and continues with incomplete information. Logs show no errors. The coordinator runs with an explicit tool allowlist.",
     "question": "What is the most likely cause?",
     "options": [
       {
@@ -511,9 +511,9 @@
       },
       {
         "letter": "C",
-        "text": "The coordinator's allowedTools configuration doesn't include \"Task\", so while it can reason about delegation, it cannot invoke the tool required to spawn subagents.",
+        "text": "The coordinator’s tool set excludes the delegation tool (`Agent`, called `Task` in the exam guide).",
         "correct": true,
-        "explanation": "Correct. Without the Task tool in allowedTools, the coordinator can talk about delegating but has no way to actually call a subagent — which matches the 'reasons about it, no execution, no errors' symptom."
+        "explanation": "A description tells Claude when to delegate. The coordinator still needs access to the delegation tool. Check tool availability and permissions separately."
       },
       {
         "letter": "D",
@@ -1176,9 +1176,9 @@
       },
       {
         "letter": "C",
-        "text": "Implement a hook to intercept tool calls; when the refund process amount exceeds $500, block it and invoke human escalation.",
+        "text": "Deny refunds above $500 through `PreToolUse`, route those cases to a person and enforce the same limit in the refund service.",
         "correct": true,
-        "explanation": "Correct. Compliance-grade rules belong outside the model — a deterministic hook on the tool call is guaranteed to fire every time, independent of model behavior."
+        "explanation": "Code can block payment and trigger the handoff even when the model requests an unauthorized action. The service also protects paths outside the hook."
       },
       {
         "letter": "D",
@@ -1211,9 +1211,9 @@
       },
       {
         "letter": "C",
-        "text": "Explain the billing, confirm refund eligibility, acknowledge the system issue preventing immediate processing, and offer escalation or retry later",
+        "text": "Explain the charges and eligibility, verify the transaction status and offer escalation if the refund remains unconfirmed.",
         "correct": true,
-        "explanation": "Correct. Deliver the partial value you can (explanation + eligibility), be honest about the failure, and let the customer choose between human escalation or a retry. Classic graceful degradation."
+        "explanation": "A timeout can leave the payment outcome unknown. Reconcile before retrying and use the same idempotency key to avoid duplicate refunds."
       },
       {
         "letter": "D",
@@ -1229,7 +1229,7 @@
     "source": "mock",
     "domain": null,
     "scenario": null,
-    "situation": "A customer writes: \"I've been going back and forth on this return for days. I just want to speak to someone who can actually help me.\" The agent has confirmed via `lookup_order` that the return is straightforward—within policy and eligible for immediate processing.",
+    "situation": "A customer says, “I’ve been going back and forth for days. Can you fix this return today?” The order is eligible for immediate processing. The customer has not requested a human.",
     "question": "What should the agent do?",
     "options": [
       {
@@ -1240,15 +1240,15 @@
       },
       {
         "letter": "B",
-        "text": "Call `escalate_to_human` immediately to honor the customer's request",
+        "text": "Escalate automatically because the customer is frustrated.",
         "correct": false,
-        "explanation": "Unnecessary queueing when the issue is one tool call away. Frustrates the customer further by adding waiting to an already-simple case."
+        "explanation": "Frustration alone does not require escalation. An explicit request for a person would."
       },
       {
         "letter": "C",
         "text": "Process the refund via `process_refund` to resolve the underlying issue, then inform them it's complete",
         "correct": false,
-        "explanation": "Takes unilateral action after the customer explicitly asked to speak to someone — overrides their stated preference."
+        "explanation": "Eligibility alone does not authorize a refund on the customer’s behalf."
       },
       {
         "letter": "D",
@@ -1375,8 +1375,8 @@
       {
         "letter": "A",
         "text": "Acknowledge the frustration and ask one targeted question to understand the specific issue before escalating.",
-        "correct": true,
-        "explanation": "Correct. The customer has said 'twice' but you have no context yet. One acknowledging, focused question gives you a shot at first-contact resolution without dismissing the frustration or delaying a potential handoff."
+        "correct": false,
+        "explanation": "The customer already requested a human. Another diagnostic question delays the handoff."
       },
       {
         "letter": "B",
@@ -1386,18 +1386,18 @@
       },
       {
         "letter": "C",
-        "text": "Immediately call `escalate_to_human` with the conversation history.",
-        "correct": false,
-        "explanation": "Escalating with zero tool context creates a cold handoff where the human also starts from scratch."
+        "text": "Acknowledge the request and call `escalate_to_human` immediately with the context already available.",
+        "correct": true,
+        "explanation": "An explicit request triggers immediate handoff. Share known facts and flag gaps without further investigation."
       },
       {
         "letter": "D",
         "text": "First call `get_customer` and `lookup_order` to gather account context, then escalate to a human agent.",
         "correct": false,
-        "explanation": "Investigating without asking adds latency and doesn't respect the customer's request. A single acknowledging question is faster and more respectful."
+        "explanation": "Extra lookups delay the requested handoff."
       }
     ],
-    "correct": "A"
+    "correct": "C"
   },
   {
     "id": "m41",
@@ -1445,8 +1445,8 @@
       {
         "letter": "A",
         "text": "Extract and persist structured issue data (order IDs, amounts, statuses) into a separate context layer.",
-        "correct": false,
-        "explanation": "A sidecar context layer adds engineering and doesn't naturally preserve the conversational narrative the customer expects."
+        "correct": true,
+        "explanation": "Keep exact IDs, amounts, dates and status for each issue outside the sliding window. Reload the relevant facts when the customer changes topics."
       },
       {
         "letter": "B",
@@ -1457,8 +1457,8 @@
       {
         "letter": "C",
         "text": "Summarize earlier turns into a narrative description, preserving full message history only for the active issue.",
-        "correct": true,
-        "explanation": "Correct. Progressive summarization compresses stable resolved topics while keeping the active thread verbatim — the classic pattern for long multi-issue conversations near the context limit."
+        "correct": false,
+        "explanation": "A narrative summary can lose the exact refund amount or status when that issue becomes inactive."
       },
       {
         "letter": "D",
@@ -1467,7 +1467,7 @@
         "explanation": "A pure sliding window silently drops the refund issue (turns 1–15) from context, which is exactly what the customer is asking about."
       }
     ],
-    "correct": "C"
+    "correct": "A"
   },
   {
     "id": "m43",
@@ -1864,9 +1864,9 @@
     "options": [
       {
         "letter": "A",
-        "text": "Add a \"`calculated_total`\" field where the model sums extracted line items alongside a \"`stated_total`\" field. Flag records for human review when values differ.",
+        "text": "Extract the stated total and components. Recalculate the total in code including taxes and discounts, and flag discrepancies for review.",
         "correct": true,
-        "explanation": "Correct. Capturing both values makes the discrepancy a first-class signal — you catch OCR errors and extraction mistakes uniformly, and you can route only the mismatched 18% to humans."
+        "explanation": "An independent calculation exposes mismatches while preserving the source values for review."
       },
       {
         "letter": "B",
@@ -1894,7 +1894,7 @@
     "source": "mock",
     "domain": null,
     "scenario": null,
-    "situation": "Your pipeline uses a tool called `extract_metadata` with a JSON schema for paper details. You've also defined `lookup_citations` and `verify_doi` tools for enrichment. During testing, you notice that when users include requests like \"extract the metadata and tell me how cited it is,\" Claude sometimes calls `lookup_citations` first, which fails because it needs the DOI that `extract_metadata` would provide.",
+    "situation": "Your pipeline uses a tool called `extract_metadata` with a JSON schema for paper details. You've also defined `lookup_citations` and `verify_doi` tools for enrichment. During testing, you notice that when users include requests like \"extract the metadata and tell me how cited it is,\" Claude sometimes calls `lookup_citations` first, which fails because it needs the DOI that `extract_metadata` would provide. The selected model supports forced tool choice.",
     "question": "What's the most effective way to ensure structured metadata extraction happens first?",
     "options": [
       {
@@ -1911,13 +1911,13 @@
       },
       {
         "letter": "C",
-        "text": "Set `tool_choice` to {\"type\": \"tool\", \"name\": \"`extract_metadata`\"} and process the enrichment requests in subsequent turns after receiving the extracted metadata.",
+        "text": "Set `tool_choice` to {\"type\": \"tool\", \"name\": \"extract_metadata\"} and process the enrichment requests in subsequent turns after receiving the extracted metadata.",
         "correct": true,
-        "explanation": "Correct. `tool_choice`=specific-tool deterministically forces `extract_metadata` on the first turn. Then you hand control back to 'auto' to let the model use citations/DOI enrichment with the metadata in context."
+        "explanation": "Force the named tool on the first request only, validate its result and then enable enrichment. On models that reject forced choice, separate the stages in application code."
       },
       {
         "letter": "D",
-        "text": "Set `tool_choice` to {\"type\": \"tool\", \"name\": \"`extract_metadata`\"} for every API call in the pipeline, ensuring Claude always extracts metadata before any enrichment can occur.",
+        "text": "Set `tool_choice` to {\"type\": \"tool\", \"name\": \"extract_metadata\"} for every API call in the pipeline, ensuring Claude always extracts metadata before any enrichment can occur.",
         "correct": false,
         "explanation": "Pinning `extract_metadata` on every call prevents the enrichment tools from ever being used."
       }
@@ -2016,15 +2016,15 @@
       },
       {
         "letter": "C",
-        "text": "Submit batches every 4 hours containing documents from that window",
+        "text": "Submit batches every four hours and reserve a fallback for expired requests.",
         "correct": true,
-        "explanation": "Correct. Max 4-hour wait + up to 24-hour batch SLO = 28-hour worst case, leaving a 2-hour cushion under the 30-hour SLA to absorb batch variance and hit 99.9%."
+        "explanation": "Four hours plus the 24-hour batch window leaves two hours to recover. Track expiry and measure fallback performance against the 99.9% target."
       },
       {
         "letter": "D",
         "text": "Use the real-time API for all documents instead of batch processing",
         "correct": false,
-        "explanation": "Meets SLA trivially but throws away the 50% cost saving the question asks you to capture."
+        "explanation": "Synchronous processing alone forfeits the batch discount and provides no automatic SLA guarantee."
       }
     ],
     "correct": "C"

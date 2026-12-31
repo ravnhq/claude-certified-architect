@@ -2,7 +2,8 @@
   const PDF_WORKER = new URL("./vendor/pdfjs/pdf.worker.min.mjs", import.meta.url).toString();
   const REPORT_TARGET_KEY = "ccaf-score-report-target";
   const REPORT_CLEARED_KEY = "ccaf-score-report-target:cleared";
-  const REPORT_VERSION = 2;
+  const REPORT_VERSION = 3;
+  const LEGACY_NOTICE = "The exam objectives have changed. Upload your score report PDF again to match your results to the current guide.";
   // Every targeted practice page whose saved attempt this feature owns. The
   // report reader launches the English page per exam, and the localized
   // Foundations pages share the Foundations attempt. Keep this list explicit
@@ -13,6 +14,7 @@
     "ccaf-exam-pt:targeted",
     "ccarp-exam-en:targeted",
     "ccdvf-exam-en:targeted",
+    "ccdvp-exam-en:targeted",
     "ccaof-exam-en:targeted",
   ]);
   const MAX_FILE_BYTES = 20 * 1024 * 1024;
@@ -22,6 +24,7 @@
     "CCAR-F": Object.freeze({ code: "CCAR-F", name: "Claude Certified Architect Foundations" }),
     "CCAR-P": Object.freeze({ code: "CCAR-P", name: "Claude Certified Architect Professional" }),
     "CCDV-F": Object.freeze({ code: "CCDV-F", name: "Claude Certified Developer Foundations" }),
+    "CCDV-P": Object.freeze({ code: "CCDV-P", name: "Claude Certified Developer Professional" }),
     "CCAO-F": Object.freeze({ code: "CCAO-F", name: "Claude Certified Associate Foundations" }),
   });
 
@@ -146,11 +149,12 @@
 
   // Section titles (exam domains) the report may print in place of objectives.
   function sectionMatches(data) {
+    const normalize = text => normalizeObjectiveText(text).replace(/&/g, "and").replace(/,/g, "");
     const byText = new Map();
     Object.entries(data.sections || {}).forEach(([domain, names]) => {
-      names.forEach(text => byText.set(normalizeObjectiveText(text), domain));
+      names.forEach(text => byText.set(normalize(text), domain));
     });
-    return text => byText.get(normalizeObjectiveText(text)) || null;
+    return text => byText.get(normalize(text)) || null;
   }
 
   function domainObjectiveIds(domain) {
@@ -411,7 +415,7 @@
     return definition ? { code: definition.code, name: definition.name } : null;
   }
 
-  function parseSavedReport(raw) {
+  function parseSavedReport(raw, notify = false) {
     if (!raw) return null;
     try {
       const payload = JSON.parse(raw);
@@ -419,18 +423,14 @@
       // Accepting it here lets the first durable read migrate old candidates.
       const identity = payload && payload.v === 1
         ? reportIdentity(EXAM_DEFINITIONS["CCAR-F"])
-        : (payload && payload.v === REPORT_VERSION ? reportIdentity(payload.examIdentity) : null);
-      const entries = payload && payload.scores && typeof payload.scores === "object" && !Array.isArray(payload.scores)
-        ? Object.entries(payload.scores)
-        : [];
+        : (payload && [2, REPORT_VERSION].includes(payload.v) ? reportIdentity(payload.examIdentity) : null);
       const exam = identity && state.exams ? state.exams[identity.code] : null;
-      if (!exam || !entries.length) return null;
-      const scores = {};
-      if (!entries.every(([id, score]) => {
-        if (!Object.prototype.hasOwnProperty.call(exam.objectives, id) || !validScore(score)) return false;
-        scores[id] = score;
-        return true;
-      })) return null;
+      if (!exam) return null;
+      const scores = migrateScores(payload, exam.legacyTasks, exam.objectives);
+      if (!scores) {
+        if (notify && payload.v === 2) showStatus(LEGACY_NOTICE, "error");
+        return null;
+      }
       return { examIdentity: identity, scores };
     } catch {
       return null;
@@ -475,7 +475,7 @@
 
     const durable = readStorage("local", REPORT_TARGET_KEY);
     if (!durable.available) state.storageUnavailable = true;
-    const durableRecord = parseSavedReport(durable.raw);
+    const durableRecord = parseSavedReport(durable.raw, true);
     if (durableRecord) {
       savedReportCache = durableRecord;
       savedReportSource = "local";
@@ -491,6 +491,8 @@
       return savedReportCache;
     }
 
+    // Never replace an incompatible durable record with an older session copy.
+    if (durable.raw) return null;
     const cleared = readStorage("local", REPORT_CLEARED_KEY);
     if (cleared.raw) {
       removeStorage("session", REPORT_TARGET_KEY);
@@ -499,7 +501,7 @@
     }
 
     const session = readStorage("session", REPORT_TARGET_KEY);
-    const sessionRecord = parseSavedReport(session.raw);
+    const sessionRecord = parseSavedReport(session.raw, true);
     if (!sessionRecord) return null;
     savedReportCache = sessionRecord;
     savedReportSource = "session";
@@ -987,9 +989,7 @@
       sections.push(`<details class="plan-strong"><summary>Topics you already have (${other.length})</summary>${other.map((row, i) => renderCard(row, weak.length + i)).join("")}</details>`);
     }
     if (weak.length && weighted) {
-      sections.push('<p class="plan-estimate-note">Domain weights are the official exam blueprint; ' +
-        'percentages are the scores on your report. Anthropic does not publish how a domain\u2019s weight ' +
-        'splits across its objectives, so this plan does not estimate what any single topic is worth.</p>');
+      sections.push('<p class="plan-estimate-note">Weights come from the official blueprint. When Pearson reports one percentage for a section, each topic in that section shares that score. The 80% review target is a study aid. It does not predict a scaled exam score.</p>');
     }
     const planList = el("plan-list");
     if (planList) planList.innerHTML = sections.join("");
@@ -1151,9 +1151,9 @@
   }
 
   function importSharedRecord(raw, sourceLabel) {
-    const parsed = parseSavedReport(raw);
+    const parsed = parseSavedReport(raw, true);
     if (!parsed) {
-      showShareStatus("That custom exam file or link is not valid for this site.", "error");
+      showShareStatus("That custom exam file or link is invalid or uses older objectives. Upload the original score report PDF.", "error");
       return false;
     }
     if (!setExamData(parsed.examIdentity.code)) return false;
@@ -1188,13 +1188,19 @@
 
   function importHashRecord() {
     const hash = String(window.location.hash || "");
-    const match = hash.match(/#r=([A-Za-z0-9\-_]+)/);
-    if (!match) return false;
+    if (!hash.startsWith("#r=")) return false;
+    let raw;
     try {
-      return importSharedRecord(decodeSharePayload(match[1]), "link");
+      raw = decodeSharePayload(hash.slice(3));
     } catch {
-      return false;
+      raw = null;
     }
+    if (!importSharedRecord(raw, "link")) {
+      // A bad or outdated link must never show an unrelated saved plan.
+      resetReport();
+      showStatus("This link is invalid or uses older exam objectives. Upload the original score report PDF.", "error");
+    }
+    return true;
   }
 
   function confirmExamSelection() {
@@ -1385,7 +1391,6 @@
           }
         });
       }
-      showStatus("");
       renderReviewSummary();
       if (!importHashRecord()) restoreSavedPlan();
       updateShareButtons();

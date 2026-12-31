@@ -2,7 +2,7 @@
 
 ## Study Guide for Exam CCAR-P
 
-> Based on the [official Professional Exam Guide, version 1.0](https://everpath-course-content.s3-accelerate.amazonaws.com/instructor%2F6nizmqk8tpzpfjvt6qmmav7rh%2Fpublic%2F1783542810%2FClaude+Certified+Architect+%E2%80%93+Professional+Exam+Guide.pdf), effective July 2026. Anthropic marks the guide as subject to change, so confirm the current blueprint before scheduling.
+> Based on the [official Professional Exam Guide, version 1.1](https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf), effective December 7, 2026. The 39 skills below summarize Section 5 in order. Confirm the latest guide and [program FAQ](https://anthropic-partners.skilljar.com/page/faq-certifications) before scheduling.
 
 The Professional track tests whether you can own the architecture and lifecycle of a production Claude system. It goes beyond implementation mechanics: you must connect business requirements to technical decisions, defend trade-offs, evaluate quality, manage operational risk, and communicate the design to technical and non-technical stakeholders.
 
@@ -13,28 +13,19 @@ This guide turns the official blueprint into a practical preparation plan. It do
 | Parameter | Official detail |
 |---|---|
 | Exam code | **CCAR-P** |
-| Items | **63** |
-| Formats | Multiple choice and multiple response; each item tells you how many responses to select |
+| Items | **70** including **60 scored** and **10 unscored**, mixed together and indistinguishable |
+| Format | Scenario-based multiple choice. Follow the selection count on each item. |
 | Time | **120 minutes** |
 | Delivery | Proctored online or at a test center, subject to program policy |
 | Passing score | **720** on a 100-1,000 scaled score |
 | Fee | **$175 USD** |
 | Credential validity | **12 months** from the date the credential is awarded |
-| Prerequisites | **None.** The credential is awarded on exam performance alone |
+| Prerequisites | None. Architect Foundations is recommended preparation. |
 | Score report | Pass/fail, scaled score, and percent correct by domain |
 
-The schedule allows about 1 minute 54 seconds per item. Treat that as a pacing signal, not a target for every question: direct knowledge checks should leave time for architecture scenarios and multiple-response items.
+Allow about **1 minute 43 seconds per item** on average. Aim to finish question 35 by minute 60. Answer all 70 because the unscored items are unidentified.
 
-Registration starts on the [Anthropic Partner Academy certification page](https://anthropic-partners.skilljar.com/claude-certified-architect-professional-certification). Scheduling and delivery then move to Pearson VUE.
-
-### Item formats
-
-The exam guide names multiple choice and multiple response, and each item tells you how many responses to select. Candidates also report two further formats appearing on the live exam. They are not documented in the official blueprint, so read what follows as what to expect, not as blueprint text.
-
-- **Yes/no matrix.** One scenario, five statements, each judged independently as yes or no. There is no fixed count of "yes" answers, and the statements do not trade off against each other. Evaluate each on its own merits instead of balancing the set.
-- **Drop-down matching.** Several scenarios share one option set, and you classify each. **Options can be reused.** Assuming a one-to-one mapping between scenarios and options is the trap; an option is not exhausted the first time you assign it.
-
-Practise both before exam day. The yes/no matrix rewards a steady per-statement read, because a single scenario that "feels mostly right" still hides statements that fail on their own. The drop-down rewards checking each classification against the option set fresh, never crossing an option off because you already used it.
+Start on the [Partner Academy certification page](https://anthropic-partners.skilljar.com/claude-certified-architect-professional-certification). Confirm your exam and profile, then use **Continue to Pearson** to choose a delivery method, language and time. Pay at Pearson checkout, where the applicable partner discount appears.
 
 ### Scoring
 
@@ -44,18 +35,20 @@ The score report shows percent correct per domain. Those **section percentages d
 
 ### Policies worth knowing before you register
 
+See the [certification FAQ](https://anthropic-partners.skilljar.com/page/faq-certifications) for delivery restrictions and updates.
+
 | Policy | Detail |
 |---|---|
-| Eligibility | Employees of Claude Partner Network organizations, registering with a recognized company email domain. Personal email addresses are rejected; adding a domain takes 7-10 days |
-| Attempts | Up to **4 per rolling 12-month period**, at full fee each time |
+| Eligibility | Age 18 or older, supported location and recognized email domain at a Claude Partner Network organization. Match your registration name to your government-issued photo ID. |
+| Attempts | Up to **4 per exam in any rolling 12 months**. Each attempt costs the exam fee less any applicable partner discount. |
 | Retake waits | **14 days** after a first failure, **30 days** after a second, **90 days** after a third |
 | Delivery | Pearson VUE, online proctored or at a test center; **closed book** |
 | Time on site | About **135 minutes** including check-in, for a 120-minute exam |
-| Language | **English only.** Browser translation tools are prohibited during proctored testing |
-| Accommodations | Request through Pearson at least **10 days** before your exam date |
-| Reschedule | Free up to **24 hours** before the appointment; changes inside 24 hours forfeit the fee |
-| Results | Scaled score shown immediately; Credly badge invitation follows within minutes for online delivery |
-| Renewal | Review what changed and complete a complimentary **non-proctored** assessment |
+| Language | The program lists English and Japanese. Confirm availability for your appointment. Browser translation is prohibited. |
+| Accommodations | Request through Pearson before scheduling. Allow at least 10 days. |
+| Reschedule or cancel | Up to **1 hour** ahead for OnVUE or **48 hours** for a test center. Later changes and missed appointments forfeit the fee. |
+| Results | You see a score at completion. Credly sends the badge invitation after the result clears security review. |
+| Renewal | On-time renewal includes a free, non-proctored assessment. After a lapse, retake the full exam at full fee. |
 
 Corporate networks must allow Pearson's domains for online proctoring. If your device is locked down, a test center is the safer choice.
 
@@ -65,7 +58,7 @@ Anthropic targets mid- to senior-level solution architects, AI/ML engineers, tec
 
 - A strong base in modular software design, scalability, and separation of concerns
 - Three or more years in systems architecture or platform engineering
-- At least six months operating Claude or a comparable LLM system in production
+- At least six months working with Claude in production
 - Experience taking a system from discovery through deployment and operations
 
 These are recommendations, not prerequisites. Exam performance alone determines certification.
@@ -74,32 +67,32 @@ These are recommendations, not prerequisites. Exam performance alone determines 
 
 | Domain | Weight | What the exam expects |
 |---|---:|---|
-| 1. Solution Design & Architecture | **17%** | Turn business needs into an end-to-end Claude architecture and choose suitable workflow, agentic, or augmented-LLM patterns. |
-| 2. Claude Models, Prompting & Context Engineering | **13%** | Select models and shape prompts, context, caching, and reusable instructions around quality, latency, and cost. |
-| 3. Integration | **19%** | Design secure integrations, RAG pipelines, tool surfaces, protocols, retrieval strategies, and production observability. |
-| 4. Evaluation, Testing & Optimization | **16%** | Build mixed-method evaluation systems, diagnose failures, and optimize quality, latency, safety, and cost. |
-| 5. Governance, Safety & Risk Management | **14%** | Identify failure modes and apply guardrails, human review, compliance controls, and responsible-AI practices. |
-| 6. Stakeholder Communication & Lifecycle Management | **14%** | Lead discovery, explain trade-offs, document decisions, align SLAs, and manage feedback throughout the lifecycle. |
-| 7. Developer Productivity & Operational Enablement | **7%** | Configure Claude tooling for teams and improve development, debugging, and operational workflows. |
+| 1. Solution Design and Architecture | **18%** | Turn business needs into an end-to-end Claude architecture and choose suitable workflow, agentic, or augmented-LLM patterns. |
+| 2. Claude Models, Prompting, and Context Engineering | **13%** | Select models and shape prompts, context, caching, and reusable instructions around quality, latency, and cost. |
+| 3. Integration | **21%** | Design secure integrations, RAG pipelines, tool surfaces, protocols, retrieval strategies, and production observability. |
+| 4. Evaluation, Testing, and Optimization | **17%** | Build mixed-method evaluation systems, diagnose failures, and optimize quality, latency, safety, and cost. |
+| 5. Governance, Safety, and Risk Management | **16%** | Identify failure modes and apply guardrails, human review, compliance controls, and responsible-AI practices. |
+| 6. Stakeholder Communication and Lifecycle Management | **7%** | Lead discovery, explain trade-offs, document decisions, align SLAs, and manage feedback throughout the lifecycle. |
+| 7. Developer Productivity and Operational Enablement | **8%** | Configure Claude tooling for teams and improve development, debugging, and operational workflows. |
 
-Take these seven domains from the official exam guide only. Published prep pages describe the Architect exam as five domains and 60 questions, which is the Foundations shape, not the seven-domain 63-item Professional blueprint — never let an outside blueprint replace this one.
+The weights apply to the **60 scored items**. A practice draw rounds each share to a whole question. Anthropic describes the proportions as approximate.
 
-Integration carries the largest individual weight, but the exam is deliberately broad. Domains 1, 3, and 4 account for 52% together; Domains 5 and 6 add the governance and organizational judgment that separates this track from a purely technical implementation exam.
+Integration, solution design and evaluation together account for 56% of the blueprint. Practice those skills together by diagnosing a failed request from an architecture diagram, a trace and the evaluation that missed it.
 
 ## Domain Guidance
 
-### 1. Solution Design & Architecture - 17%
+### 1. Solution Design and Architecture - 18%
 
-**Official objectives.** Exam items are written against these six task statements:
+**Skills to practice**
 
-1. Translate business problems into Claude-based AI solutions
-2. Design end-to-end architectures (input → processing → output → feedback loops)
-3. Select appropriate architectural patterns (workflow, agentic, augmented LLM)
-4. Design multi-agent systems and orchestration strategies
-5. Apply decomposition techniques for complex problem solving
-6. Align solutions to business value pillars (efficiency, transformation, productivity, cost, performance SLAs)
+1. Delegate work according to risk, reversibility, and accountability
+2. Evaluate an architecture under load and across trust boundaries
+3. Choose a workflow, agent, augmented model, or Skill for the task
+4. Check orchestration, worker boundaries, recovery, and synthesis
+5. Compare business outcomes within cost and service limits
+6. Choose a deployment surface and an agent runtime
 
-Prepare to start with the business outcome, not the model. A sound answer connects users, inputs, data boundaries, processing stages, outputs, feedback, failure handling, and measurable value.
+**Choose the deployment surface and runtime separately.** Compare the Anthropic API, Amazon Bedrock, Google Vertex AI and Microsoft Foundry against residency, model availability and the contract covering the traffic. On an approved surface, compare an application-owned Messages API loop, self-hosted Agent SDK or headless Claude Code, and [Claude Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview). Check where inference, sandbox execution and durable session state each live. A self-hosted sandbox alone establishes only the location of tool execution.
 
 **Decomposition comes before architecture.** Split the request three ways before choosing anything: work that suits language understanding, planning, drafting, or tool-mediated action; work an existing system already does reliably; and work a person must retain. Over-assigning to the model is the most expensive early mistake, because it is also the easiest one to defend in a demo.
 
@@ -107,8 +100,8 @@ Justify each assignment on three questions — can a wrong call be undone, what 
 
 **Choose the pattern by elimination, not by preference.** Three shapes sit on one spectrum: a single augmented call, a workflow whose control flow lives in your code, and an agent whose control flow lives inside the model. Walk five factors in order and let the first one that rules a shape out decide.
 
-1. **Predictability.** Can the steps be enumerated in advance? If yes, an agent is paying for flexibility you will not use.
-2. **Error cost.** A retry, an audit finding, or a lawsuit? Deterministic guards can only sit between steps you wrote.
+1. **Predictability.** When the steps are known, an explicit workflow makes their order testable.
+2. **Error cost.** How expensive is a wrong decision? Place deterministic checks before consequential tool calls, including calls selected by an agent.
 3. **Observability.** Can operations reconstruct what happened? A workflow logs like ordinary software. With an agent, the trajectory *is* the control flow, and most tooling was never built to raise alerts on one.
 4. **Latency budget.** An agent's runtime has no natural ceiling, so budget the worst case rather than the median.
 5. **Cost.** Iterative reasoning, retries, and accumulating context add up. What actually drives cost is context growth and call count, not the pattern label — a careless workflow can outspend a disciplined agent.
@@ -154,19 +147,20 @@ Be able to:
 
 **Practice artifact:** draw one production architecture and annotate every boundary with its trust level, failure mode, fallback, owner, and observable signal.
 
-### 2. Claude Models, Prompting & Context Engineering - 13%
+### 2. Claude Models, Prompting, and Context Engineering - 13%
 
-**Official objectives.** Exam items are written against these five task statements:
+**Skills to practice**
 
-1. Select appropriate Claude models based on trade-offs
-2. Design system prompts, templates, and guardrails
-3. Apply prompt engineering techniques (zero-shot, few-shot, chain-of-thought)
-4. Optimize context windows and manage token usage
-5. Implement prompt reuse strategies (caching, modular prompts, Skills)
+1. Select a model tier that meets all workload constraints
+2. Diagnose and revise underspecified system prompts
+3. Match examples, reasoning, or structured output to the failure
+4. Budget context and token costs across repeated calls
+5. Place cache breakpoints and package reusable prompts or Skills
+6. Manage reasoning effort and context over long sessions
 
 Model choice is a system decision. Match capability, speed, and cost to the work instead of defaulting every stage to the same model.
 
-**Start at the balanced tier and move on evidence.** Move up only when an evaluation says the default misses your quality bar, and down only when an evaluation confirms the trade is acceptable for that specific task. Declining to choose is itself a choice, and it defaults to the most expensive option at every step — usually discovered weeks after launch, when the conversation has moved from design into change management. Per-step routing only becomes possible when per-step evaluations exist.
+**Use measured constraints to select the tier.** The [model overview](https://platform.claude.com/docs/en/models/overview) suggests Opus 5.6 as a starting point for most workloads as of December 2026. Compare Haiku 5.5 for high-volume routing, Sonnet 5.6 for speed and quality, and Fable 5.2 for demanding reasoning. Check availability and retention requirements first. Older model names in practice items refer to the specific candidates in those scenarios. Compare each on the same held-out traffic, including tail latency, rare failures and cost per successful outcome.
 
 **Treat a model swap as a release.** Three things must be in place: a curated set covering the real distribution of work, a grading function, and a rollback threshold agreed *before* the run. Setting the threshold afterwards is writing the acceptance criteria to match the result. The payoff is more than a pass or a fail. Results broken out by input type frequently expose a partial migration that one averaged number conceals — send the classes that regressed to the stronger model and route the rest to the cheaper one.
 
@@ -183,13 +177,11 @@ Then choose how context reaches each call. The four strategies below are poles f
 
 Ask four separate questions: what the model needs at the start, what it needs from recent steps, what it might fetch on demand, and what earlier material compresses without losing decision-relevant detail. Sizing the window and choosing the strategy are related decisions, not the same one, and the window is a ceiling rather than a target: size it for the largest conversation you actually expect, then add retrieval, the system prompt, and headroom.
 
-**Extended reasoning is a measured decision.** It bills tokens and adds latency on every call where it is engaged. Run the evaluation without it, work on the prompt first, and turn it on when a measured accuracy gap justifies the cost — not on the assumption that more thinking cannot hurt. Enabling it on a step that does no reasoning, such as a classifier, is a recurring tax for nothing.
+**Budget reasoning and context separately.** Compare supported effort levels by accuracy, latency and cost. Adaptive thinking is always on for some models. Check the available controls before proposing to disable it. In a long session, clear stale tool outputs selectively, use [compaction](https://platform.claude.com/docs/en/build-with-claude/compaction) to summarize earlier work where supported, and keep exact commitments in durable, scoped storage. Test recall at the end of the session.
 
-**A reused prompt is an asset with structure.** At scale it needs a stated role and scope, the constraints it must hold, and an output contract naming the shape of the response. The skill worth practicing is spotting what a prompt leaves unsaid. Wherever it is silent, the model improvises, and differently each time. A well-built template makes the guarded path the path of least resistance — the fixed scaffolding carries the guarantees, and filling a slot cannot remove a constraint. A guardrail written as one more line of role description can be drifted past. The same rule expressed as a structural requirement of the output cannot be quietly skipped.
+**Choose the smallest intervention that addresses the failure.** Clarify scope and add contrasting examples for ambiguous categories. Use [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) for machine-readable results and validate the business meaning separately. For complex decisions, evaluate native thinking and ask for concise evidence a reviewer can check. Test varied examples for systematic skew.
 
-**Use the lightest technique that clears the bar.** Start with instruction alone. Add examples when showing the desired shape is easier than specifying it. Add explicit step-by-step reasoning only when the path genuinely determines the answer. Each step costs tokens and latency on every call. Note that identical wording does not produce identical behavior across tiers or generations — a prompt tuned on one model is a draft for the next rather than a finished artifact, which is a further reason a swap is gated by evaluation. Watch for bias introduced by construction: leading phrasing, an example set drawn from one kind of case, and instructions that presume the answer they are supposed to elicit. No single output reveals that skew; it shows up only across many.
-
-**Caching is a prefix decision.** The saving depends on an unchanging prefix that is identical byte for byte across requests, so the fixed content goes first and the per-request content last. Putting the variable content at the top means the prefix changes every time and the cache never hits — the mechanism is ordering, not configuration. Where the cached content must reflect live state, caching introduces a consistency window that may disqualify it.
+**Measure cache reuse.** Place the breakpoint after a stable prefix and vary the request afterwards. Check model-specific minimum lengths and the time between calls. Compare creation, read and uncached input counts against the uncached baseline, including the first write. A 900-token prefix clears the 512-token minimum on Sonnet 5.6 but falls below the 1,024-token minimum on Sonnet 5. Recheck the [caching table](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) when migrating.
 
 **Reuse across a team is a governance choice.** A shared prompt library suits fragments engineers assemble and tweak inside one codebase. A versioned, self-contained package suits a stable procedure that runs the same way every time, travels across teams or products, and needs approval and rollback. Ungoverned prompts copied between teams drift into many slightly different versions, each behaving slightly differently.
 
@@ -204,18 +196,18 @@ Be able to:
 
 **Practice artifact:** create a model-routing table that states the task class, chosen model, fallback, quality threshold, latency budget, and cost ceiling.
 
-### 3. Integration - 19%
+### 3. Integration - 21%
 
-**Official objectives.** Exam items are written against these eight task statements:
+**Skills to practice**
 
-1. Evaluate tool/agent configuration for capability bloat
-2. Analyze authentication and authorization requirements to identify security gaps
-3. Evaluate accuracy-latency trade-offs and justify configuration decisions
-4. Analyze observability challenges and select monitoring strategies at scale
-5. Design a RAG pipeline with appropriate chunking and indexing strategies
-6. Apply retrieval strategies matched to data shape and query pattern
-7. Evaluate connection protocols and select the appropriate integration mechanism (MCP, API/CLI, agent-to-agent)
-8. Evaluate progressive discovery vs. monolithic context strategy
+1. Limit tools and capabilities to those each agent needs
+2. Check authentication, authorization, and credential handling
+3. Resolve the dominant latency or accuracy bottleneck
+4. Identify missing instrumentation and monitoring at scale
+5. Choose full context, agentic search, or an indexed retrieval pipeline
+6. Choose between MCP, direct API or CLI calls, and agent handoffs
+7. Compare progressive discovery with loading context up front
+8. Design safe retries, rate-limit handling, and fallback routing
 
 Integration is the highest-weighted domain, and it carries the most objectives. Expect to reason about more than whether a connection works: the exam emphasizes capability scope, authorization, retrieval quality, latency, observability, and protocol choice.
 
@@ -231,14 +223,7 @@ Each layer is negotiated with a different stakeholder, so a strong answer names 
 
 **Eliminate on constraint, then optimize on preference.** A governing obligation — a privacy regime, a residency rule, an authorization level, an approved-vendor list — removes options before cost, ergonomics, or build effort are worth discussing. An answer that picks the cheapest or fastest route and checks compliance afterwards has the order backwards. When a stem names a regulation, the discriminator is usually that one option was already ruled out.
 
-**Protocol choice turns on reuse, not familiarity.** Work down this list and stop at the first fit:
-
-- A direct API call or a language SDK when one product owns the integration. The SDK is the default; drop to raw HTTP only for a capability it has not exposed yet.
-- A shared tool protocol when the *same* tool surface must be reachable from more than one client. Reuse across clients is what pays for the extra layer.
-- A managed agent runtime when the model must iterate over tools inside your own application and you do not want to own the loop.
-- A coding-agent entry point only when the user is an engineer working in a repository.
-
-The failure to recognize is a protocol carried forward out of habit from the last project. A shared protocol layer with exactly one client buys integration cost and no reuse. The mirror-image failure is placing a developer-facing surface in front of users who are not developers, on the grounds that the underlying model is the same.
+**Choose the connection mechanism.** A direct API or CLI call works well for a fixed operation with a tight latency limit. MCP can standardize discovery and authorization across clients. Delegate a stateful task to a specialist agent when it needs its own decisions and recovery path. Name the owner of credentials, retries and partially completed work for each connection.
 
 **Retrieval design follows the corpus shape and the query pattern.** Neither is a default you can carry between projects.
 
@@ -255,7 +240,9 @@ Every retrieval design trades three things against each other: whether the right
 
 **Retrieval is for knowledge that holds still.** Anything whose current value is owned by another system needs a tool call, not an index lookup. The symptoms are recognizable: answers that contradict the database, results that shift with each refresh, staleness no embedding upgrade repairs. Expect stems where the data changes independently of the index and the credited answer calls the system of record.
 
-**Expose capability progressively.** A monolithic tool catalog or a preloaded corpus costs tokens on every request, degrades selection accuracy as the catalog grows, and enlarges the space of actions you never tested. Stage what the model can see and reach, and let the next step pull what it needs.
+**Expose capability progressively.** Defer rarely used definitions in a large tool catalog when the extra search round trip is acceptable. Keep small, frequently used sets ready. Remove unnecessary grants independently of discovery.
+
+**Read the trace before retrying.** For rate limiting, honor the retry delay, add jitter and bound the retry budget. A timeout can follow a committed write. Have the downstream service store the result against a stable operation key and reconcile unknown outcomes before retrying or failing over.
 
 **Five layers decide whether an enterprise integration survives review.**
 
@@ -287,16 +274,17 @@ Be able to:
 
 **Practice artifact:** threat-model a tool-enabled RAG system, then explain how you would detect stale retrieval, excessive tool scope, cross-tenant access, and downstream timeouts.
 
-### 4. Evaluation, Testing & Optimization - 16%
+### 4. Evaluation, Testing, and Optimization - 17%
 
-**Official objectives.** Exam items are written against these six task statements:
+**Skills to practice**
 
-1. Define evaluation metrics (accuracy, latency, cost, safety, security)
-2. Design evaluation datasets and test frameworks using mixed methodologies
-3. Conduct A/B testing and iterative improvements
-4. Diagnose system issues (prompt failure, hallucinations, model mismatch)
-5. Optimize token usage, latency, and cost-performance trade-offs
-6. Monitor system performance using logging and observability tools
+1. Find gaps in evaluation metrics and grading targets
+2. Derive representative evaluations from business outcomes
+3. Calibrate model judges and diagnose grading bias
+4. Compare configurations under sample and trial budgets
+5. Isolate failures using logs and traces
+6. Use telemetry to reduce cost and latency within quality limits
+7. Plan model migrations around retirement dates and regressions
 
 Evaluation should tell you whether the system is fit for its business purpose, why it failed, and whether a change improved the right thing without damaging another dimension.
 
@@ -312,7 +300,7 @@ The workflow runs in stages, and each stage produces the input to the next: defi
 | Model-based judge | Behaviors needing interpretation: faithfulness, instruction following, policy compliance, handling of ambiguous input | Inconsistent on borderline cases, and one model call per item |
 | Human review | High-stakes or novel behaviors with no trusted rubric yet, and calibration of the judge itself | Slowest and least scalable; viable only on samples |
 
-Two rules make the ladder work. A judge has failure modes of its own, so calibrate it against human-labeled outputs and grade using a model other than the one being tested. And prefer breadth: many cheap automatically graded cases catch more regressions than a handful of meticulously built ones, because the cheap set can run on every change.
+**Test the judge.** Compare against blinded human ratings. Swap candidate order, vary length while holding facts constant, and hide model identity to isolate position, verbosity and self-preference effects. Check a fixed calibration set after a judge update. A different judge model can still share the same bias.
 
 Watch for the common misgrade in exam scenarios. A high-stakes check is not automatically an interpretive one. Whether a prohibited action was taken is binary, and whether a summary invents facts is not. Stakes decide how much you care; ambiguity decides the method.
 
@@ -320,7 +308,7 @@ Watch for the common misgrade in exam scenarios. A high-stakes check is not auto
 
 **A stale evaluation suite is worse than none.** It reports stable scores while measuring behavior the system no longer produces. Update the dataset whenever the prompt, retrieval strategy, or model changes. Single-turn sets also say nothing about conversation: multi-turn behavior needs its own dataset of full transcripts.
 
-**Diagnose the failure class before proposing a fix.** These four are separable, and the exam rewards separating them.
+**Diagnose from the trace.** First check whether retrieval returned the right source and whether a tool returned a valid result. Then distinguish the following failure classes.
 
 | Failure class | What you see | Where the fix lives |
 |---|---|---|
@@ -338,7 +326,9 @@ When a metric moves, attribute the cause before acting. Model drift means behavi
 3. One primary metric chosen in advance. Choosing it afterwards is outcome-shopping.
 4. A sample size computed from the effect you want to detect. Model outputs vary more than deterministic ones, so the required sample is larger than intuition suggests.
 
-Then read the result honestly. Statistical significance and practical significance are different questions, and a win on the primary metric that degrades cost or latency may not be a win at all. Watch for interaction effects: a change that helps typical inputs can hurt an edge case that is rare during the test window and common in a seasonal peak.
+For an offline comparison, pair both configurations on the same held-out cases. A budget of 600 calls allows 100 cases × two variants × three repeats. Use a pilot to estimate run-to-run variance and decide whether extra repeats justify reducing case diversity. Report uncertainty by case.
+
+**Check migration deadlines.** Read the [deprecation schedule](https://platform.claude.com/docs/en/about-claude/model-deprecations) for the deployment surface. A pin can buy testing time only while that version remains available. Preserve the baseline, investigate regressions by cohort and stage a replacement with a tested, supported fallback before retirement.
 
 **Shadow testing is the alternative when exposure is unacceptable.** Run the candidate on a copy of live traffic, serve everyone the current version, and score the shadow outputs offline. You give up downstream behavioral signal, because no user ever sees the new response. You gain a deployment decision made before anyone is exposed — often the only permissible option in a regulated deployment, and the right one when a single bad output is too costly or traffic is too thin for a live split.
 
@@ -355,17 +345,18 @@ Be able to:
 
 **Practice artifact:** build an evaluation matrix with representative, edge, adversarial, and regression cases. For every metric, name the decision it informs.
 
-### 5. Governance, Safety & Risk Management - 14%
+### 5. Governance, Safety, and Risk Management - 16%
 
-**Official objectives.** Exam items are written against these five task statements:
+**Skills to practice**
 
-1. Implement guardrails and safety controls
-2. Identify risks, limitations, and failure modes of LLM systems
-3. Apply human-in-the-loop validation strategies
-4. Ensure compliance with regulations (e.g., GDPR, HIPAA, FedRAMP)
-5. Address ethical AI considerations (bias, fairness, transparency)
+1. Place guardrails where they can prevent misuse
+2. Keep untrusted context from becoming instructions
+3. Rank risks by exposure and impact
+4. Require human decisions before high-stakes actions
+5. Match architecture and evidence to compliance obligations
+6. Distinguish and mitigate data, framing, and evaluation bias
 
-Treat safety and compliance as architecture inputs. A policy statement is not a control until the system enforces it and produces evidence.
+**Rank risk by exposure.** Compare likely frequency, impact, reversibility and existing controls. Include dependency failure, quota exhaustion and third-party Skills. Check the [data-retention matrix](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention) for the model, arrangement and features, then verify [where inference runs](https://platform.claude.com/docs/en/manage-claude/data-residency) separately.
 
 **Draw the alignment boundary explicitly.** Training reduces broad classes of harmful output for every request, without configuration. It never saw this deployment's own policy, its rules for handling data, or its access model. A request can sit comfortably inside general safety behavior and still violate a rule specific to this system — disclosing another business unit's record, advising outside an approved script. The most dangerous safety failure is a quiet one: a rule everybody believes is being enforced that exists in no layer at all. Nothing can enforce a policy it was never handed.
 
@@ -414,17 +405,15 @@ Be able to:
 
 **Practice artifact:** create a risk register with likelihood, impact, control, evidence, owner, residual risk, and review cadence.
 
-### 6. Stakeholder Communication & Lifecycle Management - 14%
+### 6. Stakeholder Communication and Lifecycle Management - 7%
 
-**Official objectives.** Exam items are written against these five task statements:
+**Skills to practice**
 
-1. Conduct structured discovery and requirement gathering
-2. Communicate architectural decisions and trade-offs
-3. Manage stakeholder feedback loops and expectation alignment (including SLAs)
-4. Document architectures and provide implementation guidance
-5. Support lifecycle phases (discovery, design, handoff, monitoring, iteration)
+1. Identify unsupported requirements and SLA commitments
+2. Record decisions, trade-offs, and residual risk
+3. Find gaps in runbooks and operational handoffs
 
-Professional architects must discover the real problem and make decisions legible. The strongest technical design can still fail when requirements, ownership, rollout, or expectations remain implicit.
+**Test the promise against the design.** If an obligatory synchronous dependency takes more than two seconds on 10% of requests, the service cannot guarantee completion in two seconds at p95. Record the limitation in the architecture decision record, clarify whether acknowledgement can be asynchronous and name the owner of stalled requests in the handoff.
 
 **Discovery is structured elicitation, not conversation.** Listen to the goal in the stakeholder's own business language, translate it into requirements and named assumptions, and write both down before the discussion moves on. Skip the translation and the design silently inherits your assumptions instead of their constraints.
 
@@ -464,7 +453,7 @@ The completeness test is practical: could an equally capable architect who misse
 
 **Manage the lifecycle as named phases** — discovery, design, handoff, monitoring, iteration — and know which phase a decision belongs to, because that is what tells you when one phase is ready to close. When a deployment spans more than one route or entry point, write down which one owns which task before integration begins; otherwise routing drifts and a surface chosen for one job quietly acquires another.
 
-**Expect phase-gate items.** A recurring shape asks, in effect: you are at this stage of the lifecycle — which two things belong here, before the next stage begins? The distractors are usually activities that genuinely belong, just later in the sequence. Knowing *when* an activity happens discriminates more than knowing whether it is good practice, so learn the five phases as an ordering, not only as a list. Read the stem for the phase marker, then reject any option that belongs to a later phase no matter how sound it would be there.
+For each handoff, have the receiving team run a recovery drill using only the runbook. A missing dependency, quota assumption or escalation contact is a concrete gap to resolve.
 
 **Close with an outcome document, not a dashboard export.** Volume, latency, and error rate say the system runs. A sponsor justifying expansion needs the use case with its scope boundary, the business metric before, the same metric measured the same way after, the control that makes that comparison checkable rather than merely asserted, the owner of ongoing measurement, and a note on where the pattern transfers. Capture the "before" number at the start; there is no way to reconstruct it at the end.
 
@@ -478,19 +467,19 @@ Be able to:
 
 **Practice artifact:** present the same architecture twice: a five-minute executive version centered on value and risk, and a technical version centered on interfaces, controls, and operations.
 
-### 7. Developer Productivity & Operational Enablement - 7%
+### 7. Developer Productivity and Operational Enablement - 8%
 
-**Official objectives.** Exam items are written against these three task statements:
+**Skills to practice**
 
-1. Configure Claude tools and environments for teams (e.g., Claude Code)
-2. Improve developer workflows using AI-assisted tooling
-3. Support debugging and operational issue resolution
+1. Package and distribute governed Claude Code workflows
+2. Configure Agent SDK and Claude Code for supervised or unattended work
+3. Assign human accountability for AI-generated code
 
-This smaller domain checks whether teams can use and operate the architecture effectively. At 7% it is roughly four scored items — worth an evening, not a week.
+**Distribute a reviewed workflow.** Package Skills, hooks, subagents and MCP configuration in a [plugin](https://code.claude.com/docs/en/plugins/overview), distribute versions through a marketplace and enforce mandatory restrictions through managed settings. Assign a human owner for generated changes and their tests.
 
 **Separate what shapes the agent from what governs it.** Standing project instructions, packaged procedures, scoped subagents, and connected tool servers shape what the agent knows and how it works. Lifecycle hooks, permission modes, approval flows, and sandboxing govern what it is allowed to touch. The distinction matters because a guarantee that must hold has to come from code and configuration, not from wording in an instructions file.
 
-**Configure for a team, not for a person.** A team environment means one shared baseline everyone starts from — agreed project instructions, an agreed tool set, one permission posture — so configuration can be reviewed and improved once instead of drifting across individual setups. Choose the distribution mechanism by who needs the asset and how much control you must retain. Organization-wide availability reaches everyone but offers the least version control. Group-scoped packages target specific teams and carry versioned updates and rollback. Repository-scoped artifacts version alongside the code that uses them. Programmatic reuse pins an explicit version. Each trades reach against governance. Set spend guardrails deliberately rather than inheriting defaults: default model, allowed models, effort guidance, and per-user or rate caps. Unmanaged model choice compounds across everyone on the team and every request they make.
+**Test unattended operation.** [Claude Code permissions](https://code.claude.com/docs/en/permissions) distinguish interactive defaults, automatic edit approval, plan mode, auto mode and `dontAsk`. A CI reviewer needs bounded tool access and read-only credentials. `dontAsk` generally denies a call that would require a prompt. `bypassPermissions` removes important checks. [Agent SDK allow rules](https://code.claude.com/docs/en/agent-sdk/permissions) preapprove matching actions without removing every other tool. Verify denials and hooks under the actual runner identity.
 
 **Engineer adoption rather than announcing it.** Enable one champion per team first, let them convert a real workflow and absorb the early friction, then seed adoption in batches. Two failure modes are worth naming: lumpy adoption, where a few people use the tooling heavily and the practice never standardizes, and stalling at basic chat, where the team has access but never reaches repository-aware assistance or packaged procedures. Access is not adoption.
 
@@ -518,7 +507,7 @@ Be able to:
 
 ## The Official Prep Path
 
-Anthropic publishes a Professional prep path on the Partner Academy. It is **not required** — the exam guide states there is no single required course and that no resource guarantees a pass — but it is the only preparation material written against this blueprint.
+The following free path is optional. The domain mapping is a study suggestion. Use Section 5 of the official exam guide to check coverage.
 
 | # | Course | Length | Primary domains |
 |---|---|---:|---|
@@ -528,27 +517,25 @@ Anthropic publishes a Professional prep path on the Partner Academy. It is **not
 | 4 | Stakeholder Engagement, Lifecycle & GTM | 178 min | 6 |
 | 5 | Team Enablement & Operational Productivity | 45 min | 7 |
 
-Total run time is about **12 hours 15 minutes**.
+The listed lessons total **12 hours 13 minutes**.
 
-Two things to notice. First, the course hours do not track the domain weights: Solution Design gets the most video time but Integration is the heaviest domain at 19%, and **Domain 4 (Evaluation, Testing & Optimization, 16%) has no dedicated course**. Second, that gap is yours to close with hands-on work — evaluation design is the domain where reading substitutes least well for having built the thing.
+Integration carries 21% of the scored weight and evaluation 17%. Reserve hands-on time for evaluation because the path has no dedicated evaluation course.
 
 Access: [prep course path](https://anthropic-partners.skilljar.com/path/claude-certified-architect-professional) · [all prep courses](https://anthropic-partners.skilljar.com/page/claude-certification-exam-prep-courses)
 
 ## What the Official Sample Questions Teach
 
-Section 8 of the exam guide contains three sample items with full rationale. Read them in the source rather than a summary — the reasoning in the answer key is the most direct signal available about how items are constructed. What they demonstrate:
+Section 7 illustrates how to use the evidence supplied in a scenario.
 
-- **Sample 1 (Integration).** An agent holds tools its users never need. The credited answer *removes* the unneeded tools. Logging them and adding a confirmation prompt are offered as plausible distractors, and both are rejected: they are detective and compensating controls, not removal of privilege. Using a larger model is rejected as unrelated to authorization scope. This is the least-privilege tool audit from Domain 3 in item form — ask of each connected tool whether the task requires it or merely benefits from it, and remove the rest.
-- **Sample 2 (Models, Prompting & Context).** A large static prefix is re-sent on every request, and both latency and cost matter. The credited answer puts the stable content first and enables prompt caching. Truncating loses required policy; blind downsizing risks quality; moving the content into a few-shot block does not create a reusable cacheable prefix. The mechanism under test is ordering. A cache hit requires an unchanged prefix, so any per-request content placed ahead of the fixed block changes that prefix on every call and nothing is ever reused.
-- **Sample 3 (Evaluation & Optimization).** Answers become confident but wrong right after a document refresh, with model and latency unchanged. The credited answer investigates retrieval and indexing first. The distractors invite you to suspect model weights, temperature, or the context window — none of which a document refresh would change. Run it through the failure taxonomy: the symptom is grounding, the trigger is a corpus change, and the model was never the variable that moved.
+- **Deployment.** A binding processing boundary narrows the eligible platforms. Identify the resulting limits on feature rollout and ownership of session state. Retention and processing location require separate checks.
+- **Reliability.** When the first attempt already committed a write, replaying it risks a duplicate. Trace the operation identifier across the retry and confirm that the receiving service enforces deduplication.
+- **Human review.** Identify the exact step that creates a financial obligation. Require approval at that boundary and use narrower controls for reversible work.
 
-The shared pattern: **the stem contains a discriminator** (only support staff need those tools; the prefix is identical every time; only the documents changed). The credited answer is the one that acts on it. Several distractors are defensible engineering practices that simply do not address what the stem describes.
-
-Two habits follow from this. Read the stem for the variable that changed and the constraint that is binding before reading any option. Then check each attractive distractor against the discriminator: if it would be equally reasonable advice with the discriminator removed, it is almost certainly not the credited answer.
+For each case, explain which detail rules out the next-best option. Then change that detail and ask whether the decision would change.
 
 ## The Highest-Value Failure Mode: Mitigation Over Structural Fix
 
-The most common way a strong candidate loses points is choosing the pragmatic mitigation over the structural fix. Retries instead of a durable queue. A summarizer instead of not feeding the coordinator raw data. A reconciliation pass instead of collapsing the work into a single call. Every one of those is something a competent engineer would genuinely ship, and every one reduces *how often* the failure occurs without stopping it from being generated. The exam consistently credits the option that removes the cause.
+When several interventions sound useful, ask which one addresses the failure mechanism while preserving the constraints. Some scenarios call for immediate containment before a longer-term redesign.
 
 Apply this test to any option that reads as a reasonable engineering improvement:
 
@@ -557,7 +544,7 @@ Apply this test to any option that reads as a reasonable engineering improvement
 
 A mitigation absorbs the failure after it appears. A structural fix changes the design so it cannot appear. Both are legitimate engineering, and that is exactly why the mitigation is the attractive distractor: it feels responsible, it would genuinely help in production, and it leaves the cause intact. Worked contrasts, in this guide's own terms:
 
-- **A worker intermittently returns nothing, and the coordinator summarizes whatever came back.** Mitigation a candidate reaches for: a reconciliation pass that flags missing units after the summary. Structural fix the exam credits: check every worker result at the boundary before synthesis, so a missing unit is caught and retried before it can be hidden inside a fluent summary. The summary no longer gets the chance to conceal the gap.
+- **A worker intermittently returns nothing, and the coordinator summarizes whatever came back.** Mitigation a candidate reaches for: a reconciliation pass that flags missing units after the summary. Structural fix: check every worker result at the boundary before synthesis, so a missing unit is caught and retried before it can be hidden inside a fluent summary. The summary no longer gets the chance to conceal the gap.
 - **Retrieved answers contradict the live database.** Mitigation: a scheduled job that re-checks retrieved facts against the system of record. Structural fix: stop retrieving a value another system owns and fetch it with a tool call, so the stale contradiction cannot be generated in the first place. The reconciliation job would still catch a failure the design keeps producing.
 - **A state-changing tool fires repeatedly inside an open-ended agent loop.** Mitigation: a tracker that counts tool calls and warns when a budget is exceeded. Structural fix: a turn limit plus a human review gate on state-changing tools, so the loop cannot run the tool unchecked at all. The warning arrives after the calls; the gate prevents them.
 
@@ -567,13 +554,13 @@ The rule is general. When two options both look like improvements, ask which one
 
 This repository ships a **Professional practice exam** you can run in the browser:
 
-- A bank of collected practice items, each tagged to one of the 38 official objectives
-- Each attempt draws **63 questions weighted to the blueprint** — 11/8/12/10/9/9/4 across the seven domains
+- Collected and Ravn-authored scenarios mapped to the 39 skills in the December blueprint. Supplemental practice comes from [Rabut’s Claude Code training](https://github.com/rabut001/claude-code-training) under the MIT license.
+- **70 questions** including 60 scored in an **11/8/13/10/9/4/5** split across the seven domains and 10 unidentified unscored items
 - **Multiple-response items** included, scored all-or-nothing, each stating how many responses to select
 - **Study mode** (rationale reveals per question) and **exam mode** (results at the end)
-- Per-domain breakdown against the 720 cut score, and progress saved in the browser
+- Per-domain feedback and progress saved in the browser
 
-> These are **collected practice items, not real exam content**, and no third party can reproduce the live item bank. They rehearse the reasoning the blueprint rewards. Treat a passing practice score as a readiness signal, never as a prediction.
+> The practice score is an approximation. Anthropic equates scores across exam forms, so a raw percentage cannot predict a scaled score of 720. These practice questions are independent of the live item bank.
 
 ## A Four-Phase Preparation Plan
 
@@ -656,17 +643,17 @@ You are ready when you can do all of the following without notes:
 - Map major safety and compliance risks to enforceable controls and evidence
 - Communicate the same decision to executives, engineers, security, and operations
 - Define rollout, monitoring, incident, feedback, iteration, and ownership plans
-- Complete 63 mixed-format practice items within 120 minutes — the [Ravn practice exam](#ravn-practice-exam) in exam mode is one way to rehearse this
+- Complete 70 scenario-based practice items within 120 minutes — the [Ravn practice exam](#ravn-practice-exam) in exam mode is one way to rehearse this
 
 ## Resources
 
 ### Official — certification program
 
-Everything in this guide's tables traces to one of these.
+Use the program FAQ for delivery rules and the exam guide for content scope.
 
-- [Claude Certified Architect - Professional Exam Guide (PDF)](https://everpath-course-content.s3-accelerate.amazonaws.com/instructor%2F6nizmqk8tpzpfjvt6qmmav7rh%2Fpublic%2F1783542810%2FClaude+Certified+Architect+%E2%80%93+Professional+Exam+Guide.pdf) — the authoritative blueprint, and the source of the 38 objectives above
+- [Claude Certified Architect - Professional Exam Guide (PDF)](https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf) — the authoritative blueprint, and the source of the 39 skill summaries above
 - [Professional certification registration page](https://anthropic-partners.skilljar.com/claude-certified-architect-professional-certification)
-- [All certifications and exam guides](https://anthropic-partners.skilljar.com/page/partner-certifications) — Associate, Developer, Architect Foundations, Architect Professional
+- [All certifications and exam guides](https://anthropic-partners.skilljar.com/page/partner-certifications) — check availability and registration
 - [Professional prep course path](https://anthropic-partners.skilljar.com/path/claude-certified-architect-professional) (5 courses, ~12h)
 - [Certification FAQ](https://anthropic-partners.skilljar.com/page/faq-certifications) — eligibility, retakes, validity, proctoring, badging
 - [Certification policies](https://anthropic-partners.skilljar.com/page/policies-certifications)
@@ -685,6 +672,7 @@ The exam guide directs candidates to the Claude API, models, prompt engineering,
 - [Tool use](https://platform.claude.com/docs/en/build-with-claude/tool-use/overview)
 - [Agent Skills](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview)
 - [Model Context Protocol](https://modelcontextprotocol.io/)
+- [Agent SDK session forks](https://code.claude.com/docs/en/agent-sdk/sessions) · [Claude Code compliance and BAA configurations](https://code.claude.com/docs/en/legal-and-compliance)
 - [Claude Code documentation](https://code.claude.com/docs/en/overview)
 
 Review the official exam guide again before registration. It contains the current policies for identification, accommodations, retakes, rescheduling, exam conduct, confidentiality, renewal, support, and appeals — and Anthropic marks it subject to change without notice.

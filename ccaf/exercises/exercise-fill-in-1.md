@@ -1,20 +1,23 @@
-# Fill-in Exercise 1 — Compare Approaches in Parallel with fork_session
+# Exercise F1 — Compare Alternatives with --fork-session
 
-**Difficulty:** Intermediate · **Estimate:** 40 minutes
-**Source:** Ravn Study Guide §5.10, Domain 1.3 / 1.7 — https://ravnhq.github.io/claude-certified-architect/guides/en.html
+**Intermediate · 40 minutes**
 
-1. Start a Claude Code session that investigates a shared problem, for example: "This React app re-renders too often. Map the component tree and identify where state lives."
-   *Why:* fork_session branches from *shared* context. You need a completed investigation phase first so both forks inherit the same discoveries. Without shared groundwork, you are not forking — you are just starting two independent sessions.
-   **You should see:** A session that has mapped the component tree and located the state-holding components, with the findings present in context. No new code written yet.
-2. Fork the session twice: fork A gets the prompt "Implement a fix using Redux", fork B gets "Implement a fix using Context API".
-   *Why:* Both forks inherit everything up to the branch point and then diverge independently. This is the exact exam use case: comparing viable implementation approaches from a common understanding without re-explaining the investigation to either branch.
-   **You should see:** Two independent sessions whose contexts both contain the original investigation. Neither fork sees the other's work. Each pursues only its assigned approach.
-3. Let each fork complete a minimal implementation and record the results: lines changed, new dependencies, and any trade-offs each fork surfaced.
-   *Why:* The value of forking is a like-for-like comparison. Because both branches started from identical context, differences in the outcome are attributable to the approach, not to uneven information.
-   **You should see:** Two implementations you can compare directly: same investigation baseline, different solutions. Each fork's summary lists files touched, new dependencies (Redux adds one; Context API adds none), and discovered trade-offs.
-4. Decide which approach to keep and discard the losing branch.
-   *Why:* Forking is explicitly for exploring alternatives in parallel — the losing branch costs nothing and leaves no trace in the winning session. The exam contrasts this with the alternative: serially trying approach A, then reverting and trying B, which pollutes one session's context with a dead end.
-   **You should see:** One surviving session with the chosen implementation. The abandoned approach's context is gone — no dead-code exploration lingering in the session you continue in.
-5. Write down when you would fork versus when you would start a fresh session or use --resume, in three rules.
-   *Why:* The exam tests the boundary between the three session strategies. fork_session is for branching alternatives from shared context; --resume is for continuing work when files are unchanged; fresh-start-with-summary is for when prior tool results have gone stale.
-   **You should see:** Three written rules. Example: fork when comparing approaches from a shared investigation; resume when continuing unchanged work; fresh-start when files changed since the last session. Each rule names the trap it avoids.
+[CLI reference](https://code.claude.com/docs/en/cli-reference)
+
+1. Investigate a React rendering issue in a named Claude Code session. Record the session ID and baseline revision.
+   *Why:* A shared investigation makes the alternatives comparable.
+   **Check:** The transcript contains the component map. The test repository remains unchanged.
+2. Run claude --resume SESSION_ID --fork-session twice from the original session. Request a Redux proposal in one fork and a Context API proposal in the other.
+   *Why:* A fork creates a new session ID. Files on disk remain shared.
+   **Check:** Both forks inherit the investigation and each produces a separate plan without editing files.
+3. Test the proposals independently in disposable copies of the same revision.
+   *Why:* Separate working copies prevent changes from contaminating the comparison.
+   **Check:** Run identical checks and record dependency changes, rendering counts and trade-offs.
+4. Select the approach that best meets the stated criteria and retain its results.
+   *Why:* Discarding a conversation does not undo edits or API costs.
+   **Check:** Verify the chosen diff and test output independently of the other copy.
+5. Write three rules for choosing a fork, a resume or a fresh session.
+   *Why:* The useful distinction is which prior evidence remains relevant.
+   **Check:** Fork to compare alternatives, resume a continuing task after rechecking stale results, or start fresh with a verified handoff.
+
+[Original topic](https://ravnhq.github.io/claude-certified-architect/guides/en.html) · [All exercises](README.md)

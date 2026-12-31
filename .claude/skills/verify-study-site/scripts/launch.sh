@@ -48,8 +48,8 @@ log "building"
 (
   cd "$RUN/repo"
   python3 utils/build_exam_html.py
-  python3 utils/build_professional_exam.py
-  python3 utils/build_associate_exam.py
+  python3 utils/build_tracks.py
+  python3 utils/build_cheatsheet.py
   node scripts/build-pages.mjs
   node scripts/minify-docs.mjs
 ) > "$RUN/build.log" 2>&1 || { log "build failed — see $RUN/build.log"; tail -20 "$RUN/build.log" >&2; exit 1; }
@@ -86,8 +86,14 @@ cp "$RUN/build.log" "$EVIDENCE/build.log"
 
 # 5. Readiness: the server's own banner, then a 200 on the home page.
 for _ in $(seq 1 50); do
-  grep -q 'Serving docs' "$RUN/server.log" 2>/dev/null \
-    && curl -fsS -o /dev/null "${URL}index.html" && { log "ready at $URL (pid $PID)"; echo "$RUN_ID"; exit 0; }
+  if grep -q 'Serving docs' "$RUN/server.log" 2>/dev/null &&
+     curl -fsS -o /dev/null "${URL}index.html"; then
+    log "ready at $URL (pid $PID)"
+    echo "$RUN_ID"
+    # BB terminals stop descendants when their command exits.
+    if [ "${1:-}" = --foreground ]; then wait "$PID"; fi
+    exit 0
+  fi
   kill -0 "$PID" 2>/dev/null || break
   sleep 0.2
 done

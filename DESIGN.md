@@ -127,7 +127,7 @@ than re-inlined per page. Font licenses accompany them in `docs/assets/`.
 
 ## Layout
 
-Keep the existing four-track chooser and navigation. Use a 980px study content
+Keep the five-track chooser and navigation. Use a 980px study content
 container, a 70ch prose measure, generous section spacing, and compact quiz controls.
 Above 1160px the guide lays out as two columns — a 252px sticky contents rail and
 the reading column, separated by a 64–120px gutter and centred as one composition.

@@ -137,7 +137,7 @@ function checkSharedEngine(e, file) {
   const drawn = new Set(mixed.order);
   const spare = e.QUESTIONS.find(q => !drawn.has(q.id));
   if (spare) {
-    const dropAt = mixed.order.findIndex(id => e.qById(id).domain !== spare.domain);
+    const dropAt = mixed.order.findIndex(id => !mixed.unscored.includes(id) && e.qById(id).domain !== spare.domain);
     mixed.order[dropAt] = spare.id;
     e.localStorage.setItem(e.STORE_KEY, JSON.stringify(mixed));
     check('load rejects a saved order whose per-domain mix drifted',
@@ -146,8 +146,29 @@ function checkSharedEngine(e, file) {
   e.localStorage.setItem(e.STORE_KEY, raw);
 
   const want = e.drawPerDomain();
-  check('drawPerDomain totals the attempt size',
-    Object.values(want).reduce((s, c) => s + c, 0) === e.examSize());
+  check('scored quotas plus unscored questions total the attempt size',
+    Object.values(want).reduce((s, c) => s + c, 0) + e.state.unscored.length === e.examSize());
+  const duplicate = JSON.parse(raw);
+  duplicate.order[0] = duplicate.order[1];
+  e.localStorage.setItem(e.STORE_KEY, JSON.stringify(duplicate));
+  check('load rejects repeated questions', e.load() === null);
+  if (e.state.unscored.length) {
+    for (const [description, corrupt] of [
+      ['missing', d => { delete d.unscored; }],
+      ['duplicated', d => { d.unscored[0] = d.unscored[1]; }],
+      ['unknown', d => { d.unscored[0] = 'no-such-question'; }],
+      ['misallocated', d => {
+        d.unscored[0] = d.order.find(id =>
+          !d.unscored.includes(id) && e.qById(id).domain !== e.qById(d.unscored[0]).domain);
+      }],
+    ]) {
+      const d = JSON.parse(raw);
+      corrupt(d);
+      e.localStorage.setItem(e.STORE_KEY, JSON.stringify(d));
+      check('load rejects ' + description + ' unscored IDs', e.load() === null);
+    }
+  }
+  e.localStorage.setItem(e.STORE_KEY, raw);
 
   // Attempt length. A saved payload is checked against its *own* length, so a
   // full attempt can never be misread as a quick one (or the reverse), and a
@@ -171,6 +192,7 @@ function checkSharedEngine(e, file) {
       quickWant[d] === Math.max(1, Math.round(fullWant[d] / 3))));
   e.state.length = 'quick';
   const qOrder = e.shuffleOrder();
+  check('quick practice counts every question', e.state.unscored.length === 0);
   const qSize = Object.values(quickWant).reduce((s, c) => s + c, 0);
   check('a quick shuffle draws the quick size', qOrder.length === qSize,
     `${qOrder.length} vs ${qSize}`);
@@ -240,8 +262,8 @@ function checkFocusDrill(e, file) {
 
   // A payload from before the drill existed carries no focus: it is a full
   // draw, the only scope that engine could produce.
-  const legacy = JSON.parse(e.localStorage.getItem(e.STORE_KEY));
-  legacy.focus = 'all'; legacy.order = fullOrder; delete legacy.focus;
+  const legacy = { ...asDrill };
+  delete legacy.focus;
   e.localStorage.setItem(e.STORE_KEY, JSON.stringify(legacy));
   const legacyLoaded = e.load();
   check('a payload without a focus loads as a full draw',
@@ -417,19 +439,39 @@ function checkWideItems(e, file) {
     e.QUESTIONS.every(q => q.select === (Array.isArray(q.correct) ? q.correct.length : 1)));
 }
 
-console.log('Foundations engine (ccaf/dist/exam_en.html)');
-{
-  const e = loadEngine('ccaf/dist/exam_en.html');
+// Published domain weights apply only to the 60 scored questions. Exercise
+// repeated random draws against fixed quotas independent of the Python builder.
+function checkDraws(e, quotas, extra) {
+  const size = 60 + extra;
+  check('full attempt size is ' + size, e.examSize() === size);
+  for (let i = 0; i < 50; i++) {
+    const order = e.shuffleOrder();
+    const hidden = new Set(e.state.unscored);
+    const per = quotas.map(() => 0);
+    for (const id of order) {
+      if (!hidden.has(id)) per[Number(e.qById(id).domain) - 1]++;
+    }
+    if (order.length !== size || new Set(order).size !== size ||
+        hidden.size !== extra || JSON.stringify(per) !== JSON.stringify(quotas)) {
+      check('draw matches the scored quotas', false, JSON.stringify({size: order.length, per, extra: hidden.size}));
+      return;
+    }
+  }
+  check('50 distinct-item draws match the scored quotas ' + quotas.join('/'), true);
+  e.state.focus = 'report';
+  check('targeted practice has 60 questions and no extras',
+    e.shuffleOrder().length === 60 && e.state.unscored.length === 0 && e.examSize() === 60);
+  e.state.focus = 'all';
+}
+
+for (const lang of ['en', 'es', 'pt']) {
+  const file = `ccaf/dist/exam_${lang}.html`;
+  console.log(`Architect Foundations engine (${file})`);
+  const e = loadEngine(file);
   check('5 domains in the bank', new Set(e.QUESTIONS.map(q => q.domain)).size === 5);
-  check('flat draw of 12 per domain', e.PER_DOMAIN === 12, `got ${JSON.stringify(e.PER_DOMAIN)}`);
-  check('attempt size is 60', e.examSize() === 60, `got ${e.examSize()}`);
-  check('shuffleOrder draws 60', e.shuffleOrder().length === 60);
-  check('quick drill draws 20 (4 per domain)', (() => {
-    const q = e.drawPerDomain('quick');
-    return Object.values(q).reduce((s, c) => s + c, 0) === 20 &&
-      Object.values(q).every(c => c === 4);
-  })());
-  check('store key is Foundations-scoped', e.STORE_KEY === 'ccaf-exam-en', e.STORE_KEY);
+  checkDraws(e, [16, 11, 12, 12, 9], 0);
+  check('quick drill draws 20 weighted questions', e.examSize('quick') === 20);
+  check('store key is Foundations-scoped', e.STORE_KEY === `ccaf-exam-${lang}`, e.STORE_KEY);
 
   const q = e.QUESTIONS[0];
   check('single-answer item is not multi', !e.isMulti(q));
@@ -442,9 +484,9 @@ console.log('Foundations engine (ccaf/dist/exam_en.html)');
   check('an array is not answered on a single-response item', !e.hasAnswer(q, [q.correct]));
   check('no multi items leaked into Foundations',
     e.QUESTIONS.every(x => !Array.isArray(x.correct)));
-  checkFocusDrill(e, 'ccaf/dist/exam_en.html');
-  checkMisses(e, 'ccaf/dist/exam_en.html');
-  checkSharedEngine(e, 'ccaf/dist/exam_en.html');
+  checkFocusDrill(e, file);
+  checkMisses(e, file);
+  checkSharedEngine(e, file);
 }
 
 console.log('Professional engine (ccap/dist/exam_en.html)');
@@ -455,31 +497,8 @@ console.log('Professional engine (ccap/dist/exam_en.html)');
     const bank = JSON.parse(fs.readFileSync(path.join(ROOT, 'ccap/data/questions.json'), 'utf8'));
     return e.QUESTIONS.length === bank.length;
   })(), `page holds ${e.QUESTIONS.length}`);
-  check('weighted draw map', typeof e.PER_DOMAIN === 'object' && e.PER_DOMAIN['3'] === 12);
-  check('attempt size is 63', e.examSize() === 63, `got ${e.examSize()}`);
-  check('quick drill draws 21 weighted (4/3/4/3/3/3/1)', (() => {
-    const q = e.drawPerDomain('quick');
-    const want = { 1: 4, 2: 3, 3: 4, 4: 3, 5: 3, 6: 3, 7: 1 };
-    return Object.keys(want).every(d => q[d] === want[d]) &&
-      e.examSize('quick') === 21;
-  })());
+  checkDraws(e, [11, 8, 13, 10, 9, 4, 5], 10);
   check('store key does not collide with Foundations', e.STORE_KEY === 'ccarp-exam-en', e.STORE_KEY);
-
-  // The draw must match the official domain weights on every attempt.
-  let drawOk = true, drawDetail = '';
-  for (let i = 0; i < 50; i++) {
-    const order = e.shuffleOrder();
-    if (order.length !== 63) { drawOk = false; drawDetail = `length ${order.length}`; break; }
-    const per = {};
-    order.forEach(id => { const d = e.qById(id).domain; per[d] = (per[d] || 0) + 1; });
-    const want = { 1: 11, 2: 8, 3: 12, 4: 10, 5: 9, 6: 9, 7: 4 };
-    for (const d of Object.keys(want)) {
-      if (per[d] !== want[d]) { drawOk = false; drawDetail = `domain ${d}: ${per[d]} != ${want[d]}`; }
-    }
-    if (new Set(order).size !== order.length) { drawOk = false; drawDetail = 'duplicate ids drawn'; }
-    if (!drawOk) break;
-  }
-  check('50 draws all match the blueprint weights', drawOk, drawDetail);
 
   const single = e.QUESTIONS.find(q => !Array.isArray(q.correct));
   const multi = e.QUESTIONS.find(q => Array.isArray(q.correct));
@@ -606,45 +625,22 @@ console.log('Professional engine (ccap/dist/exam_en.html)');
   checkSharedEngine(e, 'ccap/dist/exam_en.html');
 }
 
-// The Developer Foundations page runs the same engine on the widest bank —
-// eight-option items and five-response keys — so it gets the same checks.
-console.log('Developer Foundations engine (ccdf/dist/exam_en.html)');
-{
-  const e = loadEngine('ccdf/dist/exam_en.html');
-  check('the page embeds the whole bank', (() => {
-    const bank = JSON.parse(fs.readFileSync(path.join(ROOT, 'ccdf/data/questions.json'), 'utf8'));
-    return e.QUESTIONS.length === bank.length;
-  })(), `page holds ${e.QUESTIONS.length}`);
-  check('store key does not collide with the other tracks',
-    e.STORE_KEY === 'ccdvf-exam-en', e.STORE_KEY);
-  check('the weighted draw covers every domain',
-    Object.keys(e.drawPerDomain()).length === new Set(e.QUESTIONS.map(q => q.domain)).size);
-  checkWideItems(e, 'ccdf/dist/exam_en.html');
-  checkFocusDrill(e, 'ccdf/dist/exam_en.html');
-  checkMisses(e, 'ccdf/dist/exam_en.html');
-  checkSharedEngine(e, 'ccdf/dist/exam_en.html');
-}
-
-console.log('Associate Foundations engine (ccaof/dist/exam_en.html)');
-{
-  const e = loadEngine('ccaof/dist/exam_en.html');
-  check('Associate page embeds all 758 collected records', (() => {
-    const bank = JSON.parse(fs.readFileSync(path.join(ROOT, 'ccaof/data/questions.json'), 'utf8'));
-    return e.QUESTIONS.length === bank.length && bank.length === 758;
-  })(), `page holds ${e.QUESTIONS.length}`);
-  check('Associate store key is track-scoped', e.STORE_KEY === 'ccaof-exam-en', e.STORE_KEY);
-  check('Associate draw has 60 questions', e.examSize() === 60, `got ${e.examSize()}`);
-  check('Associate draw matches the seven-domain blueprint', (() => {
-    const want = { 1: 8, 2: 13, 3: 7, 4: 10, 5: 7, 6: 9, 7: 6 };
-    const order = e.shuffleOrder();
-    const got = {};
-    order.forEach(id => { const d = e.qById(id).domain; got[d] = (got[d] || 0) + 1; });
-    return order.length === 60 && Object.keys(want).every(d => got[d] === want[d]);
-  })());
-  checkWideItems(e, 'ccaof/dist/exam_en.html');
-  checkFocusDrill(e, 'ccaof/dist/exam_en.html');
-  checkMisses(e, 'ccaof/dist/exam_en.html');
-  checkSharedEngine(e, 'ccaof/dist/exam_en.html');
+for (const [track, key, quotas] of [
+  ['ccdf', 'ccdvf-exam-en', [10, 12, 5, 6, 7, 9, 5, 6]],
+  ['ccdp', 'ccdvp-exam-en', [10, 12, 7, 6, 7, 5, 7, 6]],
+  ['ccaof', 'ccaof-exam-en', [9, 12, 9, 11, 9, 10]],
+]) {
+  const file = `${track}/dist/exam_en.html`;
+  console.log(`Exam engine (${file})`);
+  const e = loadEngine(file);
+  const bank = JSON.parse(fs.readFileSync(path.join(ROOT, track, 'data/questions.json'), 'utf8'));
+  check('the page embeds the whole bank', e.QUESTIONS.length === bank.length);
+  check('store key is track-scoped', e.STORE_KEY === key, e.STORE_KEY);
+  checkDraws(e, quotas, 10);
+  checkWideItems(e, file);
+  checkFocusDrill(e, file);
+  checkMisses(e, file);
+  checkSharedEngine(e, file);
 }
 
 console.log(failures === 0 ? '\nAll engine checks passed.' : `\n${failures} check(s) FAILED.`);

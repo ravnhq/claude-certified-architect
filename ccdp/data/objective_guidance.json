@@ -1,0 +1,127 @@
+{
+  "1.1": {
+    "explanation": "A supervisor can dispatch independent work in parallel. Each worker needs a defined scope and a result contract so that partial failures and conflicting evidence remain visible at the join.",
+    "example": "A due diligence report needs three checks. Two succeed and the third times out. The supervisor records the missing check and holds approval while retrying only the failed branch.",
+    "guidance": "Draw the dependencies, mark the required results and choose who may authorize a consequential action. Give workers only the context and permissions their branch needs."
+  },
+  "1.2": {
+    "explanation": "A checkpoint holds the durable inputs, decisions and completed operations needed to resume work. A remote write can succeed even if the worker stops before recording its receipt.",
+    "example": "A payment request times out. On restart the worker checks the payment service for the original operation ID before deciding whether to submit it again.",
+    "guidance": "Persist the operation identity before dispatch. Reconcile uncertain writes with authoritative state, verify checkpoint compatibility and recheck any approval that may have expired."
+  },
+  "1.3": {
+    "explanation": "A change in orchestration should address a measured limitation. Each new planning turn or delegation adds time, cost and another place where work can fail.",
+    "example": "An agent follows the same sequence on most cases. A fixed workflow handles those paths cheaply while a bounded agent investigates unusual inputs.",
+    "guidance": "Compare designs on the same tasks. Measure verified completion, cost per success and tail latency by difficulty before choosing a shared implementation."
+  },
+  "1.4": {
+    "explanation": "Long tasks accumulate logs and tool schemas that compete with active instructions for space. Keep durable decisions outside disposable history and load evidence when needed.",
+    "example": "After compaction, a worker reads the confirmed order ID and delivery address from validated state and fetches a single relevant excerpt from the archived transcript.",
+    "guidance": "Decide which fields must survive every summary. Keep reusable prompt prefixes stable, defer rarely used tools where supported and test a resume after multiple compactions."
+  },
+  "2.1": {
+    "explanation": "The response type determines whether a retry can help. A temporary capacity limit, a truncated answer and a refusal call for different handling. A fallback route must satisfy the original deployment rules.",
+    "example": "A rate-limited request carries a retry delay longer than the caller's deadline. A queue can accept deferred work, so the service returns a pending status and schedules a later attempt.",
+    "guidance": "Read the error, stop reason and available details. Bound retries across layers, honor provider delays and verify feature support, authorization and location constraints before changing routes."
+  },
+  "2.2": {
+    "explanation": "Throughput is bounded by the first exhausted resource. A request budget can have spare capacity while input or output tokens are already at their limit.",
+    "example": "A pool can handle 100 calls per minute but only 40 documents at the current token size. Admitting 100 documents per minute creates a growing backlog.",
+    "guidance": "Compute a ceiling in jobs per minute for each constraint. Leave headroom for bursts, isolate interactive traffic, and reconcile asynchronous results by request ID."
+  },
+  "2.3": {
+    "explanation": "A release may change several contracts at once, including tool schemas, model behavior and gateway routing. Compatibility checks must cover the entire route used by each client.",
+    "example": "An MCP inventory tool changes a quantity from a number to a list. A versioned tool lets teams test the new parser and migrate before retiring the older contract.",
+    "guidance": "Record model, prompt, tool and gateway versions. Replay representative cases on the destination route, then canary with explicit stop and rollback criteria."
+  },
+  "2.4": {
+    "explanation": "Knowledge grounding depends on finding useful candidates, ranking them, fitting them in the request and using them faithfully. Each stage needs evidence of its own.",
+    "example": "The right policy appears among 40 candidates but never in the final five. A reranking experiment can test whether the policy reaches the model more often.",
+    "guidance": "Track source IDs through each stage. Check effective dates, preserve table headings and compare claim support against the passages actually supplied. Escalate unresolved conflicts."
+  },
+  "3.1": {
+    "explanation": "Traces connect one user task to its model calls, tool calls and retries. Structured fields make it possible to compare releases without keeping customer content.",
+    "example": "A slow approval run contains two parallel lookups. The span timeline shows that only the second lookup blocked the final decision.",
+    "guidance": "Use opaque IDs and approved metadata. Capture operation, duration, version, token categories and outcome. Test that exporters respect the same content restrictions as the application."
+  },
+  "3.2": {
+    "explanation": "A service indicator should measure the user's promised outcome within a defined time. Alerts should distinguish isolated errors from a sustained threat to that objective.",
+    "example": "A ticket API returns success before a worker creates the ticket. Counting confirmed tickets within one minute catches failures behind successful HTTP responses.",
+    "guidance": "Define the eligible population and deadline first. Track quality, spend and latency by release and customer segment. Page when the pace of failures threatens the error budget."
+  },
+  "3.3": {
+    "explanation": "Failure-focused sampling can make uncommon traces easy to find while overstating their share of traffic. Population estimates require inclusion probabilities or independent counters.",
+    "example": "A trace store keeps every failure and one in twenty successes. Each sampled success represents about twenty successes when estimating the overall failure rate.",
+    "guidance": "Keep a random baseline alongside exceptional traces. Compare failure rates within similar workloads and use unsampled counts to check the estimate."
+  },
+  "4.1": {
+    "explanation": "Trace a failed task from input to committed outcome. The earliest point where actual state differs from expected state usually narrows the investigation more than the final error message.",
+    "example": "Search returns the correct passage, yet a context builder cuts it off before dispatch. A new embedding model would leave that loss untouched.",
+    "guidance": "Freeze inputs, tool fixtures and versions for replay. Vary one component at a time and repeat matched trials when outcomes vary."
+  },
+  "4.2": {
+    "explanation": "An incident requires containment, recovery and evidence that the same failure will be caught sooner next time. Reversing a release may leave earlier writes in downstream systems.",
+    "example": "A bad extraction release is rolled back. Responders quarantine affected records by version, repair them, then add a release check for the missed field.",
+    "guidance": "State known impact and uncertainty, name an owner and give a next update time. Reconcile affected operations before resuming consumption and assign owners for follow-up checks."
+  },
+  "5.1": {
+    "explanation": "An evaluation suite should test task outcomes and any mandatory constraints independently. A saturated suite can give an inflated estimate of performance on new cases.",
+    "example": "An agent reports a successful meeting update. A calendar check verifies the requested time and confirms exactly one event exists.",
+    "guidance": "Keep a held-out set separate from examples used for iteration. Add regression cases from incidents and make critical failures explicit release blockers."
+  },
+  "5.2": {
+    "explanation": "A model grader needs a clear rubric and agreement with independent human judgments. Aggregate agreement can hide missed rare failures, preference for longer answers or ordering effects.",
+    "example": "A judge passes almost every response but misses half of the unsupported claims flagged by reviewers. A high overall score obscures poor recall.",
+    "guidance": "Adjudicate disputed labels, randomize comparison order and measure errors by category. Recheck the same human-labeled panel after any judge or rubric change."
+  },
+  "5.3": {
+    "explanation": "Online quality metrics must represent the target traffic. People who submit feedback and documents routed to manual review are often unrepresentative of successful automated runs.",
+    "example": "A team auditing invoice automation samples auto-approved invoices as well as corrected ones to estimate errors that bypass review.",
+    "guidance": "Choose a sampling unit that fits the outcome. Randomize at the workspace level when coworkers share results and watch guardrail metrics alongside the primary outcome."
+  },
+  "6.1": {
+    "explanation": "Compare total spend per successful task across routes. Include initial calls, escalations, retries, cache writes and reads, and the work needed to reconcile batches.",
+    "example": "At a cent per initial call and ten cents per escalation, routing a fifth of jobs onward costs three cents per incoming job before retries.",
+    "guidance": "Estimate traffic and escalation rates by cohort. Check savings against quality floors and reserve enough budget for concurrent jobs before admitting them."
+  },
+  "6.2": {
+    "explanation": "Time to first token measures how quickly output begins. A downstream consumer may have to wait for the complete validated response. Parallel branches contribute their longest dependent path to that wait.",
+    "example": "Two independent lookups take two and five seconds. Running them together saves about two seconds when capacity permits, even if generation speed stays unchanged.",
+    "guidance": "Separate queue, prefill, generation and tool durations. Optimize the blocking stage and compare tail latency at the required quality level after the change."
+  },
+  "7.1": {
+    "explanation": "A consequential operation needs a policy check at execution time. Approval applies to a specific action and set of inputs, which may change after a person reviews them.",
+    "example": "A user approves archiving six files. If a seventh file arrives, the service restricts the operation to the approved manifest or requests fresh approval.",
+    "guidance": "Keep enforcement in the service that controls the action. Validate scope and freshness, isolate execution and assess missed violations and unnecessary blocks separately."
+  },
+  "7.2": {
+    "explanation": "External documents, tool descriptions and shared memory can influence model behavior. Limiting what each component can read, store or send constrains the effects of untrusted input.",
+    "example": "A report writer reads private notes but cannot publish. A separate publisher receives only reviewed text and has no access to the private workspace.",
+    "guidance": "Trace the flow of private information and the authority to act. Require review before promoting observations into shared policy or granting broader tool access."
+  },
+  "7.3": {
+    "explanation": "A tool should know which workload and user authorized an action. Scoped, short-lived credentials and minimal audit records support individual revocation and investigation.",
+    "example": "An invoice reader receives access only to the active tenant. The service logs the principal, decision, opaque invoice ID and outcome without retaining the invoice contents.",
+    "guidance": "Verify identity and resource scope in the service. Prefer supported workload federation, rotate remaining secrets and keep credentials out of prompts, traces and logs."
+  },
+  "8.1": {
+    "explanation": "Parallel coding agents work best with independent ownership, isolated worktrees and explicit shared interfaces. Textually clean merges can still break behavior.",
+    "example": "Two clients adopt a new event format on separate branches. A combined integration test catches a disagreement about how missing fields are represented.",
+    "guidance": "Land shared contracts first, assign nonoverlapping work and test the combined result. Limit new work when review queues grow faster than verified merges."
+  },
+  "8.2": {
+    "explanation": "A review system needs independent evidence of what it catches and misses before it can block merges. Risk varies across change types.",
+    "example": "A reviewer catches documentation defects but overlooks access checks. The team automates routine checks while preserving mandatory human review for sensitive paths.",
+    "guidance": "Run in shadow mode and compare results with human labels and known defects. Protect acceptance tests from changes that would silently weaken the release criteria."
+  },
+  "8.3": {
+    "explanation": "Scheduled jobs and event handlers need stable task identities, checkpoints, bounded retries and a clear point for human intervention. One incident can generate many related events.",
+    "example": "A failed build triggers a repair job. Its own CI failure is grouped with the existing incident, so it consumes the same budget and cannot start an unlimited chain.",
+    "guidance": "Persist progress before side effects, check remote state on resume and escalate with test evidence and remaining decisions when progress stops."
+  },
+  "8.4": {
+    "explanation": "Shared instructions describe team practice. Managed settings enforce organization-wide restrictions where deployed. Reusable Skills and MCP servers also need maintainers and release checks.",
+    "example": "A company rolls out a managed MCP allowlist, then verifies the effective configuration in each supported environment and tracks approved exceptions.",
+    "guidance": "Separate mandatory controls from project conventions. Review permissions, test across representative repositories and stage versioned changes with a rollback plan."
+  }
+}

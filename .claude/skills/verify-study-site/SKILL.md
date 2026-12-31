@@ -5,7 +5,7 @@ description: "Build, serve, and drive the published study site (docs/) in a real
 
 # Verify the study site
 
-The product is the static GitHub Pages site that `scripts/build-pages.mjs` writes to `docs/`. Verification means building it the way `.github/workflows/pages.yml` does, serving it under its `<base href>`, and driving it in a real Chrome through the **Browse** MCP (`execute`, `tabs`, `status`). Every run is **isolated**: it builds a snapshot of the working tree in its own directory, serves on its own port, and gets its own Browse tab group, so it never dirties `<track>/dist/` and never touches another run.
+The product is the static GitHub Pages site that `scripts/build-pages.mjs` writes to `docs/`. Verification means building it the way `.github/workflows/pages.yml` does, serving it under its `<base href>`, and driving it in a paired browser through the **Browse** MCP (`execute`, `tabs`, `status`). Every run is **isolated**: it builds a snapshot of the working tree in its own directory, serves on its own port, and gets its own Browse tab group, so it never dirties `<track>/dist/` and never touches another run.
 
 Scripts live in `.claude/skills/verify-study-site/scripts/`; call them from the repo root. `<run-id>` is what `launch.sh` prints.
 
@@ -23,7 +23,7 @@ RUN_ID=$(.claude/skills/verify-study-site/scripts/launch.sh)
 
 - Snapshots tracked and untracked-not-ignored files as they are on disk, so uncommitted edits are what gets built. `.corpus/` is left out; only `import_practice_bank.py` reads it.
 - Installs the pinned deps from `pages.yml` into `deps/` on first use (~20 s).
-- Builds in CI order: `build_exam_html.py`, `build_professional_exam.py`, `build_associate_exam.py`, `build-pages.mjs`, `minify-docs.mjs`. Like CI, it does not run `build_developer_exam.py` or `build_cheatsheet.py`; the Developer exam and the cheatsheets come from their committed output, so regenerate those yourself before a launch that should show changes to them.
+- Builds in CI order with `build_exam_html.py`, `build_tracks.py`, `build_cheatsheet.py`, `build-pages.mjs` and `minify-docs.mjs`. In a persistent BB terminal use `launch.sh --foreground` and read the run id from its output.
 - Starts `node scripts/serve-docs.mjs <free-port>` (gzip + base path, as Pages serves) on every interface.
 - Creates its directories private (`umask 077`): Browse uploads from and writes into a directory only when no one else can write to it.
 - **Ready** when the server log says `Serving docs` and `GET index.html` returns 200. Then it prints the run id as its only stdout line. A non-zero exit prints the tail of `build.log` or `server.log`; run cleanup on that id anyway.
@@ -92,7 +92,7 @@ First close the run's tabs with Browse `tabs` (`{ action: "close", group: TAB }`
 |---|---|---|
 | `launch.sh` | `launch.sh` | snapshot, build, serve; prints `<run-id>` |
 | `doctor.sh` | `doctor.sh <run-id>` | read-only identity and health checks |
-| `make-score-report.sh` | `make-score-report.sh <run-id> [CCAR-F\|CCAR-P\|CCDV-F\|CCAO-F] [rows] [--no-code]` | prints a synthetic score-report PDF into `evidence/<run-id>/fixtures/` with headless Chrome on this host (`CHROME` overrides the binary) and prints its path |
+| `make-score-report.sh` | `make-score-report.sh <run-id> [CCAR-F\|CCAR-P\|CCDV-F\|CCDV-P\|CCAO-F] [rows] [--no-code]` | prints a synthetic score-report PDF into `evidence/<run-id>/fixtures/` with headless Chrome on this host (`CHROME` overrides the binary) and prints its path |
 | `cleanup.sh` | `cleanup.sh <run-id>` | stops owned processes, removes scratch, keeps evidence |
 
 ## Upkeep
